@@ -2,6 +2,7 @@
  * 界面小工具：图标、提示、弹窗、音效、彩带
  */
 import { settings } from './store.js';
+import { synthesizeSpeech } from './asr-aliyun.js';
 
 /* ---------------- 图标（线性风格） ---------------- */
 const paths = {
@@ -182,11 +183,25 @@ function getTtsUrl() {
 async function fetchTtsAudio(clean) {
   if (ttsCache.has(clean)) return ttsCache.get(clean);
   if (ttsInflight.has(clean)) return ttsInflight.get(clean);
-  const ttsBase = getTtsUrl();
   const s = settings.get();
-  if (!ttsBase || s.asr === 'demo') return null;
+  if (s.asr === 'demo') return null;
 
   const p = (async () => {
+    // 1. 优先通过已缓存 Token 的阿里云上海 WebSocket 直连合成（免跨境 Worker 转发，极速低延迟）
+    try {
+      const wsBlob = await synthesizeSpeech(clean);
+      if (wsBlob && wsBlob.size > 0) {
+        const url = URL.createObjectURL(wsBlob);
+        ttsCache.set(clean, url);
+        return url;
+      }
+    } catch (e) {
+      // 直连失败时自动回退到 HTTP TTS 接口
+    }
+
+    // 2. 备选：走后端 /api/aliyun-tts 接口
+    const ttsBase = getTtsUrl();
+    if (!ttsBase) return null;
     const headers = {};
     if (s.accessCode) headers['X-Access-Code'] = s.accessCode;
     const res = await fetch(`${ttsBase}?text=${encodeURIComponent(clean)}`, { headers });
@@ -242,9 +257,8 @@ export async function speak(text, { wait = false } = {}) {
   stopSpeak();
   const seq = ttsSeq;
 
-  const ttsBase = getTtsUrl();
   const s = settings.get();
-  if (ttsBase && s.asr !== 'demo') {
+  if (s.asr !== 'demo') {
     try {
       const url = await fetchTtsAudio(clean);
       if (seq !== ttsSeq) return false;

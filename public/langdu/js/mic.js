@@ -12,6 +12,7 @@ export class Mic {
     this.recorder = null;
     this.chunks = [];
     this.startedAt = 0;
+    this.wanted = false;
   }
 
   static supported() {
@@ -42,7 +43,13 @@ export class Mic {
     const mute = this.ctx.createGain();
     mute.gain.value = 0;
     this.node.connect(mute).connect(this.ctx.destination);
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
+    this.wanted = true;
+    this.ctx.onstatechange = () => {
+      if (this.wanted && this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+        this.ctx.resume().catch(() => {});
+      }
+    };
+    if (this.ctx.state !== 'running') await this.ctx.resume();
 
     if (this.record && window.MediaRecorder) {
       const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(
@@ -61,17 +68,20 @@ export class Mic {
   }
 
   pause() {
-    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
+    this.wanted = false;
+    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
     if (this.recorder && this.recorder.state === 'recording') this.recorder.pause();
   }
 
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    this.wanted = true;
+    if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
     if (this.recorder && this.recorder.state === 'paused') this.recorder.resume();
   }
 
   /** 停止并返回录音 { blob, duration } 或 null */
   async stop() {
+    this.wanted = false;
     let result = null;
     if (this.recorder && this.recorder.state !== 'inactive') {
       result = await new Promise((resolve) => {

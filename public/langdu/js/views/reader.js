@@ -5,7 +5,7 @@ import { loadLesson } from '../main.js';
 import { compileLesson } from '../pinyin.js';
 import { Matcher } from '../matcher.js';
 import { Mic } from '../mic.js';
-import { AliyunASR } from '../asr-aliyun.js';
+import { AliyunASR, prewarmToken } from '../asr-aliyun.js';
 import { DemoASR } from '../asr-demo.js';
 import { settings, progress, recordings } from '../store.js';
 import { icon, esc, h, toast, modal, sfx, confetti, speak, stopSpeak, preloadSpeak, parentGate, STICKERS, STARS_PER_STICKER } from '../ui.js';
@@ -65,12 +65,19 @@ function build(root, lesson) {
       scenes.push({ image: s.image, sent: si, first: s.first });
     }
   });
-  // 预加载全部插画，切换零闪烁
+  // 预加载全部插画，切换零闪烁；同时后台预热语音 Token 与首句带读音频
   const preloadSet = new Set([lesson.image, lesson.cover, ...scenes.map((x) => x.image)].filter(Boolean));
   preloadSet.forEach((src) => {
     const img = new Image();
     img.src = src;
   });
+  if (S.asr !== 'demo') {
+    prewarmToken();
+    if (S.leadMode && sentences.length) {
+      preloadSpeak(sentences[0].text);
+      if (sentences[1]) preloadSpeak(sentences[1].text);
+    }
+  }
 
   /* ---------------- 页面结构 ---------------- */
   root.innerHTML = `
@@ -267,15 +274,21 @@ function build(root, lesson) {
     }
   }
 
-  /* ---------------- 状态 → 界面 ---------------- */
+  /* ---------------- 状态 → 界面（O(Δ) 增量更新，零主线程重排卡顿） ---------------- */
   let phase = 'idle'; // idle | connecting | listening | paused | done
   let lastPos = -1;
   let lastSent = -1;
+  let curEl = null;
+  let errEl = null;
+  let lastStatusHtml = '';
+  let lastStatusCls = '';
+  let lastHeardText = '';
   let heardTimer = 0;
+  let scrollRaf = 0;
   let leadSpeaking = false;
   let lastLedSent = -1;
   let silenceTimer = 0;
-  const SILENCE_PCM = new ArrayBuffer(3200);
+  const SILENCE_PCM = new ArrayBuffer(1280);
 
   function updateRehear() {
     if (!rehearBtn) return;
@@ -291,20 +304,30 @@ function build(root, lesson) {
     updateRehear();
   }
   function setStatus(msg, cls = '') {
+    if (msg === lastStatusHtml && cls === lastStatusCls) return;
+    lastStatusHtml = msg;
+    lastStatusCls = cls;
     statusEl.innerHTML = msg;
     statusEl.className = 'status ' + cls;
   }
   function setHeard(text) {
     clearTimeout(heardTimer);
     if (!text) {
-      heardEl.textContent = '';
+      if (lastHeardText) {
+        lastHeardText = '';
+        heardEl.textContent = '';
+      }
       heardEl.classList.remove('show');
       return;
     }
     const clean = text.trim();
     if (!clean) return;
     const tail = clean.length > 14 ? '…' + clean.slice(-14) : clean;
-    heardEl.textContent = `听到：${tail}`;
+    const display = `听到：${tail}`;
+    if (display !== lastHeardText) {
+      lastHeardText = display;
+      heardEl.textContent = display;
+    }
     heardEl.classList.add('show');
     heardTimer = setTimeout(() => heardEl.classList.remove('show'), 2800);
   }
@@ -313,15 +336,27 @@ function build(root, lesson) {
     const pos = state.pos;
     const err = state.error;
     if (pos !== lastPos) {
-      for (let i = 0; i < N; i++) {
-        const el = chEls[i];
-        const read = i < pos;
-        if (el.classList.contains('read') !== read) el.classList.toggle('read', read);
-        el.classList.toggle('cur', i === pos && phase !== 'idle');
+      if (lastPos < 0) {
+        for (let i = 0; i < N; i++) {
+          chEls[i].classList.toggle('read', i < pos);
+        }
+      } else if (pos > lastPos) {
+        for (let i = lastPos; i < pos && i < N; i++) {
+          chEls[i].classList.add('read');
+        }
+      } else {
+        for (let i = pos; i < lastPos && i < N; i++) {
+          chEls[i].classList.remove('read');
+        }
       }
       bar.style.width = (pos / N) * 100 + '%';
-    } else {
-      chEls.forEach((el, i) => el.classList.toggle('cur', i === pos && phase !== 'idle'));
+    }
+
+    const nextCur = pos < N && phase !== 'idle' ? chEls[pos] : null;
+    if (curEl !== nextCur) {
+      if (curEl) curEl.classList.remove('cur');
+      if (nextCur) nextCur.classList.add('cur');
+      curEl = nextCur;
     }
 
     // 当前句
@@ -338,20 +373,23 @@ function build(root, lesson) {
       lastSent = si;
       showArt(si);
     }
-    if (!readerEl.classList.contains('cinema') && pos !== lastPos && pos < N) scrollToToken(pos);
+    if (!readerEl.classList.contains('cinema') && pos !== lastPos && pos < N) {
+      scheduleScrollToToken(pos);
+    }
 
-    // 读错
-    chEls.forEach((el) => el.classList.remove('err'));
-    if (err && err.at < N) {
-      const el = chEls[err.at];
-      el.classList.add('err');
-      showBubble(el, err);
+    // 读错（仅增量更新单个错误字节点）
+    const nextErr = err && err.at < N ? chEls[err.at] : null;
+    if (errEl && errEl !== nextErr) errEl.classList.remove('err');
+    errEl = nextErr;
+    if (nextErr) {
+      nextErr.classList.add('err');
+      showBubble(nextErr, err);
       readerEl.classList.add('has-err');
       setStatus(`再读一遍「<b>${esc(tokens[err.at].ch)}</b>」`, 'warn');
     } else {
       hideBubble();
       readerEl.classList.remove('has-err');
-      if (phase === 'listening' && !leadSpeaking) {
+      if (phase === 'listening' && !leadSpeaking && !reconnectingHint) {
         setStatus(S.leadMode ? '轮到你读这句啦～' : '我在听，请大声读～', 'live');
       }
     }
@@ -362,12 +400,20 @@ function build(root, lesson) {
     }
   }
 
+  function scheduleScrollToToken(pos) {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      scrollToToken(pos);
+    });
+  }
+
   function scrollToToken(pos) {
     const el = chEls[pos];
     if (!el) return;
     const pr = pageEl.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    if (r.top < pr.top + 36 || r.bottom > pr.bottom - 36) {
+    if (r.top < pr.top + 44 || r.bottom > pr.bottom - 56) {
       pageEl.scrollTo({ top: pageEl.scrollTop + (r.top - pr.top) - pr.height * 0.35, behavior: 'smooth' });
     }
   }
@@ -409,36 +455,50 @@ function build(root, lesson) {
   let wakeLock = null;
   let activeMs = 0;
   let activeSince = 0;
-  let reconnects = 0;
+  let reconnectingHint = false;
 
   const handlers = {
     onPartial: (text) => {
       if (leadSpeaking) return;
+      reconnectingHint = false;
       setHeard(text);
       apply(matcher.feed(text, false));
     },
     onFinal: (text) => {
       if (leadSpeaking) return;
+      reconnectingHint = false;
       setHeard(text);
       apply(matcher.feed(text, true));
     },
+    onReconnectStart: () => {
+      // 无感重连前固化已读进度，新连接返回下半句时直接从当前字往后对齐，不丢字不卡顿
+      matcher.commit();
+    },
+    onReconnecting: () => {
+      if (phase !== 'listening' || leadSpeaking) return;
+      reconnectingHint = true;
+      setStatus('语音自动重连中，请继续读～', 'live');
+    },
+    onReconnected: () => {
+      reconnectingHint = false;
+      if (phase !== 'listening' || leadSpeaking) return;
+      mic && mic.resume();
+      setStatus(S.leadMode ? '轮到你读这句啦～' : '我在听，请大声读～', 'live');
+    },
     onError: async (e) => {
+      reconnectingHint = false;
       if (phase !== 'listening') return;
-      if (reconnects < 2) {
-        reconnects++;
-        setStatus('网络有点慢，重新连接中…', 'warn');
-        try {
-          await asr.stop();
-        } catch (er) {}
-        try {
-          asr = makeAsr();
-          await asr.start();
-          if (!leadSpeaking) setStatus(S.leadMode ? '轮到你读这句啦～' : '我在听，请大声读～', 'live');
-          return;
-        } catch (er) {}
+      if (e && e.needCode) {
+        await pause('需要重新验证口令');
+        const entered = await askAccessCode(Boolean(settings.get().accessCode));
+        if (entered) {
+          settings.set({ accessCode: entered });
+          start();
+        }
+        return;
       }
-      toast(e.message || '语音识别出错了');
-      pause();
+      toast((e && e.message) || '语音连接中断，点话筒继续');
+      pause('连接中断啦，点话筒继续读');
     },
   };
 
@@ -472,6 +532,7 @@ function build(root, lesson) {
     }
 
     if (sentences[si + 1]) preloadSpeak(sentences[si + 1].text);
+    if (sentences[si + 2]) preloadSpeak(sentences[si + 2].text);
     const completed = await speak(s.text, { wait: true });
 
     clearInterval(silenceTimer);
@@ -527,7 +588,7 @@ function build(root, lesson) {
       }
       asr = makeAsr();
       await asr.start();
-      reconnects = 0;
+      reconnectingHint = false;
       activeSince = Date.now();
       setPhase('listening', S.leadMode ? '老师领读中，请仔细听～' : '我在听，请大声读～');
       setStatus(S.leadMode ? '老师领读中，请仔细听～' : '我在听，请大声读～', S.leadMode ? 'lead' : 'live');
@@ -580,6 +641,7 @@ function build(root, lesson) {
 
   async function pause(msg = '暂停啦，点话筒继续') {
     if (phase !== 'listening' && phase !== 'connecting') return;
+    reconnectingHint = false;
     stopLead();
     setPhase('paused', msg);
     if (activeSince) activeMs += Date.now() - activeSince;
@@ -605,6 +667,8 @@ function build(root, lesson) {
     activeSince = 0;
     clearInterval(fakeTimer);
     clearTimeout(heardTimer);
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
     releaseWakeLock();
     micWrap.style.setProperty('--lv', 0);
     return rec;
@@ -625,7 +689,8 @@ function build(root, lesson) {
   async function finish() {
     setPhase('done', '读完啦！');
     hideBubble();
-    chEls.forEach((el) => el.classList.remove('cur'));
+    if (curEl) { curEl.classList.remove('cur'); curEl = null; }
+    if (errEl) { errEl.classList.remove('err'); errEl = null; }
     const rec = await stopAll();
     const errors = matcher.errorCount || 0;
     const stars = starsFor(errors);

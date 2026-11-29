@@ -101,12 +101,20 @@ export function readingsOf(ch) {
   return list;
 }
 
-/** 模糊音归一（宽松模式） */
-function fuzzy(base) {
+/** 模糊音归一（标准儿童容错：平翘舌、前后鼻音、边鼻音） */
+function fuzzyNormal(base) {
   let b = base;
   b = b.replace(/^zh/, 'z').replace(/^ch/, 'c').replace(/^sh/, 's');
   b = b.replace(/^n(?!g)/, 'l');
   b = b.replace(/ing$/, 'in').replace(/eng$/, 'en').replace(/ang$/, 'an');
+  return b;
+}
+
+/** 宽松模糊音归一（额外包容低幼常见 r/l、h/f、ü/i 混读） */
+function fuzzyLoose(base) {
+  let b = fuzzyNormal(base);
+  b = b.replace(/^r/, 'l').replace(/^f/, 'h');
+  b = b.replace(/iong$/, 'in').replace(/uang$/, 'uan').replace(/iang$/, 'ian');
   return b;
 }
 
@@ -119,9 +127,9 @@ export function isMatch(heard, token, level = 'normal') {
   const rs = readingsOf(heard);
   for (const r of rs) {
     if (level === 'loose') {
-      if (fuzzy(r.base) === fuzzy(token.base)) return true;
+      if (fuzzyLoose(r.base) === fuzzyLoose(token.base)) return true;
     } else if (level === 'normal') {
-      if (r.base === token.base) return true;
+      if (fuzzyNormal(r.base) === fuzzyNormal(token.base)) return true;
     } else {
       if (r.base === token.base && (r.tone === token.tone || r.tone === 0 || token.tone === 0)) return true;
     }
