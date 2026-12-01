@@ -1,0 +1,57 @@
+.mobile { --phone-width: 500px; background-color:#e9ebdf; }
+.phone-shell { max-width:var(--phone-width); margin:auto; min-height:100vh; background:#fbf8ed; box-shadow:0 0 38px #203c2914; }
+.phone-header { display:flex; align-items:center; justify-content:space-between; padding:calc(8px + env(safe-area-inset-top)) 20px 8px; background:#214735; color:#fff8dc; border:0; }
+.phone-brand { display:flex; gap:10px; align-items:center; min-height:44px; font-size:22px; font-weight:750; letter-spacing:.05em; }
+.fm-mark { display:grid; place-items:center; width:31px; height:27px; background:#ffe29b; color:#214735; border-radius:8px; font:bold italic 21px Georgia,serif; letter-spacing:-.1em; padding-right:3px; }
+.edition-link { display:grid; align-items:center; min-height:44px; font-size:13px; color:#e7edd8; }
+.mobile main { padding:18px 16px calc(92px + env(safe-area-inset-bottom)); }
+.mobile .home-page { display:block; padding:0; }
+.mobile .home-page .top-bar { margin:0 1px 15px; }
+.mobile .child-pill { min-height:44px; }
+.mobile .child-avatar { width:37px; height:37px; border-radius:13px; font-size:17px; }
+.mobile .child-name { font-size:16px; }
+.mobile .child-book,.mobile .streak-pill { font-size:12px; }
+.mobile .broadcast { background:#ffdf89; border:1.5px solid #374b33; border-radius:18px; box-shadow:0 4px 0 #bdc3a6; }
+.mobile .broadcast-cover { min-height:0; aspect-ratio:auto; }
+.mobile .broadcast-copy { width:56%; padding:17px 0 16px 16px; }
+.mobile .station-id { font-size:10px; }
+.mobile .broadcast-title { font-size:clamp(28px,8vw,38px); margin:5px 0; }
+.mobile .episode-number { font-size:12px; }
+.mobile .episode-title { font-size:17px; line-height:1.12; margin:3px 0 10px; }
+.mobile .tune-button { min-height:44px; padding:0 17px; font-size:14px; }
+.mobile .broadcast-foot { min-height:32px; padding:6px 12px; gap:8px; font-size:11px; }
+.mobile .section-head { margin:23px 1px 11px; gap:8px; }
+.mobile .section-title { font-size:20px; }
+.mobile .section-meta { font-size:12px; }
+.mobile .tool-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.mobile .tool-card { flex-direction:row; justify-content:flex-start; width:auto; min-height:72px; margin:0; padding:10px; gap:9px; border-radius:15px; background:#fffdf5; }
+.mobile .tool-art { width:clamp(34px,9vw,46px); height:auto; border-radius:10px; }
+.mobile .tool-title { font-size:16px; }
+.mobile .tool-detail { font-size:12px; }
+.mobile .tool-grid + .section-head { margin-top:24px; }
+.mobile .unit-strip { scroll-snap-type:x proximity; }
+.mobile .unit-chip { width:154px; height:110px; scroll-snap-align:start; background:#fffdf5; }
+.mobile .unit-chip.is-active { background:#e6efd2; }
+.mobile .unit-status,.mobile .unit-num { font-size:11px; }
+.mobile .unit-chip-title { font-size:17px; }
+.mobile .report-banner { padding:14px; }
+.mobile .phone-tabs { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,var(--phone-width)); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 10px calc(6px + env(safe-area-inset-bottom)); margin:0; overflow:visible; border-top:1px solid #d4d8c5; background:#fffdf6; box-shadow:0 -3px 14px #374b330b; z-index:30; }
+.phone-tabs a { display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0; min-height:46px; border-radius:13px; line-height:1.2; color:#5d685b; font-size:12px; }
+.mobile .phone-tabs a[aria-current] { background:#e6efd9; color:#204d37; }
+.phone-tabs img { width:22px; height:22px; }
+.mobile .channel-cover { padding:18px; border-radius:18px; }
+.mobile .channel-title { font-size:27px; }
+.mobile .channel-art { width:60px; height:60px; }
+.mobile .channel-copy { min-width:0; }
+.mobile .toolbar { z-index:5; }
+.mobile :is(.action-play,.action-record,.tool-btn,.seg-item,.btn-weak,.btn-known,.small-btn,.filter-toggle,.pool-tile,.export-btn,.form-picker,.redeem-btn) { min-height:44px; display:flex; align-items:center; justify-content:center; }
+.mobile .form-input,.mobile .redeem-input,.mobile select { font-size:16px; }
+.mobile .phonics-track { flex-wrap:wrap; }
+.mobile .sheet-panel { max-width:var(--phone-width); margin:auto; }
+.mobile #notice:not(:empty) { bottom:calc(80px + env(safe-area-inset-bottom)); width:max-content; max-width:85vw; }
+@media (max-width:360px) {
+  .mobile main { padding-left:12px; padding-right:12px; }
+  .mobile .tool-card { gap:6px; padding:8px; }
+  .mobile .tool-title { font-size:15px; }
+  .mobile .tool-detail { font-size:11px; }
+}

@@ -40,6 +40,15 @@ export const SITE_PAGES = [
 
 export const WORKS_DATA = [
   {
+    id: 'maiyayingyu',
+    title: '麦芽英语 · 麦芽小电台',
+    cover: withBasePath('/maiyayingyu/images/radio/broadcast.jpg'),
+    path: withBasePath('/maiyayingyu/'),
+    mobilePath: withBasePath('/maiyayingyu/mobile/'),
+    pageType: PAGE_TYPES.TOOL,
+    tags: ['小学英语', '课文点读', '单词拼读'],
+  },
+  {
     id: 'mingge-xungen',
     title: '民歌寻根 · AI听辨闯关',
     cover: withBasePath('/works-covers/mingge-xungen.webp'),

@@ -1,0 +1,283 @@
+.reading-page {
+  padding-top: 6px;
+}
+
+.reading-cover { background: #ffedc4; }
+
+/* 板块切换 */
+.section-tabs {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sec-tab {
+  width: calc(50% - 4px);
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+}
+
+.sec-tab.is-active {
+  border-color: var(--brand-pine);
+  background: var(--bg-pine-soft);
+}
+
+.sec-tab-tag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.sec-tab.is-active .sec-tab-tag {
+  color: var(--brand-pine);
+}
+
+.sec-tab-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* 工具栏 */
+.toolbar {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin-bottom: 12px;
+  padding: 0 6px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.tool-btn {
+  flex: 1;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-btn.is-active {
+  background: var(--bg-pine-soft);
+}
+
+.tool-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.tool-btn.is-active .tool-label {
+  color: var(--brand-pine);
+  font-weight: 600;
+}
+
+.tool-divider {
+  width: 0.5px;
+  height: 15px;
+  background: var(--border-hairline);
+}
+
+/* 句子卡片 */
+.sentence-card {
+  padding: 15px 14px 13px;
+  margin-bottom: 11px;
+  transition: border-color 0.2s ease;
+}
+
+.sentence-card.is-playing {
+  border-color: var(--brand-pine);
+}
+
+.sentence-card.is-recording {
+  border-color: var(--brand-amber);
+  background: #FFFDFA;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.speaker-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.speaker-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand-pine);
+  background: var(--bg-pine-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.sentence-idx {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.score-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.score-pill.good {
+  background: var(--bg-pine-soft);
+  color: var(--brand-pine);
+}
+
+.score-pill.mid {
+  background: var(--bg-warm);
+  color: var(--brand-amber);
+}
+
+.score-pill.weak {
+  background: var(--bg-danger-soft);
+  color: var(--brand-terracotta);
+}
+
+.sentence-en {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  margin-bottom: 7px;
+}
+
+.eval-word.word-good {
+  color: var(--brand-pine);
+}
+
+.eval-word.word-mid {
+  color: var(--brand-amber);
+}
+
+.eval-word.word-weak {
+  color: var(--brand-terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sentence-zh {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  margin-bottom: 9px;
+}
+
+.sentence-zh.is-masked {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+.metrics-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.metric-sep {
+  color: var(--border-hairline);
+}
+
+/* 按钮组 */
+.card-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.action-play,
+.action-record {
+  flex: 1;
+  height: 37px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.action-play {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.action-play.active {
+  background: var(--bg-pine-soft);
+  color: var(--brand-pine);
+  font-weight: 600;
+}
+
+.action-record {
+  background: var(--brand-pine);
+  color: #FFFFFF;
+}
+
+.action-record.recording {
+  background: var(--brand-amber);
+  color: #FFFFFF;
+}
+
+/* 声波微动效 */
+.wave-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 12px;
+  margin-right: 6px;
+}
+
+.wave-bars .bar {
+  width: 2.5px;
+  background: var(--brand-pine);
+  border-radius: 2px;
+  animation: wave 0.9s infinite ease-in-out;
+}
+
+.wave-bars .b1 { height: 6px; animation-delay: 0s; }
+.wave-bars .b2 { height: 11px; animation-delay: 0.2s; }
+.wave-bars .b3 { height: 7.5px; animation-delay: 0.4s; }
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1.1); }
+}
+
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  margin-right: 6px;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}

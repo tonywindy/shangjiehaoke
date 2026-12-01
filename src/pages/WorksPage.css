@@ -283,3 +283,75 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #ffffff rgba(0, 0, 0, 0.1);
 }
+
+.work-item-maiya .work-image-container {
+  background: #ffe49c;
+}
+
+.work-item-maiya img {
+  object-position: right center;
+}
+
+.work-preview {
+  width: min(1120px, calc(100% - 24px));
+  height: min(880px, calc(100% - 24px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d1d8c1;
+  border-radius: 20px;
+  background: #fbf8ed;
+}
+
+.work-preview[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.work-preview::backdrop {
+  background: #13261dd0;
+}
+
+.work-preview-bar,
+.work-preview-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.work-preview-bar {
+  justify-content: space-between;
+  padding: 10px 16px;
+  color: #fff8de;
+  background: #214735;
+}
+
+.work-preview-bar h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.work-preview-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+}
+
+.work-preview-actions button {
+  padding: 0 12px;
+  border: 1px solid #8ba691;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.work-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
