@@ -2,7 +2,6 @@
 .phone-shell { max-width:var(--phone-width); margin:auto; min-height:100vh; background:#fbf8ed; box-shadow:0 0 38px #203c2914; }
 .phone-header { display:flex; align-items:center; justify-content:space-between; padding:calc(8px + env(safe-area-inset-top)) 20px 8px; background:#214735; color:#fff8dc; border:0; }
 .phone-brand { display:flex; gap:10px; align-items:center; min-height:44px; font-size:22px; font-weight:750; letter-spacing:.05em; }
-.fm-mark { display:grid; place-items:center; width:31px; height:27px; background:#ffe29b; color:#214735; border-radius:8px; font:bold italic 21px Georgia,serif; letter-spacing:-.1em; padding-right:3px; }
 .edition-link { display:grid; align-items:center; min-height:44px; font-size:13px; color:#e7edd8; }
 .mobile main { padding:18px 16px calc(92px + env(safe-area-inset-bottom)); }
 .mobile .home-page { display:block; padding:0; }

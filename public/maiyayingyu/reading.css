@@ -211,8 +211,7 @@
 }
 
 .action-play,
-.action-record {
-  flex: 1;
+.action-bookmark {
   height: 37px;
   border-radius: var(--radius-pill);
   display: flex;
@@ -222,25 +221,28 @@
   font-weight: 500;
 }
 
-.action-play {
-  background: var(--bg-subtle);
-  color: var(--ink-primary);
+.action-play.primary {
+  flex: 1.35;
+  background: var(--brand-pine);
+  color: #FFFFFF;
 }
 
-.action-play.active {
+.action-play.primary.active {
   background: var(--bg-pine-soft);
   color: var(--brand-pine);
   font-weight: 600;
 }
 
-.action-record {
-  background: var(--brand-pine);
-  color: #FFFFFF;
+.action-bookmark {
+  flex: 1;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
 }
 
-.action-record.recording {
-  background: var(--brand-amber);
-  color: #FFFFFF;
+.action-bookmark.bookmarked {
+  background: var(--bg-warm);
+  color: var(--brand-amber);
+  font-weight: 600;
 }
 
 /* 声波微动效 */
@@ -254,7 +256,7 @@
 
 .wave-bars .bar {
   width: 2.5px;
-  background: var(--brand-pine);
+  background: currentColor;
   border-radius: 2px;
   animation: wave 0.9s infinite ease-in-out;
 }
@@ -266,18 +268,4 @@
 @keyframes wave {
   0%, 100% { transform: scaleY(0.5); }
   50% { transform: scaleY(1.1); }
-}
-
-.rec-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  margin-right: 6px;
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.8); }
 }
