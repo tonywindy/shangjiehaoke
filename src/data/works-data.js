@@ -40,6 +40,15 @@ export const SITE_PAGES = [
 
 export const WORKS_DATA = [
   {
+    id: 'mingge-xungen',
+    title: '民歌寻根 · AI听辨闯关',
+    cover: withBasePath('/works-covers/mingge-xungen.webp'),
+    path: withBasePath('/mingge-xungen/index.html'),
+    pageType: PAGE_TYPES.TOOL,
+    tags: ['民歌听辨', '音乐闯关'],
+    featured: true,
+  },
+  {
     id: 'langdu',
     title: '朗读小屋',
     cover: withBasePath('/works-covers/langdu.jpg'),
