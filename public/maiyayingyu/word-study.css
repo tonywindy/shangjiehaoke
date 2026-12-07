@@ -116,3 +116,12 @@ body.is-word-study { overflow:hidden; overscroll-behavior:none; background-image
   body:not(.mobile) .study-button { min-height:52px; }
   body:not(.mobile) .word-study:not(.has-study-card) .study-actions { justify-self:center; width:min(100%, 420px); }
 }
+
+.words-skins {
+  margin: 4px 0 14px; padding: 8px 10px;
+  background: #ffffff; border: 2px solid #d5e8dc; border-radius: 16px;
+  justify-content: flex-start;
+}
+@media (min-width:760px) {
+  body:not(.mobile) .words-skins { margin: 2px 0 18px; padding: 10px 14px; }
+}
