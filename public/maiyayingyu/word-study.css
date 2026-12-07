@@ -37,6 +37,18 @@ body.is-word-study { overflow:hidden; overscroll-behavior:none; background-image
 .study-visual { position:relative; min-height:0; touch-action:pan-y pinch-zoom; user-select:none; }
 .study-visual img { position:absolute; inset:0; display:block; width:100%; max-width:350px; height:100%; margin:auto; object-fit:contain; }
 .study-arrow { display:none; }
+.study-skins { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+.study-skins-label { font-size:13px; font-weight:800; color:#4f6a5c; margin-right:2px; }
+.study-skin {
+  display:inline-flex; align-items:center; gap:4px; min-height:38px; padding:0 13px;
+  border:2px solid #d5e8dc; border-radius:999px; background:#ffffff; box-shadow:0 3px 0 #d5e8dc;
+  font-size:14px; font-weight:800; color:#133124; transition:transform .12s, box-shadow .12s;
+}
+.study-skin-icon { font-size:15px; line-height:1; }
+@media (max-width:459px) { .study-skins-label { display:none; } .study-skins { flex-wrap:nowrap; gap:5px; } .study-skin { padding:0 10px; gap:3px; } }
+.study-skin:active { transform:translateY(2px); box-shadow:0 1px 0 #d5e8dc; }
+.study-skin.is-active { border-color:#f2b705; background:#ffcb2b; box-shadow:0 3px 0 #d39c00; color:#163322; }
+.has-skins .study-content { grid-template-rows:auto minmax(0, 1fr) auto; }
 .study-audio-panel { display:grid; gap:var(--study-gap); }
 .study-pronunciation { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 10px; }
 .study-ipa { min-width:0; overflow-wrap:anywhere; font-size:clamp(18px, 5vw, 24px); font-weight:800; color:#133124; }
@@ -72,6 +84,11 @@ body.is-word-study { overflow:hidden; overscroll-behavior:none; background-image
     grid-template:"header header" auto "progress progress" auto "art audio" minmax(0, 1fr) "art actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
     column-gap:clamp(18px, 3vw, 42px);
   }
+  body:not(.mobile) .word-study.has-study-card.has-skins {
+    grid-template:"header header" auto "progress progress" auto "art skins" auto "art audio" minmax(0, 1fr) "art actions" auto / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  body:not(.mobile) .study-skins { grid-area:skins; }
+  body:not(.mobile) .study-skin { min-height:44px; padding:0 16px; font-size:16px; }
   body:not(.mobile) .study-header h1 { font-size:26px; }
   body:not(.mobile) .study-count { font-size:16px; }
   body:not(.mobile) .study-content { display:contents; }
