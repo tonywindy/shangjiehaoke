@@ -153,42 +153,49 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .reading-page .action-play.primary{background:#18a96b;color:#ffffff;box-shadow:0 3px 0 #107b4d}
  body:not(.mobile) .reading-page .action-play.primary.active{background:#e3f7ec;color:#107b4d;box-shadow:none}
 
- /* ---------- 3. 单词表 ---------- */
- body:not(.mobile) .words-page .words-cover{margin-bottom:16px}
- body:not(.mobile) .words-page .words-cover .channel-copy{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
- body:not(.mobile) .words-page .words-cover .channel-label{width:100%}
- body:not(.mobile) .words-page .words-cover .channel-title{margin:0}
- body:not(.mobile) .words-page .words-cover .channel-meta{font-size:14px}
- body:not(.mobile) .words-page .words-cover .word-study-entry{margin:0 0 0 auto}
-
- body:not(.mobile) .words-page .mode-bar{margin:0 0 16px}
- body:not(.mobile) .words-page .segmented{padding:4px;background:#e3f2ea}
- body:not(.mobile) .words-page .seg-item{padding:7px 18px;font-size:13.5px;font-weight:700}
- body:not(.mobile) .words-page .filter-toggle{padding:7px 16px;border-radius:14px;border:2px solid #c6e4d3;box-shadow:0 3px 0 #c6e4d3;background:#ffffff;font-size:13px;font-weight:700}
-
- body:not(.mobile) .words-page>div:last-child:not(:has(.quiz-card)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
- body:not(.mobile) .words-page .empty-box{grid-column:1/-1;padding:56px 32px;border-width:2px;border-radius:22px}
- body:not(.mobile) .words-page .word-card{margin:0;padding:18px 20px;border-width:2px;border-radius:20px;box-shadow:0 4px 0 #dcece2;display:flex;flex-direction:column;gap:12px;transition:border-color .16s}
+ /* ---------- 3. 单词表（沉浸式滑动单词卡） ---------- */
+ body:not(.mobile) .words-page{max-width:860px;margin:0 auto;padding:0}
+ body:not(.mobile) .words-page .peek-art-stage{display:none}
+ body:not(.mobile) .words-page .words-mini-bar{margin-bottom:14px}
+ body:not(.mobile) .words-page .words-unit-chip{display:inline-block;font-size:18px;max-width:340px}
+ body:not(.mobile) .words-page .words-counter{height:32px;line-height:32px;padding:0 12px;font-size:13px}
+ body:not(.mobile) .words-page .words-counter-cur{font-size:15px}
+ body:not(.mobile) .words-page .mini-tool-btn{height:34px;padding:0 14px;font-size:12.5px}
+ body:not(.mobile) .words-page .words-deck-swipe-area{cursor:grab}
+ body:not(.mobile) .words-page .words-deck-swipe-area:active{cursor:grabbing}
+ body:not(.mobile) .words-page .empty-box{padding:56px 32px;border-width:2px;border-radius:22px}
+ body:not(.mobile) .words-page .word-card{padding:22px 24px 20px;border-width:2px;border-radius:24px;box-shadow:0 5px 0 #dcece2;transition:border-color .16s}
  body:not(.mobile) .words-page .word-card:hover{border-color:#18a96b}
- body:not(.mobile) .words-page .word-card:has(.word-art){display:grid;grid-template-columns:136px minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"top top" "art phonics" "art rule" "example example" "actions actions";column-gap:14px;row-gap:10px}
- body:not(.mobile) .words-page .word-top{grid-area:top;margin:0;padding-bottom:10px;border-bottom:2px solid #edf7f1;align-items:center}
- body:not(.mobile) .words-page .word-main{font-size:24px}
- body:not(.mobile) .words-page .word-ipa-row{margin-top:3px;font-size:13px}
- body:not(.mobile) .words-page .word-meaning{font-size:15.5px}
- body:not(.mobile) .words-page .word-art{grid-area:art;margin:0;padding:6px;background:#fff8e1;border:2px solid #f4dc91;border-radius:16px;align-items:center;align-self:stretch}
- body:not(.mobile) .words-page .word-art-img{width:100%;height:178px;border-radius:9px;background:transparent}
- body:not(.mobile) .words-page .phonics-block{grid-area:phonics;margin:0;padding:10px 12px;border-radius:14px}
- body:not(.mobile) .words-page .phonics-header{margin-bottom:8px}
- body:not(.mobile) .words-page .phonics-columns{gap:6px}
- body:not(.mobile) .words-page .phonics-pair{min-width:40px;gap:4px}
- body:not(.mobile) .words-page .letter-tile{min-width:40px;height:32px;padding:0 8px;font-size:15px;border-radius:9px}
- body:not(.mobile) .words-page .phoneme-pill{min-width:40px;height:22px;padding:0 6px;font-size:11.5px;border-radius:6px}
- body:not(.mobile) .words-page .rule-box{grid-area:rule;margin:0;padding:9px 12px;font-size:12px;line-height:1.48;border-radius:12px;align-self:stretch}
- body:not(.mobile) .words-page .example-box{grid-area:example;margin:0;padding-left:10px}
- body:not(.mobile) .words-page .example-en{font-size:13.5px}
- body:not(.mobile) .words-page .example-zh{font-size:12px}
- body:not(.mobile) .words-page .word-actions{grid-area:actions;gap:10px;margin-top:auto}
- body:not(.mobile) .words-page .btn-weak,body:not(.mobile) .words-page .btn-known{height:38px;border-radius:13px;font-size:13px;font-weight:800}
+ body:not(.mobile) .words-page .word-card.has-art{display:grid;grid-template-columns:minmax(240px,306px) minmax(0,1fr);grid-template-areas:"art head" "art audio" "art phonics" "art rule" "example example" "actions actions";column-gap:22px;row-gap:12px;align-items:start}
+ body:not(.mobile) .words-page .word-card .word-art{display:flex;padding:10px;border-radius:20px;border-width:2px;cursor:pointer;align-self:stretch}
+ body:not(.mobile) .words-page .word-art-img{width:100%;height:auto;max-height:390px;border-radius:12px}
+ body:not(.mobile) .words-page .word-head-panel{display:block;padding:14px 18px;border-radius:18px}
+ body:not(.mobile) .words-page .word-main{font-size:32px}
+ body:not(.mobile) .words-page .word-ipa-row{margin-top:4px;font-size:14px}
+ body:not(.mobile) .words-page .word-meaning-row{flex-direction:row;align-items:center;justify-content:space-between;max-width:none;text-align:left;margin-top:8px;padding-top:8px;border-top:1px dashed #d8ece0}
+ body:not(.mobile) .words-page .word-meaning{font-size:18px}
+ body:not(.mobile) .words-page .card-audio-strip{display:flex;flex-wrap:wrap;gap:8px;align-self:start}
+ body:not(.mobile) .words-page .audio-pill,body:not(.mobile) .words-page .audio-chip{width:auto;height:32px;padding:0 12px;font-size:12.5px;border-radius:999px}
+ body:not(.mobile) .words-page .audio-pill-text{font-size:12.5px}
+ body:not(.mobile) .words-page .phonics-block{padding:12px 14px 14px;border-radius:16px}
+ body:not(.mobile) .words-page .phonics-header{margin-bottom:10px}
+ body:not(.mobile) .words-page .phonics-header-title{font-size:12px}
+ body:not(.mobile) .words-page .blend-btn{padding:4px 11px;font-size:12px}
+ body:not(.mobile) .words-page .phonics-columns{gap:8px}
+ body:not(.mobile) .words-page .phonics-pair{min-width:46px;gap:5px}
+ body:not(.mobile) .words-page .letter-tile{min-width:46px;height:36px;padding:0 10px;font-size:17px;border-radius:10px}
+ body:not(.mobile) .words-page .phoneme-pill{min-width:46px;height:24px;padding:0 6px;font-size:12px;border-radius:7px}
+ body:not(.mobile) .words-page .rule-box{padding:10px 14px;font-size:13px;line-height:1.5;border-radius:13px}
+ body:not(.mobile) .words-page .example-box{margin:0 0 14px;padding:12px 16px;border-radius:16px}
+ body:not(.mobile) .words-page .example-en{font-size:15.5px}
+ body:not(.mobile) .words-page .example-zh{font-size:13px}
+ body:not(.mobile) .words-page .word-actions{gap:12px}
+ body:not(.mobile) .words-page .btn-weak,body:not(.mobile) .words-page .btn-known{height:42px;border-radius:14px;font-size:14px;font-weight:800}
+ body:not(.mobile) .words-page .words-deck-nav{margin-top:16px;padding:0 8px}
+ body:not(.mobile) .words-page .deck-arrow{width:42px;height:42px;font-size:24px;border-width:2px;box-shadow:0 3px 0 #cde4d7}
+ body:not(.mobile) .words-page .deck-arrow:hover{border-color:#18a96b;color:#107b4d;transform:translateY(-1px)}
+ body:not(.mobile) .words-page .deck-dot{width:8px;height:8px}
+ body:not(.mobile) .words-page .deck-dot.is-active{width:26px}
 
  body:not(.mobile) .words-page .quiz-card{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.35fr);column-gap:26px;row-gap:16px;padding:26px 30px;border-width:2px;border-radius:22px;align-items:center}
  body:not(.mobile) .words-page .quiz-progress{grid-column:1;margin:0;align-self:start}
@@ -285,7 +292,6 @@ button,[role="button"],select{cursor:pointer}
 
 @media(min-width:900px) and (max-width:1140px){
  body:not(.mobile) .home-page .a-path-wrap{grid-template-columns:1fr}
- body:not(.mobile) .words-page>div:last-child:not(:has(.quiz-card)){grid-template-columns:1fr}
  body:not(.mobile) .report-page .advice-card{grid-template-columns:1fr 1fr}
  body:not(.mobile) .report-page .advice-actions{grid-column:1/-1}
 }

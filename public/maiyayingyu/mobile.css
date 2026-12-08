@@ -29,7 +29,10 @@
 .phone-menu-links a[aria-current] { background:#e3f7ec; color:#107b4d; }
 
 .mobile main { padding:14px 16px calc(100px + env(safe-area-inset-bottom)); }
-.mobile .unit-sidebar:not([hidden]) { padding:10px 16px 0; border:0; border-radius:0; background:transparent; }
+.mobile main[data-route="words"] { padding:8px 14px calc(92px + env(safe-area-inset-bottom)); }
+.mobile .words-page .peek-art-stage { margin:0 -14px 2px; }
+.mobile .words-page .peek-art-img { max-height:clamp(220px, 34dvh, 320px); }
+.mobile .unit-sidebar:not([hidden]) { padding:8px 14px 0; border:0; border-radius:0; background:transparent; }
 .mobile-unit-picker { position:relative; display:inline-block; z-index:20; }
 .mobile-unit-pill { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 13px; border:2px solid #cee6d8; box-shadow:0 3px 0 #cee6d8; border-radius:13px; background:#ffffff; color:#12402b; font-size:13.5px; font-weight:800; cursor:pointer; list-style:none; }
 .mobile-unit-pill::-webkit-details-marker { display:none; }
