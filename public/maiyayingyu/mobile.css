@@ -1,7 +1,7 @@
 .mobile { --phone-width: 500px; background-color:#e4f0e8; overflow-x:clip; }
 .phone-shell { position:relative; width:100%; max-width:var(--phone-width); margin:auto; min-height:100vh; background:#f3faf6; box-shadow:0 0 42px rgba(16,123,77,.1); overflow-x:clip; }
 /* 底部雾化渐变遮罩，避免滚动内容从悬浮导航缝隙透出 */
-.mobile:not(.is-word-study) .phone-shell::after {
+.mobile:not(.is-word-study):not(.is-pet-space) .phone-shell::after {
   content:"";
   position:fixed;
   bottom:0;
@@ -32,6 +32,9 @@
 .mobile main[data-route="words"] { padding:8px 14px calc(92px + env(safe-area-inset-bottom)); }
 .mobile .words-page .peek-art-stage { margin:0 -14px 2px; }
 .mobile .words-page .peek-art-img { max-height:clamp(220px, 34dvh, 320px); }
+.mobile.is-pet-space .phone-header, .mobile.is-pet-space .phone-tabs { display:none; }
+.mobile.is-pet-space .phone-shell { max-width:none; min-height:100dvh; }
+.mobile.is-pet-space main { padding:0; width:100%; height:100vh; height:100dvh; overflow:hidden; }
 .mobile .unit-sidebar:not([hidden]) { padding:8px 14px 0; border:0; border-radius:0; background:transparent; }
 .mobile-unit-picker { position:relative; display:inline-block; z-index:20; }
 .mobile-unit-pill { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 13px; border:2px solid #cee6d8; box-shadow:0 3px 0 #cee6d8; border-radius:13px; background:#ffffff; color:#12402b; font-size:13.5px; font-weight:800; cursor:pointer; list-style:none; }
