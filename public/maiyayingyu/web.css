@@ -186,6 +186,8 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .words-page .word-art-img{width:100%;height:auto;max-height:390px;border-radius:12px}
  body:not(.mobile) .words-page .word-head-panel{display:block;padding:14px 18px;border-radius:18px}
  body:not(.mobile) .words-page .word-main{font-size:32px}
+ body:not(.mobile) .words-page .word-card.is-phrase .word-main{font-size:28px;line-height:1.22}
+ body:not(.mobile) .words-page .phrase-type-badge{padding:3px 10px;font-size:12px}
  body:not(.mobile) .words-page .word-ipa-row{margin-top:4px;font-size:14px}
  body:not(.mobile) .words-page .word-meaning-row{flex-direction:row;align-items:center;justify-content:space-between;max-width:none;text-align:left;margin-top:8px;padding-top:8px;border-top:1px dashed #d8ece0}
  body:not(.mobile) .words-page .word-meaning{font-size:18px}
@@ -202,6 +204,9 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .words-page .phoneme-pill{min-width:46px;height:24px;padding:0 6px;font-size:12px;border-radius:7px}
  body:not(.mobile) .words-page .rule-box{padding:10px 14px;font-size:13px;line-height:1.5;border-radius:13px}
  body:not(.mobile) .words-page .example-box{margin:0 0 14px;padding:12px 16px;border-radius:16px}
+ body:not(.mobile) .words-page .example-box:hover{background:#edf8f2;border-color:#b8dec9}
+ body:not(.mobile) .words-page .example-play-btn{padding:5px 11px;font-size:12px}
+ body:not(.mobile) .words-page .word-card.is-phrase .example-box{margin:0}
  body:not(.mobile) .words-page .example-en{font-size:15.5px}
  body:not(.mobile) .words-page .example-zh{font-size:13px}
  body:not(.mobile) .words-page .word-actions{gap:12px}
@@ -228,12 +233,16 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .notes-page .notes-content{padding:0}
  body:not(.mobile) .notes-page .phrase-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;border-width:1.5px;border-radius:22px}
  body:not(.mobile) .notes-page .phrase-item{padding:16px 20px;border-bottom:1px solid #eef5f0}
+ body:not(.mobile) .notes-page .phrase-item.is-playable:hover{background:#f5fbf7}
+ body:not(.mobile) .notes-page .phrase-item.is-playing{margin:0;padding:16px 20px;background:#edf8f2}
  body:not(.mobile) .notes-page .phrase-item:nth-child(odd){border-right:1px solid #eef5f0}
  body:not(.mobile) .notes-page .phrase-item:last-child,body:not(.mobile) .notes-page .phrase-item:nth-last-child(2):nth-child(odd){border-bottom:none}
  body:not(.mobile) .notes-page .phrase-en{font-size:16px}
  body:not(.mobile) .notes-page .phrase-zh{font-size:13px}
+ body:not(.mobile) .notes-page .note-play-chip{padding:3px 10px;font-size:12px}
  body:not(.mobile) .notes-page .patterns-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-width:1.5px;border-radius:22px}
  body:not(.mobile) .notes-page .pattern-item{padding:20px 22px 20px 24px;border-top:none;border-bottom:1px solid #eef5f0;display:flex;flex-direction:column}
+ body:not(.mobile) .notes-page .pattern-row.is-playable:hover{background:#f5fbf7}
  body:not(.mobile) .notes-page .pattern-item:nth-child(odd){border-right:1px solid #eef5f0}
  body:not(.mobile) .notes-page .pattern-item:last-child,body:not(.mobile) .notes-page .pattern-item:nth-last-child(2):nth-child(odd){border-bottom:none}
  body:not(.mobile) .notes-page .pattern-usage{margin-top:auto}

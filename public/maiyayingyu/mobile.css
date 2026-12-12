@@ -39,7 +39,8 @@
 .mobile main[data-route="words"] { padding:8px 14px calc(92px + env(safe-area-inset-bottom)); }
 .mobile .words-page { padding-bottom:0; }
 .mobile .words-page .peek-art-stage { margin:0 -14px 2px; }
-.mobile .words-page .peek-art-img { max-height:clamp(220px, 34dvh, 320px); }
+.mobile .words-page .peek-art-img,
+.mobile .words-page .peek-card-fallback { max-height:clamp(220px, 34dvh, 320px); }
 .mobile.is-pet-space .phone-header, .mobile.is-pet-space .phone-tabs { display:none; }
 .mobile.is-pet-space .phone-shell { max-width:none; min-height:100dvh; }
 .mobile.is-pet-space main { padding:0; width:100%; height:100vh; height:100dvh; overflow:hidden; }
