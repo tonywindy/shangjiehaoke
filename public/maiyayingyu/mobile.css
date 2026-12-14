@@ -20,13 +20,7 @@
 .phone-brand .brand-name strong { font-size:16.5px; font-weight:800; color:#163326; letter-spacing:.03em; }
 .phone-brand .brand-name span { font-size:9px; font-weight:700; color:#158f5c; letter-spacing:.1em; margin-top:1px; }
 .phone-header-actions { display:flex; align-items:center; gap:8px; flex:none; }
-.phone-header .edition-link { display:grid; align-items:center; min-height:34px; padding:0 6px; color:#557465; font-size:12.5px; font-weight:700; white-space:nowrap; }
-.phone-menu summary { display:flex; align-items:center; gap:4px; min-height:34px; padding:0 11px; border:1.5px solid #cde5d8; border-radius:999px; background:#eff9f3; color:#0f6c44; font-size:12.5px; font-weight:700; white-space:nowrap; cursor:pointer; list-style:none; }
-.phone-menu summary::-webkit-details-marker { display:none; }
-.phone-menu[open] summary span { transform:rotate(180deg); }
-.phone-menu-links { position:absolute; inset-inline:12px; top:calc(100% + 8px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; padding:10px; overflow:visible; border:1.5px solid #dcece3; border-radius:18px; background:#ffffff; color:#163326; box-shadow:0 16px 32px rgba(16,80,50,.16); }
-.phone-menu-links a { display:flex; align-items:center; min-height:42px; padding:6px 12px; border-radius:12px; font-weight:700; }
-.phone-menu-links a[aria-current] { background:#e7f7ee; color:#0f6c44; }
+.phone-header .edition-link { display:inline-flex; align-items:center; min-height:32px; padding:0 12px; border:1.5px solid #cde5d8; border-radius:999px; background:#eff9f3; color:#0f6c44; font-size:12.5px; font-weight:700; white-space:nowrap; }
 
 .mobile main { padding:14px 16px calc(100px + env(safe-area-inset-bottom)); }
 .mobile main[data-route="home"],
@@ -38,9 +32,6 @@
 .mobile main[data-route="profile"] { padding:0 0 calc(96px + env(safe-area-inset-bottom)); }
 .mobile main[data-route="words"] { padding:8px 14px calc(92px + env(safe-area-inset-bottom)); }
 .mobile .words-page { padding-bottom:0; }
-.mobile .words-page .peek-art-stage { margin:0 -14px 2px; }
-.mobile .words-page .peek-art-img,
-.mobile .words-page .peek-card-fallback { max-height:clamp(220px, 34dvh, 320px); }
 .mobile.is-pet-space .phone-header, .mobile.is-pet-space .phone-tabs { display:none; }
 .mobile.is-pet-space .phone-shell { max-width:none; min-height:100dvh; }
 .mobile.is-pet-space main { padding:0; width:100%; height:100vh; height:100dvh; overflow:hidden; }
@@ -65,12 +56,15 @@
 .mobile .report-page,
 .mobile .profile-page { display:block; padding:0; min-height:0; background:transparent; }
 .mobile .reading-page .toolbar { top:62px; }
-.mobile .home-page .h-stage { padding:12px 16px 44px; border-radius:0 0 28px 28px; }
-.mobile .home-page .h-content { padding:0 16px; }
-.mobile .home-page .child-avatar { width:26px; height:26px; border-radius:50%; font-size:12.5px; }
-.mobile .home-page .h-cta-gold { min-height:42px; height:42px; font-size:13.5px; }
-.mobile .home-page .h-chip { min-height:34px; height:34px; font-size:12px; }
-
+.mobile .home-page { padding:0 16px; }
+.mobile .sky-art { height:auto; }
+.mobile .sky-list { width:max-content; }
+.mobile .sky-directory { scrollbar-width:none; }
+@media(max-width:360px) {
+  .mobile .dictation-entry { gap:7px; font-size:17px; padding:8px 10px; }
+  .mobile .sky-row { gap:6px; font-size:15px; }
+  .mobile .sky-top button { font-size:12px; }
+}
 .mobile .section-head { margin:22px 1px 12px; gap:8px; }
 .mobile .section-title { font-size:19px; }
 .mobile .section-meta { font-size:12px; }
@@ -146,3 +140,132 @@
 @media (max-width:360px) {
   .mobile main { padding-left:12px; padding-right:12px; }
 }
+
+/* 单词页只留一排操作，轮播占用剩余高度。 */
+.mobile .phone-shell:has(.card-mode) .phone-header { display:none; }
+.mobile .phone-shell:has(.card-mode) {
+  padding-top:env(safe-area-inset-top);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  min-height:0;
+}
+.mobile main[data-route="words"]:has(.card-mode) {
+  flex:1; min-height:0;
+  padding:6px 14px calc(80px + env(safe-area-inset-bottom));
+}
+.mobile .words-page.card-mode { position:relative; }
+.mobile .card-mode, .mobile .card-mode .words-deck-section, .mobile .words-deck {
+  height:100%; display:flex; flex-direction:column; min-height:0;
+}
+.mobile .words-page .words-deck-swipe-area {
+  flex:1; min-height:0; height:auto;
+  grid-template-rows:minmax(80px,1fr) max-content;
+}
+.mobile .unit-sidebar:has(+main .card-mode) {
+  position:absolute;left:10px;top:calc(12px + env(safe-area-inset-top));padding:0;z-index:21;
+}
+.mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-pill { font-size:13px;gap:4px;padding:0 9px; }
+.mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-dot { display:none; }
+.mobile .card-mode .words-mini-bar {
+  margin:0 0 4px;
+  padding:0;
+  min-height:46px;
+  margin-inline:76px 132px;
+  gap:4px;
+}
+.mobile .card-mode .words-counter { padding:0 6px;white-space:nowrap; }
+.mobile .words-page .dictation-entry {
+  position:absolute;right:-4px;top:0;width:126px;gap:6px;font-size:15px;
+  padding:5px 6px;min-height:44px;justify-content:center;white-space:nowrap;
+}
+.mobile .words-page .sound-bars { width:30px;height:30px;border-radius:10px; }
+.mobile .words-page .dictation-hint { display:none; }
+.mobile .deck-menu>summary { list-style:none;cursor:pointer;height:34px;font-size:13px; }
+.mobile .deck-menu>summary::-webkit-details-marker { display:none; }
+.mobile .deck-menu[open] .words-mini-tools {
+  display:flex;position:absolute;top:44px;right:-82px;padding:12px 12px 46px;
+  width:244px;justify-content:space-between;background:white;border:1px solid var(--border-pine);
+  border-radius:16px;box-shadow:0 8px 18px #13312422;
+}
+.mobile .deck-menu .mini-tool-btn { height:34px;padding:0 8px;font-size:12px; }
+.mobile .deck-menu .deck-desktop-link { position:absolute;right:-68px;top:96px;font-size:14px;color:var(--brand-pine-dark); }
+.mobile .deck-menu .words-skin-menu .words-skins { right:-68px;top:calc(100% + 48px);max-width:232px; }
+@media (max-width:354px) {
+ .mobile .card-mode .words-mini-bar { margin-inline:68px 110px; }
+ .mobile .card-mode .dictation-entry { width:106px;gap:4px;font-size:14px; }
+ .mobile .card-mode .dictation-entry>span:last-child { display:none; }
+ .mobile .deck-menu .mini-tool-btn { padding:0 6px; }
+ .mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-pill { font-size:12px;padding:0 6px; }
+}
+.mobile .words-page .peek-art-stage {
+  container-type:size;
+  margin-inline:-14px;
+  width:calc(100% + 28px);
+  padding:3px 0 8px;
+}
+.mobile .words-page .peek-art-track { width:min(109%,139cqh);position:relative;left:50%;translate:-50% 0; }
+.mobile .words-page .peek-card-frame { flex:none;width:min(73vw,75cqh,320px);max-width:none;height:auto;aspect-ratio:3/4; }
+.mobile .words-page .peek-art-img { width:100%;height:100%;object-fit:contain; }
+.mobile .words-page .peek-card-fallback { gap:4px; }
+.mobile .words-page .peek-fallback-en { font-size:clamp(13px,8cqh,20px); }
+.mobile .words-page .word-card { padding:7px;gap:5px; }
+.mobile .words-page .word-head-panel { padding:5px 9px; }
+.mobile .words-page .word-meaning-row { gap:4px; }
+.mobile .words-page .word-ipa-row { margin-top:1px; }
+.mobile .words-page .phonics-header-title { font-size:12px; }
+.mobile .words-page .blend-btn { font-size:12px;padding:4px 8px; }
+.mobile .words-page .example-box { padding:6px 8px;gap:6px; }
+.mobile .words-page .example-play-btn { padding:6px; }
+.mobile .words-page .example-play-label { position:absolute;clip-path:inset(50%); }
+.mobile .words-page .example-en { font-size:15px;line-height:1.25; }
+.mobile .words-page .example-zh { font-size:13px;line-height:1.25; }
+.mobile .words-page .many-sounds .letter-tile,
+.mobile .words-page .many-sounds .phoneme-pill { min-width:28px;padding:0 3px; }
+.mobile .words-page .deck-dots { column-gap:3px;flex-wrap:nowrap;min-width:0; }
+.mobile .words-page .deck-arrow { width:38px;height:38px; }
+.mobile .words-page .words-deck-nav { margin-top:4px; }
+@media (max-height:725px) {
+ .mobile .words-page .word-card { padding:5px;gap:3px; }
+ .mobile .words-page .word-main { font-size:21px; }
+ .mobile .words-page .word-main.long-word { font-size:16px; }
+ .mobile .words-page .is-phrase .word-ipa-row { display:none; }
+ .mobile .words-page .word-meaning { font-size:14px; }
+ .mobile .words-page .example-en { font-size:14px; }
+ .mobile .words-page .word-detail .many-sounds .letter-tile { height:19px; }
+ .mobile .words-page .word-detail .many-sounds .phoneme-pill { height:16px; }
+}
+
+.mobile .words-page .peek-art-track:has(.is-active .peek-card-fallback) { width:100%; }
+.mobile .words-page .peek-card-fallback { overflow:hidden; }
+.mobile .words-page .peek-card-fallback.is-phrase { padding:4px; }
+@container (max-height:160px) {
+ .mobile .peek-art-stage .peek-phrase-kicker,
+ .mobile .peek-art-stage .peek-fallback-zh { display:none; }
+}
+@media (max-height:650px) {
+ .mobile .words-page .words-deck-swipe-area { grid-template-rows:minmax(75px,1fr) max-content; }
+ .mobile .words-page .word-card { gap:3px;padding:4px; }
+ .mobile .words-page .word-detail { gap:3px; }
+ .mobile .words-page .word-head-panel { padding:2px 6px; }
+ .mobile .words-page .phonics-block { padding:3px; }
+ .mobile .words-page .phonics-header { margin-bottom:2px; }
+ .mobile .words-page .blend-btn { font-size:11px;padding:2px 6px; }
+ .mobile .words-page .example-box { padding:4px 5px;position:relative; }
+ .mobile .words-page .example-play-btn { display:none; }
+ .mobile .words-page .example-en::before { content:"▶ ";color:var(--brand-pine);font-size:10px; }
+ .mobile .words-page .example-body { gap:2px; }
+ .mobile .words-page .example-zh { font-size:12px; }
+}
+
+.mobile .word-head-panel .word-save { width:38px;height:40px;line-height:40px;font-size:24px; }
+.mobile .words-page .word-head-panel { gap:5px; }
+.mobile .words-page .short-phonics { display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px; }
+.mobile .words-page .short-phonics .phonics-header { order:1;margin:0; }
+.mobile .words-page .short-phonics .phonics-header-title { display:none; }
+.mobile .words-page .short-phonics .blend-btn { padding-inline:5px;white-space:nowrap; }
+.mobile .words-page .short-phonics .phonics-columns { gap:3px; }
+.mobile .words-page .short-phonics .letter-tile,
+.mobile .words-page .short-phonics .phoneme-pill { min-width:28px;padding-inline:4px; }
+.mobile .words-page .deck-arrow { width:32px;height:32px; }

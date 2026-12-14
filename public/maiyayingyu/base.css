@@ -277,3 +277,34 @@ button::after {
   padding: 3px;
   border: 1px solid #D2E9DC;
 }
+
+/* 课本与词卡共用的听写入口 */
+.dictation-entry {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 15px;
+  margin-bottom: 12px;
+  background: var(--brand-gold);
+  color: var(--ink-primary);
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: var(--shadow-gold);
+}
+.dictation-hint { margin-left: auto; font-size: 13px; font-weight: 500; }
+.sound-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  width: 39px;
+  height: 39px;
+  border-radius: 12.5px;
+  background: var(--bg-warm);
+}
+.sound-bars div { width: 3px; height: 8px; border-radius: 3px; background: var(--brand-amber); }
+.sound-bars div:nth-child(even) { height: 17px; }
+.sound-bars div:nth-child(3) { height: 24px; }
