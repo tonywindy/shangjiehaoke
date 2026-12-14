@@ -35,7 +35,7 @@ body.is-word-study { overflow:hidden; overscroll-behavior:none; background-image
 .study-progress::-webkit-progress-value { background:#18a96b; border-radius:99px; }
 .study-progress::-moz-progress-bar { background:#18a96b; border-radius:99px; }
 .study-content { grid-area:content; display:grid; min-height:0; grid-template-rows:minmax(0, 1fr) auto; gap:var(--study-gap); }
-.study-visual { position:relative; min-height:0; touch-action:pan-y pinch-zoom; user-select:none; cursor:pointer; }
+.study-visual { position:relative; min-height:0; touch-action:pan-y pinch-zoom; user-select:none; }
 .study-visual img { position:absolute; inset:0; display:block; width:100%; max-width:350px; height:100%; margin:auto; object-fit:contain; }
 .study-arrow { display:none; }
 .study-skins { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
@@ -57,7 +57,7 @@ body.is-word-study { overflow:hidden; overscroll-behavior:none; background-image
 .study-mode-tab.is-active { background:#ffffff; color:#107b4d; box-shadow:0 2px 6px rgba(16, 123, 77, .14); }
 .study-rate-btn { min-height:34px; padding:0 12px; border:1.5px solid #cde4d7; border-radius:999px; background:#ffffff; color:#456153; font-size:12px; font-weight:700; cursor:pointer; }
 .study-rate-btn.is-slow { border-color:#f2d478; background:#fff6d6; color:#8a5a00; }
-.study-word-linked { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; font-size:clamp(28px, 7.5vw, 40px); font-weight:800; line-height:1.15; letter-spacing:.01em; color:var(--study-ink); cursor:pointer; }
+.study-word-linked { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; font-size:clamp(28px, 7.5vw, 40px); font-weight:800; line-height:1.15; letter-spacing:.01em; color:var(--study-ink); }
 .study-word-seg { transition:color .14s ease, transform .14s ease; }
 .study-word-linked.has-lit-chunk .study-word-seg { color:#9fb3a8; }
 .study-word-linked.has-lit-chunk .study-word-seg.is-lit { color:#168e5a; transform:translateY(-2px); }
