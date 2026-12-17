@@ -1,27 +1,27 @@
 {
   "id": "tuo-huang",
   "title": "拓荒",
-  "cover": "images/tuo-huang/04.jpg",
-  "image": "images/tuo-huang/01.jpg",
+  "cover": "images/tuo-huang/04-cover.webp",
+  "image": "images/tuo-huang/01.webp",
   "theme": "#66BB6A",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "小农夫，来拓荒，",
-          "image": "images/tuo-huang/01.jpg"
+          "image": "images/tuo-huang/01.webp"
         },
         {
           "text": "荒地里，建新居，",
-          "image": "images/tuo-huang/02.jpg"
+          "image": "images/tuo-huang/02.webp"
         },
         {
           "text": "学耕地，种庄稼，",
-          "image": "images/tuo-huang/03.jpg"
+          "image": "images/tuo-huang/03.webp"
         },
         {
           "text": "荒地变成小农场。",
-          "image": "images/tuo-huang/04.jpg"
+          "image": "images/tuo-huang/04.webp"
         }
       ]
     }

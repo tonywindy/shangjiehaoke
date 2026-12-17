@@ -1,23 +1,23 @@
 {
   "id": "fang-xiang-ge",
   "title": "方向歌",
-  "cover": "images/fang-xiang-ge/03.jpg",
-  "image": "images/fang-xiang-ge/01.jpg",
+  "cover": "images/fang-xiang-ge/03-cover.webp",
+  "image": "images/fang-xiang-ge/01.webp",
   "theme": "#9575CD",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "小朋友，看地图，方向口诀记心内，",
-          "image": "images/fang-xiang-ge/01.jpg"
+          "image": "images/fang-xiang-ge/01.webp"
         },
         {
           "text": "上是北，下是南，左是西，右是东。",
-          "image": "images/fang-xiang-ge/02.jpg"
+          "image": "images/fang-xiang-ge/02.webp"
         },
         {
           "text": "小朋友，外出时，早晨面向太阳走，前是东，后是西，左是北，右是南。",
-          "image": "images/fang-xiang-ge/03.jpg"
+          "image": "images/fang-xiang-ge/03.webp"
         }
       ]
     }

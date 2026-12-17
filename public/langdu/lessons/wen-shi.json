@@ -1,43 +1,43 @@
 {
   "id": "wen-shi",
   "title": "温室",
-  "cover": "images/wen-shi/03.jpg",
-  "image": "images/wen-shi/01.jpg",
+  "cover": "images/wen-shi/03-cover.webp",
+  "image": "images/wen-shi/01.webp",
   "theme": "#66BB6A",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "小温室，种蔬菜，",
-          "image": "images/wen-shi/01.jpg"
+          "image": "images/wen-shi/01.webp"
         },
         {
           "text": "防风防雨防害虫。",
-          "image": "images/wen-shi/02.jpg"
+          "image": "images/wen-shi/02.webp"
         },
         {
           "text": "温室里，真漂亮，",
-          "image": "images/wen-shi/03.jpg"
+          "image": "images/wen-shi/03.webp"
         },
         {
           "text": "蔬菜宝宝爱装扮。",
-          "image": "images/wen-shi/04.jpg"
+          "image": "images/wen-shi/04.webp"
         },
         {
           "text": "大白菜，绿头发，",
-          "image": "images/wen-shi/05.jpg"
+          "image": "images/wen-shi/05.webp"
         },
         {
           "text": "茄子哥哥穿紫衣。",
-          "image": "images/wen-shi/06.jpg"
+          "image": "images/wen-shi/06.webp"
         },
         {
           "text": "大南瓜，个子大，",
-          "image": "images/wen-shi/07.jpg"
+          "image": "images/wen-shi/07.webp"
         },
         {
           "text": "番茄妹妹红外套。",
-          "image": "images/wen-shi/08.jpg"
+          "image": "images/wen-shi/08.webp"
         }
       ]
     }

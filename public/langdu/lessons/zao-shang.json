@@ -1,23 +1,23 @@
 {
   "id": "zao-shang",
   "title": "早上",
-  "cover": "images/zao-shang/03.jpg",
-  "image": "images/zao-shang/01.jpg",
+  "cover": "images/zao-shang/03-cover.webp",
+  "image": "images/zao-shang/01.webp",
   "theme": "#FFB74D",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "日儿升，月儿落，",
-          "image": "images/zao-shang/01.jpg"
+          "image": "images/zao-shang/01.webp"
         },
         {
           "text": "新的一天开始了。",
-          "image": "images/zao-shang/02.jpg"
+          "image": "images/zao-shang/02.webp"
         },
         {
           "text": "小山川里真热闹，人们起床劳动了。",
-          "image": "images/zao-shang/03.jpg"
+          "image": "images/zao-shang/03.webp"
         }
       ]
     }

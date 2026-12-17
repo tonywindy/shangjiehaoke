@@ -1,19 +1,19 @@
 {
   "id": "xia-yu-le",
   "title": "下雨了",
-  "cover": "images/xia-yu-le/02.jpg",
-  "image": "images/xia-yu-le/01.jpg",
+  "cover": "images/xia-yu-le/02-cover.webp",
+  "image": "images/xia-yu-le/01.webp",
   "theme": "#64B5F6",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "森林里下起了丝丝细雨，小动物都打开了雨伞。",
-          "image": "images/xia-yu-le/01.jpg"
+          "image": "images/xia-yu-le/01.webp"
         },
         {
           "text": "只有鸭子的羽毛像雨衣一样不怕水，真神奇啊！",
-          "image": "images/xia-yu-le/02.jpg"
+          "image": "images/xia-yu-le/02.webp"
         }
       ]
     }

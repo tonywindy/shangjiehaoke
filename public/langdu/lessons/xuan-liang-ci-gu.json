@@ -1,23 +1,23 @@
 {
   "id": "xuan-liang-ci-gu",
   "title": "悬梁刺股",
-  "cover": "images/xuan-liang-ci-gu/06.jpg",
-  "image": "images/xuan-liang-ci-gu/01.jpg",
+  "cover": "images/xuan-liang-ci-gu/06-cover.webp",
+  "image": "images/xuan-liang-ci-gu/01.webp",
   "theme": "#7986CB",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "东汉的时候，孙敬因为读书犯困，",
-          "image": "images/xuan-liang-ci-gu/01.jpg"
+          "image": "images/xuan-liang-ci-gu/01.webp"
         },
         {
           "text": "用绳子把头发绑在房梁上，",
-          "image": "images/xuan-liang-ci-gu/02.jpg"
+          "image": "images/xuan-liang-ci-gu/02.webp"
         },
         {
           "text": "头一低，悬挂的头发扯痛头皮，马上就清醒了。",
-          "image": "images/xuan-liang-ci-gu/03.jpg"
+          "image": "images/xuan-liang-ci-gu/03.webp"
         }
       ]
     },
@@ -25,11 +25,11 @@
       "sentences": [
         {
           "text": "战国时期，苏秦因为渴求知识，读书一打瞌睡，",
-          "image": "images/xuan-liang-ci-gu/04.jpg"
+          "image": "images/xuan-liang-ci-gu/04.webp"
         },
         {
           "text": "就用锥子刺进大腿，因疼痛而清醒。",
-          "image": "images/xuan-liang-ci-gu/05.jpg"
+          "image": "images/xuan-liang-ci-gu/05.webp"
         }
       ]
     },
@@ -37,11 +37,11 @@
       "sentences": [
         {
           "text": "他们为了学习，而头悬梁，锥刺股。",
-          "image": "images/xuan-liang-ci-gu/06.jpg"
+          "image": "images/xuan-liang-ci-gu/06.webp"
         },
         {
           "text": "小朋友们觉得这样做对吗？",
-          "image": "images/xuan-liang-ci-gu/07.jpg"
+          "image": "images/xuan-liang-ci-gu/07.webp"
         }
       ]
     }
@@ -59,6 +59,7 @@
   ],
   "pinyinOverrides": {
     "头发": "tóu fa",
-    "觉得": "jué de"
+    "觉得": "jué de",
+    "锥子": "zhuī zi"
   }
 }

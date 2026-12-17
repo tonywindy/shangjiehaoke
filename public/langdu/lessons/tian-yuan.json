@@ -1,23 +1,23 @@
 {
   "id": "tian-yuan",
   "title": "田园",
-  "cover": "images/tian-yuan/03.jpg",
-  "image": "images/tian-yuan/01.jpg",
+  "cover": "images/tian-yuan/03-cover.webp",
+  "image": "images/tian-yuan/01.webp",
   "theme": "#81C784",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "河水流，鱼儿游，河底贝壳不会游。",
-          "image": "images/tian-yuan/01.jpg"
+          "image": "images/tian-yuan/01.webp"
         },
         {
           "text": "河岸边，禾苗笑，竹林里面虫子叫。",
-          "image": "images/tian-yuan/02.jpg"
+          "image": "images/tian-yuan/02.webp"
         },
         {
           "text": "山青青，水绿绿，田园风光真美丽。",
-          "image": "images/tian-yuan/03.jpg"
+          "image": "images/tian-yuan/03.webp"
         }
       ]
     }

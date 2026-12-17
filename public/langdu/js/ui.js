@@ -148,7 +148,7 @@ export const sfx = {
   },
 };
 
-/* ---------------- 朗读示范（优先使用阿里云自然语音合成，带本地缓存） ---------------- */
+/* ---------------- 朗读示范（优先播放本地生成的 MP3，合成服务仅作后备） ---------------- */
 const ttsCache = new Map();
 const ttsInflight = new Map();
 const ttsAudio = new Audio();
@@ -158,8 +158,8 @@ let ttsResolve = null;
 function settleSpeak(ok) {
   if (ttsResolve) {
     const fn = ttsResolve;
-    ttsResolve = null;
     fn(ok);
+    ttsResolve = null;
   }
 }
 
@@ -216,19 +216,22 @@ async function fetchTtsAudio(clean) {
   return p;
 }
 
-export function preloadSpeak(text) {
-  const clean = String(text || '').trim();
-  if (!clean || ttsCache.has(clean)) return;
-  fetchTtsAudio(clean).catch(() => {});
+export function readingClip(text) {
+  return `audio/reading/${encodeURIComponent(text)}.mp3`;
 }
 
-function fallbackSpeak(text, wait) {
+export function preloadReading(text) {
+  if (!text || navigator.connection?.saveData) return;
+  fetch(readingClip(text), { priority: 'low' }).catch(() => {});
+}
+
+function fallbackSpeak(text, wait, voice) {
   try {
     if (!window.speechSynthesis) return wait ? Promise.resolve(false) : false;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN';
     u.rate = 0.82;
-    const v = speechSynthesis.getVoices().find((x) => /zh[-_]CN/i.test(x.lang));
+    const v = voice || speechSynthesis.getVoices().find((x) => /zh[-_]CN/i.test(x.lang));
     if (v) u.voice = v;
     speechSynthesis.cancel();
     if (!wait) {
@@ -251,38 +254,59 @@ function fallbackSpeak(text, wait) {
   }
 }
 
-export async function speak(text, { wait = false } = {}) {
+function playUrl(url, wait) {
+  ttsAudio.src = url;
+  if (!wait) return ttsAudio.play().then(() => true, () => false);
+  return new Promise(resolve => {
+    const finish = ok => {
+      clearTimeout(timer);
+      if (ttsResolve !== finish) return;
+      ttsResolve = null;
+      ttsAudio.onended = ttsAudio.onerror = ttsAudio.ontimeupdate = null;
+      if (!ok) ttsAudio.pause();
+      resolve(ok);
+    };
+    // 只限制加载和卡住的时间，长句正常播放时不能被单字超时截断。
+    let timer;
+    const refreshTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(false), 3500);
+    };
+    refreshTimer();
+    ttsAudio.ontimeupdate = refreshTimer;
+    ttsResolve = finish;
+    ttsAudio.onended = () => finish(true);
+    ttsAudio.onerror = () => finish(false);
+    ttsAudio.play().catch(() => finish(false));
+  });
+}
+
+export async function speak(text, { wait = false, clip = '', preferLocal = false } = {}) {
   const clean = String(text || '').trim();
   if (!clean) return false;
   stopSpeak();
   const seq = ttsSeq;
-
   const s = settings.get();
+
+  // 使用点击事件直接启动静态 MP3，播放成功时无需请求语音服务。
+  if (clip) {
+    const played = await playUrl(clip, wait);
+    if (played || seq !== ttsSeq) return played;
+  }
+  if (preferLocal && s.asr !== 'demo') {
+    const voice = window.speechSynthesis?.getVoices().find(v => v.localService && /zh[-_]CN/i.test(v.lang));
+    if (voice) {
+      const ok = await fallbackSpeak(clean, wait, voice);
+      if (ok || seq !== ttsSeq) return ok;
+    }
+  }
   if (s.asr !== 'demo') {
     try {
       const url = await fetchTtsAudio(clean);
       if (seq !== ttsSeq) return false;
       if (url) {
-        ttsAudio.src = url;
-        if (!wait) {
-          await ttsAudio.play();
-          return true;
-        }
-        return await new Promise((resolve) => {
-          ttsResolve = resolve;
-          ttsAudio.onended = () => {
-            ttsAudio.onended = ttsAudio.onerror = null;
-            if (ttsResolve === resolve) settleSpeak(true);
-          };
-          ttsAudio.onerror = () => {
-            ttsAudio.onended = ttsAudio.onerror = null;
-            if (ttsResolve === resolve) settleSpeak(false);
-          };
-          ttsAudio.play().catch(() => {
-            ttsAudio.onended = ttsAudio.onerror = null;
-            if (ttsResolve === resolve) settleSpeak(false);
-          });
-        });
+        const played = await playUrl(url, wait);
+        if (played || seq !== ttsSeq) return played;
       }
     } catch (e) {
       // 阿里云合成不可用时静默回退到系统朗读

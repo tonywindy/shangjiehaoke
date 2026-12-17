@@ -1,27 +1,27 @@
 {
   "id": "lei-yu",
   "title": "雷雨",
-  "cover": "images/lei-yu/04.jpg",
-  "image": "images/lei-yu/01.jpg",
+  "cover": "images/lei-yu/04-cover.webp",
+  "image": "images/lei-yu/01.webp",
   "theme": "#7986CB",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "起风了，下雨了，",
-          "image": "images/lei-yu/01.jpg"
+          "image": "images/lei-yu/01.webp"
         },
         {
           "text": "闪电过后雷声响。",
-          "image": "images/lei-yu/02.jpg"
+          "image": "images/lei-yu/02.webp"
         },
         {
           "text": "风停了，雨停了，",
-          "image": "images/lei-yu/03.jpg"
+          "image": "images/lei-yu/03.webp"
         },
         {
           "text": "夜空露出小星星。",
-          "image": "images/lei-yu/04.jpg"
+          "image": "images/lei-yu/04.webp"
         }
       ]
     }

@@ -22,7 +22,7 @@ export class DemoASR {
     this._run();
   }
 
-  /** 外部同步当前位置（跳过 / 点字回退之后） */
+  /** 外部同步当前位置（跳过 / 切换分镜之后） */
   sync(pos) {
     this.pos = pos;
   }

@@ -1,19 +1,19 @@
 {
   "id": "xie-sheng",
   "title": "写生",
-  "cover": "images/xie-sheng/02.jpg",
-  "image": "images/xie-sheng/01.jpg",
+  "cover": "images/xie-sheng/02-cover.webp",
+  "image": "images/xie-sheng/01.webp",
   "theme": "#BA68C8",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "拿着小画册，踩着自行车。",
-          "image": "images/xie-sheng/01.jpg"
+          "image": "images/xie-sheng/01.webp"
         },
         {
           "text": "到野外写生，要当小画王。",
-          "image": "images/xie-sheng/02.jpg"
+          "image": "images/xie-sheng/02.webp"
         }
       ]
     }

@@ -1,27 +1,27 @@
 {
   "id": "yue-dui",
   "title": "乐队",
-  "cover": "images/yue-dui/04.jpg",
-  "image": "images/yue-dui/01.jpg",
+  "cover": "images/yue-dui/04-cover.webp",
+  "image": "images/yue-dui/01.webp",
   "theme": "#FF7043",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "豆豆爱打鼓，快慢节奏好。",
-          "image": "images/yue-dui/01.jpg"
+          "image": "images/yue-dui/01.webp"
         },
         {
           "text": "皮皮爱弹琴，音符在跳动。",
-          "image": "images/yue-dui/02.jpg"
+          "image": "images/yue-dui/02.webp"
         },
         {
           "text": "我们多才艺，组成小乐队。",
-          "image": "images/yue-dui/03.jpg"
+          "image": "images/yue-dui/03.webp"
         },
         {
           "text": "开心上舞台，表演很精彩。",
-          "image": "images/yue-dui/04.jpg"
+          "image": "images/yue-dui/04.webp"
         }
       ]
     }

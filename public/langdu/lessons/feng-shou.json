@@ -1,27 +1,27 @@
 {
   "id": "feng-shou",
   "title": "丰收",
-  "cover": "images/feng-shou/04.jpg",
-  "image": "images/feng-shou/01.jpg",
+  "cover": "images/feng-shou/04-cover.webp",
+  "image": "images/feng-shou/01.webp",
   "theme": "#FFA726",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "秋天到，叶子黄，丰收季节大伙忙。",
-          "image": "images/feng-shou/01.jpg"
+          "image": "images/feng-shou/01.webp"
         },
         {
           "text": "树上挂满红苹果，瓜田长满大南瓜。",
-          "image": "images/feng-shou/02.jpg"
+          "image": "images/feng-shou/02.webp"
         },
         {
           "text": "水井边，果园里，农民开心来收获。",
-          "image": "images/feng-shou/03.jpg"
+          "image": "images/feng-shou/03.webp"
         },
         {
           "text": "丰收年到生活好，你我开心笑哈哈。",
-          "image": "images/feng-shou/04.jpg"
+          "image": "images/feng-shou/04.webp"
         }
       ]
     }
@@ -42,6 +42,7 @@
     "丰收"
   ],
   "pinyinOverrides": {
-    "叶子": "yè zi"
+    "叶子": "yè zi",
+    "长满": "zhǎng mǎn"
   }
 }

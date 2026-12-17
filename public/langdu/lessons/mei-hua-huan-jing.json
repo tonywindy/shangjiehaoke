@@ -1,35 +1,35 @@
 {
   "id": "mei-hua-huan-jing",
   "title": "美化环境",
-  "cover": "images/mei-hua-huan-jing/06.jpg",
-  "image": "images/mei-hua-huan-jing/01.jpg",
+  "cover": "images/mei-hua-huan-jing/06-cover.webp",
+  "image": "images/mei-hua-huan-jing/01.webp",
   "theme": "#81C784",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "山坡上，种树苗，",
-          "image": "images/mei-hua-huan-jing/01.jpg"
+          "image": "images/mei-hua-huan-jing/01.webp"
         },
         {
           "text": "种好树苗来浇水。",
-          "image": "images/mei-hua-huan-jing/02.jpg"
+          "image": "images/mei-hua-huan-jing/02.webp"
         },
         {
           "text": "水滴穿过泥土里，",
-          "image": "images/mei-hua-huan-jing/03.jpg"
+          "image": "images/mei-hua-huan-jing/03.webp"
         },
         {
           "text": "滋润树苗快成长。",
-          "image": "images/mei-hua-huan-jing/04.jpg"
+          "image": "images/mei-hua-huan-jing/04.webp"
         },
         {
           "text": "花草树木长满地，",
-          "image": "images/mei-hua-huan-jing/05.jpg"
+          "image": "images/mei-hua-huan-jing/05.webp"
         },
         {
           "text": "环境变得真美丽。",
-          "image": "images/mei-hua-huan-jing/06.jpg"
+          "image": "images/mei-hua-huan-jing/06.webp"
         }
       ]
     }

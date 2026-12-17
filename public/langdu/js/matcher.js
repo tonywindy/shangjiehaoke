@@ -24,6 +24,15 @@ export class Matcher {
     return this.pos >= this.tokens.length;
   }
 
+  // 光标可以由分镜和跳过移动。只有语音比对推进的区间计入完成度。
+  get complete() {
+    return this.tokens.length > 0 && this.covered.size === this.tokens.length;
+  }
+
+  get firstUnread() {
+    return this.tokens.findIndex((_, i) => !this.covered.has(i));
+  }
+
   reset(pos = 0) {
     this.pos = Math.max(0, Math.min(pos, this.tokens.length));
     this.anchor = this.pos;
@@ -34,7 +43,8 @@ export class Matcher {
     this._lastHzLen = 0;
     this._skipHzLen = 0;
     this.errorPositions = new Set();
-    if (pos === 0) this.errorCount = 0;
+    this.errorCount = 0;
+    this.covered = new Set();
   }
 
   /** 将当前已读进度固化为新起点（用于 WebSocket 无感重连等场景） */
@@ -183,7 +193,9 @@ export class Matcher {
 
     const advanced = p > this.pos;
     if (advanced) {
-      this.pos = p;
+      // 保留原有识别容错。回读同一段不重复累计，补完最后的空缺即可结束。
+      for (let i = this.pos; i < p; i++) this.covered.add(i);
+      this.pos = this.complete ? N : p;
       this.error = null;
       this._streak = 0;
       this._lastErrKey = '';

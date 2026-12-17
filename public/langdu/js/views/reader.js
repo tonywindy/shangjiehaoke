@@ -2,13 +2,13 @@
  * 朗读页（核心）
  */
 import { loadLesson } from '../main.js';
-import { compileLesson } from '../pinyin.js';
+import { compileLesson, pronunciationText, syllableKey } from '../pinyin.js';
 import { Matcher } from '../matcher.js';
 import { Mic } from '../mic.js';
 import { AliyunASR, prewarmToken } from '../asr-aliyun.js';
 import { DemoASR } from '../asr-demo.js';
 import { settings, progress, recordings } from '../store.js';
-import { icon, esc, h, toast, modal, sfx, confetti, speak, stopSpeak, preloadSpeak, parentGate, STICKERS, STARS_PER_STICKER } from '../ui.js';
+import { icon, esc, h, toast, modal, sfx, confetti, speak, stopSpeak, readingClip, preloadReading, parentGate, STICKERS, STARS_PER_STICKER } from '../ui.js';
 import { openSettings } from './settings.js';
 import { coverHTML } from './home.js';
 
@@ -65,19 +65,13 @@ function build(root, lesson) {
       scenes.push({ image: s.image, sent: si, first: s.first });
     }
   });
-  // 预加载全部插画，切换零闪烁；同时后台预热语音 Token 与首句带读音频
-  const preloadSet = new Set([lesson.image, lesson.cover, ...scenes.map((x) => x.image)].filter(Boolean));
-  preloadSet.forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
+  // 预热语音 Token 与首句带读音频
   if (S.asr !== 'demo') {
+    // 部分设备首次查询只会触发加载，提前准备好点读用的本地语音。
+    window.speechSynthesis?.getVoices();
     prewarmToken();
-    if (S.leadMode && sentences.length) {
-      preloadSpeak(sentences[0].text);
-      if (sentences[1]) preloadSpeak(sentences[1].text);
-    }
   }
+  if (S.leadMode) preloadReading(sentences[0]?.text);
 
   /* ---------------- 页面结构 ---------------- */
   root.innerHTML = `
@@ -113,10 +107,7 @@ function build(root, lesson) {
                   ${scenes
                     .map(
                       (sc, idx) =>
-                        `<button class="sc-thumb" type="button" data-sc="${idx}" data-t="${sc.first ?? 0}" aria-label="第 ${idx + 1} 幅画面">
-                          <img src="${esc(sc.image)}" alt=""/>
-                          <span>${idx + 1}</span>
-                        </button>`
+                        `<button class="sc-thumb" type="button" data-sc="${idx}" data-t="${sc.first ?? 0}" aria-label="第 ${idx + 1} 幅画面"></button>`
                     )
                     .join('')}
                 </div>`
@@ -213,7 +204,7 @@ function build(root, lesson) {
           pendingOpen = '';
         }
         const el = h(
-          `<span class="ch${t.isNew ? ' new' : ''}" data-t="${t.i}"><i class="py">${esc(t.py)}</i><b class="hz" data-c="${esc(t.ch)}">${esc(t.ch)}</b></span>`
+          `<button type="button" class="ch${t.isNew ? ' new' : ''}" data-t="${t.i}" aria-label="听读${esc(t.ch)}"><i class="py">${esc(t.py)}</i><b class="hz" data-c="${esc(t.ch)}">${esc(t.ch)}</b></button>`
         );
         chEls[t.i] = el;
         group.appendChild(el);
@@ -261,16 +252,37 @@ function build(root, lesson) {
       ? h(`<div class="art-layer${isFirst ? ' in' : ''}"><img class="fg" src="${esc(src)}" alt=""/></div>`)
       : h(`<div class="art-layer${isFirst ? ' in' : ''}">${coverHTML(lesson, 'big')}<div class="art-hint">配图待添加</div></div>`);
     artEl.appendChild(layer);
-    if (!isFirst) requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('in')));
-    const old = [...artEl.children].slice(0, -1);
-    setTimeout(() => old.forEach((o) => o.remove()), 650);
-
-    if (src) {
-      const amb = h(`<div class="amb-layer${isFirst ? ' in' : ''}" style="background-image:url('${esc(src)}')"></div>`);
+    // 跳到未缓存的画面时，等新图可用再淡出上一幅。快速切换时忽略过期请求。
+    function reveal() {
+      if (artEl.lastElementChild !== layer || !artEl.isConnected) return;
+      const old = [...artEl.children].slice(0, -1);
+      const oldAmb = [...ambientEl.children];
+      const amb = document.createElement('div');
+      amb.className = 'amb-layer';
+      if (src) amb.style.backgroundImage = `url("${src}")`;
       ambientEl.appendChild(amb);
-      if (!isFirst) requestAnimationFrame(() => requestAnimationFrame(() => amb.classList.add('in')));
-      const oldAmb = [...ambientEl.children].slice(0, -1);
-      setTimeout(() => oldAmb.forEach((o) => o.remove()), 850);
+      requestAnimationFrame(() => {
+        layer.classList.add('in');
+        amb.classList.add('in');
+      });
+      setTimeout(() => old.forEach(o => o.remove()), 650);
+      setTimeout(() => oldAmb.forEach(o => o.remove()), 850);
+
+      const next = scenes.find(scene => scene.sent > si && scene.image !== src);
+      if (next && !navigator.connection?.saveData) {
+        const preview = new Image();
+        preview.fetchPriority = 'low';
+        preview.src = next.image;
+      }
+    }
+    const img = layer.querySelector('.fg');
+    if (!img) reveal();
+    else {
+      img.onload = reveal;
+      img.onerror = () => {
+        img.replaceWith(h('<div class="art-hint">插图暂时无法加载</div>'));
+        reveal();
+      };
     }
   }
 
@@ -285,14 +297,14 @@ function build(root, lesson) {
   let lastHeardText = '';
   let heardTimer = 0;
   let scrollRaf = 0;
-  let leadSpeaking = false;
+  let activePrompt = null;
   let lastLedSent = -1;
   let silenceTimer = 0;
   const SILENCE_PCM = new ArrayBuffer(1280);
 
   function updateRehear() {
     if (!rehearBtn) return;
-    rehearBtn.hidden = !(S.leadMode && phase === 'listening' && !leadSpeaking && !matcher.done);
+    rehearBtn.hidden = !(S.leadMode && phase === 'listening' && !activePrompt && !matcher.done);
   }
 
   function setPhase(p, msg) {
@@ -338,18 +350,14 @@ function build(root, lesson) {
     if (pos !== lastPos) {
       if (lastPos < 0) {
         for (let i = 0; i < N; i++) {
-          chEls[i].classList.toggle('read', i < pos);
+          chEls[i].classList.toggle('read', matcher.covered.has(i));
         }
       } else if (pos > lastPos) {
         for (let i = lastPos; i < pos && i < N; i++) {
-          chEls[i].classList.add('read');
-        }
-      } else {
-        for (let i = pos; i < lastPos && i < N; i++) {
-          chEls[i].classList.remove('read');
+          if (matcher.covered.has(i)) chEls[i].classList.add('read');
         }
       }
-      bar.style.width = (pos / N) * 100 + '%';
+      bar.style.width = (matcher.covered.size / N) * 100 + '%';
     }
 
     const nextCur = pos < N && phase !== 'idle' ? chEls[pos] : null;
@@ -389,7 +397,7 @@ function build(root, lesson) {
     } else {
       hideBubble();
       readerEl.classList.remove('has-err');
-      if (phase === 'listening' && !leadSpeaking && !reconnectingHint) {
+      if (phase === 'listening' && !activePrompt && !reconnectingHint) {
         setStatus(S.leadMode ? '轮到你读这句啦～' : '我在听，请大声读～', 'live');
       }
     }
@@ -430,10 +438,7 @@ function build(root, lesson) {
           <small>听成了「${esc(err.heard)}」</small>
         </div>
         <button class="bb-say" aria-label="听一听">${icon('speaker')}</button>`;
-      bubble.querySelector('.bb-say').onclick = async (e) => {
-        e.stopPropagation();
-        if (!(await speak(t.ch))) toast('这台设备不支持朗读示范');
-      };
+      bubble.querySelector('.bb-say').onclick = () => pronounce(t);
       bubble.hidden = false;
       bubble.classList.remove('pop');
       void bubble.offsetWidth;
@@ -459,13 +464,14 @@ function build(root, lesson) {
 
   const handlers = {
     onPartial: (text) => {
-      if (leadSpeaking) return;
+      if (activePrompt) return;
       reconnectingHint = false;
       setHeard(text);
       apply(matcher.feed(text, false));
     },
     onFinal: (text) => {
-      if (leadSpeaking) return;
+      // 示范期间的静音可能让识别服务结束上一句。只更新起点，不计分。
+      if (activePrompt) return matcher.commit();
       reconnectingHint = false;
       setHeard(text);
       apply(matcher.feed(text, true));
@@ -475,13 +481,13 @@ function build(root, lesson) {
       matcher.commit();
     },
     onReconnecting: () => {
-      if (phase !== 'listening' || leadSpeaking) return;
+      if (phase !== 'listening' || activePrompt) return;
       reconnectingHint = true;
       setStatus('语音自动重连中，请继续读～', 'live');
     },
     onReconnected: () => {
       reconnectingHint = false;
-      if (phase !== 'listening' || leadSpeaking) return;
+      if (phase !== 'listening' || activePrompt) return;
       mic && mic.resume();
       setStatus(S.leadMode ? '轮到你读这句啦～' : '我在听，请大声读～', 'live');
     },
@@ -502,57 +508,67 @@ function build(root, lesson) {
     },
   };
 
-  function stopLead() {
+  function stopPrompt() {
+    if (!activePrompt) return;
     clearInterval(silenceTimer);
-    silenceTimer = 0;
-    if (leadSpeaking) {
-      leadSpeaking = false;
-      readerEl.classList.remove('lead-speaking');
-      stopSpeak();
-    }
+    activePrompt.target?.classList.remove('pronouncing');
+    activePrompt = null;
+    readerEl.classList.remove('lead-speaking');
+    stopSpeak();
     updateRehear();
   }
 
-  async function leadSentence(si) {
+  function leadSentence(si) {
     const s = sentences[si];
     if (!s || phase !== 'listening' || !S.leadMode) return;
-    stopLead();
     lastLedSent = si;
-    leadSpeaking = true;
-    readerEl.classList.add('lead-speaking');
+    playPrompt(s.text, { lead: true, clip: readingClip(s.text) });
+    preloadReading(sentences[si + 1]?.text);
+  }
+
+  function pronounce(token) {
+    const key = syllableKey(token);
+    playPrompt(pronunciationText(token), {
+      target: chEls[token.i],
+      clip: key ? `audio/syllables/${key}.mp3` : '',
+    });
+  }
+
+  // 带读、点字和词语共用一个播放通道。只有最后一次播放可以恢复收音。
+  async function playPrompt(text, { lead = false, target = null, clip = '' } = {}) {
+    stopPrompt();
+    const prompt = { target };
+    activePrompt = prompt;
+    target?.classList.add('pronouncing');
     updateRehear();
-    setStatus('老师领读中，请仔细听～', 'lead');
-
-    mic && mic.pause();
-    if (S.asr === 'demo' && asr) await asr.stop().catch(() => {});
-
-    clearInterval(silenceTimer);
-    if (S.asr !== 'demo') {
-      silenceTimer = setInterval(() => asr && asr.feed(SILENCE_PCM), 100);
+    if (lead) {
+      readerEl.classList.add('lead-speaking');
+      setStatus('老师领读中，请仔细听～', 'lead');
+    }
+    if (phase === 'listening') {
+      mic?.pause();
+      if (S.asr === 'demo') asr?.stop();
+      else silenceTimer = setInterval(() => asr?.feed(SILENCE_PCM), 100);
     }
 
-    if (sentences[si + 1]) preloadSpeak(sentences[si + 1].text);
-    if (sentences[si + 2]) preloadSpeak(sentences[si + 2].text);
-    const completed = await speak(s.text, { wait: true });
+    const played = await speak(text, { wait: true, clip, preferLocal: !!target }).catch(() => false);
+    if (activePrompt !== prompt) return;
+    stopPrompt();
+    if (!played) toast('暂时无法发音，请再点一下');
+    if (phase !== 'listening') return;
 
-    clearInterval(silenceTimer);
-    silenceTimer = 0;
-    leadSpeaking = false;
-    readerEl.classList.remove('lead-speaking');
-    updateRehear();
-
-    if (!completed || phase !== 'listening' || !S.leadMode) return;
-
-    sfx.sentence();
-    mic && mic.resume();
+    if (lead && played) sfx.sentence();
+    mic?.resume();
+    render(matcher.state(false), { silent: true });
     if (S.asr === 'demo') {
       asr = makeAsr();
       await asr.start().catch(() => {});
     }
-    setStatus('轮到你读这句啦～', 'live');
   }
 
   function makeAsr() {
+    // 每个新识别会话都从当前字开始，不能沿用上一段的文字前缀。
+    matcher.commit();
     return S.asr === 'demo'
       ? new DemoASR(handlers, { tokens, startPos: matcher.pos })
       : new AliyunASR(handlers);
@@ -561,7 +577,24 @@ function build(root, lesson) {
   function apply(state) {
     if (phase !== 'listening') return;
     render(state);
-    if (state.done) finish();
+    if (matcher.complete) finish();
+    else if (state.done) returnToUnread();
+  }
+
+  function returnToUnread() {
+    const first = matcher.firstUnread;
+    if (first < 0) return;
+    matcher.jumpTo(first);
+    matcher.commit();
+    lastLedSent = -1;
+    lastPos = -1;
+    const msg = `还差 ${N - matcher.covered.size} 个字，点话筒补读`;
+    if (phase === 'listening') pause(msg);
+    else {
+      render(matcher.state(false), { silent: true });
+      setStatus(msg);
+    }
+    toast(`从「${tokens[first].ch}」开始，补读完就能得星星啦`);
   }
 
   let levelRaf = 0;
@@ -576,6 +609,7 @@ function build(root, lesson) {
   }
 
   async function start() {
+    stopPrompt();
     if (matcher.done) await restart(true);
     setPhase('connecting', '准备中…');
     render(matcher.state(false), { silent: true });
@@ -588,6 +622,7 @@ function build(root, lesson) {
       }
       asr = makeAsr();
       await asr.start();
+      stopPrompt();
       reconnectingHint = false;
       activeSince = Date.now();
       setPhase('listening', S.leadMode ? '老师领读中，请仔细听～' : '我在听，请大声读～');
@@ -642,7 +677,7 @@ function build(root, lesson) {
   async function pause(msg = '暂停啦，点话筒继续') {
     if (phase !== 'listening' && phase !== 'connecting') return;
     reconnectingHint = false;
-    stopLead();
+    stopPrompt();
     setPhase('paused', msg);
     if (activeSince) activeMs += Date.now() - activeSince;
     activeSince = 0;
@@ -656,7 +691,7 @@ function build(root, lesson) {
   }
 
   async function stopAll() {
-    stopLead();
+    stopPrompt();
     const a = asr;
     asr = null;
     if (a) await a.stop().catch(() => {});
@@ -687,6 +722,7 @@ function build(root, lesson) {
   }
 
   async function finish() {
+    if (!matcher.complete || phase === 'done') return;
     setPhase('done', '读完啦！');
     hideBubble();
     if (curEl) { curEl.classList.remove('cur'); curEl = null; }
@@ -864,14 +900,15 @@ function build(root, lesson) {
 
   function jumpToToken(t, msg) {
     if (phase === 'done') return;
-    stopLead();
+    stopPrompt();
     lastLedSent = -1;
     const st = matcher.jumpTo(t);
     lastPos = -1;
     render(st, { silent: true });
     if (S.leadMode && phase === 'listening' && !st.done) {
       leadSentence(tokens[st.pos].sent);
-    } else {
+    } else if (phase === 'listening') {
+      mic?.resume();
       restartDemo();
     }
     if (msg) toast(msg, 1600);
@@ -883,25 +920,27 @@ function build(root, lesson) {
   });
 
   $('#btn-restart').addEventListener('click', () => {
-    if (matcher.pos === 0 && phase === 'idle') return;
+    if (matcher.pos === 0 && !matcher.covered.size && phase === 'idle' && !activePrompt) return;
     restart();
     toast('从头开始读');
   });
 
   $('#btn-skip').addEventListener('click', () => {
-    if (matcher.done) return;
+    if (matcher.done || phase === 'connecting') return;
+    stopPrompt();
+    if (phase === 'listening') mic?.resume();
     const st = matcher.skip();
     lastPos = -1;
+    if (st.done) return returnToUnread();
     if (phase === 'idle' || phase === 'paused') render(st, { silent: true });
     else apply(st);
-    restartDemo();
+    if (!activePrompt) restartDemo();
   });
 
   textEl.addEventListener('click', (e) => {
     const ch = e.target.closest('.ch');
     if (!ch) return;
-    const t = Number(ch.dataset.t);
-    jumpToToken(t, `从「${tokens[t].ch}」开始读`);
+    pronounce(tokens[Number(ch.dataset.t)]);
   });
 
   sceneThumbs.forEach((btn) =>
@@ -917,7 +956,7 @@ function build(root, lesson) {
       b.classList.remove('bump');
       void b.offsetWidth;
       b.classList.add('bump');
-      speak(b.dataset.w);
+      playPrompt(b.dataset.w, { clip: readingClip(b.dataset.w) });
     })
   );
 
@@ -928,8 +967,8 @@ function build(root, lesson) {
     leadBtn.classList.toggle('on', on);
     leadBtn.setAttribute('aria-pressed', on);
     if (!on) {
-      const wasSpeaking = leadSpeaking;
-      stopLead();
+      const wasSpeaking = activePrompt;
+      stopPrompt();
       if (wasSpeaking && phase === 'listening') {
         mic && mic.resume();
         if (S.asr === 'demo') {
@@ -944,13 +983,14 @@ function build(root, lesson) {
       if (phase === 'listening' && !matcher.done) {
         leadSentence(tokens[matcher.pos].sent);
       } else {
+        preloadReading(sentences[tokens[matcher.pos]?.sent]?.text);
         updateRehear();
       }
     }
   });
 
   rehearBtn && rehearBtn.addEventListener('click', () => {
-    if (phase === 'listening' && !matcher.done && !leadSpeaking) {
+    if (phase === 'listening' && !matcher.done && !activePrompt) {
       leadSentence(tokens[matcher.pos].sent);
     }
   });
@@ -1030,7 +1070,7 @@ function build(root, lesson) {
       e.preventDefault();
       const input = demoBar.querySelector('input');
       const v = input.value.trim();
-      if (!v) return;
+      if (!v || phase === 'done' || phase === 'connecting') return;
       input.value = '';
       setHeard(v);
       if (phase !== 'listening') {
@@ -1045,14 +1085,16 @@ function build(root, lesson) {
   }
 
   const onVis = () => {
-    if (document.hidden && phase === 'listening') pause();
+    if (!document.hidden) return;
+    if (phase === 'listening') pause();
+    else stopPrompt();
   };
   document.addEventListener('visibilitychange', onVis);
 
   // 初始渲染
   setPhase('idle');
   render(matcher.state(false), { silent: true });
-  if (S.asr === 'demo') setStatus('演示模式：点话筒看自动朗读效果');
+  if (S.asr === 'demo') setStatus('点话筒看朗读演示');
 
   return () => {
     document.removeEventListener('visibilitychange', onVis);

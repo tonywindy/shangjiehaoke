@@ -1,27 +1,27 @@
 {
   "id": "hou-zi-de-shou-tao",
   "title": "猴子的手套",
-  "cover": "images/hou-zi-de-shou-tao/06.jpg",
-  "image": "images/hou-zi-de-shou-tao/01.jpg",
+  "cover": "images/hou-zi-de-shou-tao/06-cover.webp",
+  "image": "images/hou-zi-de-shou-tao/01.webp",
   "theme": "#FFA726",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "猴子捡到一双手套，它模仿人类戴在手上，还向小伙伴炫耀。",
-          "image": "images/hou-zi-de-shou-tao/01.jpg"
+          "image": "images/hou-zi-de-shou-tao/01.webp"
         },
         {
           "text": "这时，一只老虎来到山上，猴子们都躲到树上，",
-          "image": "images/hou-zi-de-shou-tao/02.jpg"
+          "image": "images/hou-zi-de-shou-tao/02.webp"
         },
         {
           "text": "而戴手套的猴子抓不住树干，怎么也爬不上树，它急得满身大汗。",
-          "image": "images/hou-zi-de-shou-tao/03.jpg"
+          "image": "images/hou-zi-de-shou-tao/03.webp"
         },
         {
           "text": "树上的小伙伴喊道：“快把手套摘下来！”",
-          "image": "images/hou-zi-de-shou-tao/04.jpg"
+          "image": "images/hou-zi-de-shou-tao/04.webp"
         }
       ]
     },
@@ -29,11 +29,11 @@
       "sentences": [
         {
           "text": "猴子马上摘掉手套，",
-          "image": "images/hou-zi-de-shou-tao/05.jpg"
+          "image": "images/hou-zi-de-shou-tao/05.webp"
         },
         {
           "text": "终于爬上大树摆脱了困境。",
-          "image": "images/hou-zi-de-shou-tao/06.jpg"
+          "image": "images/hou-zi-de-shou-tao/06.webp"
         }
       ]
     },
@@ -41,7 +41,7 @@
       "sentences": [
         {
           "text": "从此，小猴子再也不乱模仿别人了。",
-          "image": "images/hou-zi-de-shou-tao/07.jpg"
+          "image": "images/hou-zi-de-shou-tao/07.webp"
         }
       ]
     }

@@ -1,27 +1,27 @@
 {
   "id": "yu-zhu-chuan",
   "title": "玉珠串",
-  "cover": "images/yu-zhu-chuan/04.jpg",
-  "image": "images/yu-zhu-chuan/01.jpg",
+  "cover": "images/yu-zhu-chuan/04-cover.webp",
+  "image": "images/yu-zhu-chuan/01.webp",
   "theme": "#F48FB1",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "小盒子，真漂亮，",
-          "image": "images/yu-zhu-chuan/01.jpg"
+          "image": "images/yu-zhu-chuan/01.webp"
         },
         {
           "text": "里面装着玉珠串。",
-          "image": "images/yu-zhu-chuan/02.jpg"
+          "image": "images/yu-zhu-chuan/02.webp"
         },
         {
           "text": "拿起来，盘手上，",
-          "image": "images/yu-zhu-chuan/03.jpg"
+          "image": "images/yu-zhu-chuan/03.webp"
         },
         {
           "text": "晶莹剔透真好看。",
-          "image": "images/yu-zhu-chuan/04.jpg"
+          "image": "images/yu-zhu-chuan/04.webp"
         }
       ]
     }

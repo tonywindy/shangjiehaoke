@@ -85,6 +85,23 @@ export function compileLesson(lesson) {
   return { sentences, tokens };
 }
 
+// 点读音频按音节共享。ü 写作 v，轻声用 5。
+export function syllableKey({ base, tone }) {
+  return /^[a-z]+$/.test(base) ? base + (tone || 5) : '';
+}
+
+// 单字脱离句子后，合成器可能选错多音字。仅在发音时用同音同调的字消歧。
+const spokenForms = {
+  '乐yuè': '月', '长zhǎng': '掌', '长cháng': '常', '弹tán': '谈',
+  '种zhòng': '众', '背bēi': '杯', '背bèi': '贝',
+  '转zhuàn': '赚', '漂piào': '票', '只zhǐ': '纸', '只zhī': '知',
+  '呢ní': '泥', '干gàn': '赣', '还hái': '孩', '行xíng': '型',
+};
+
+export function pronunciationText({ ch, py }) {
+  return spokenForms[ch + py] || ch;
+}
+
 /* ---------------- 读音比对 ---------------- */
 
 const readingCache = new Map();

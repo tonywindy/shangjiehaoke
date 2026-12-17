@@ -1,27 +1,27 @@
 {
   "id": "hao-bang-shou",
   "title": "好帮手",
-  "cover": "images/hao-bang-shou/04.jpg",
-  "image": "images/hao-bang-shou/01.jpg",
+  "cover": "images/hao-bang-shou/04-cover.webp",
+  "image": "images/hao-bang-shou/01.webp",
   "theme": "#AED581",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "我是妈妈好帮手，",
-          "image": "images/hao-bang-shou/01.jpg"
+          "image": "images/hao-bang-shou/01.webp"
         },
         {
           "text": "平时帮忙干家务，",
-          "image": "images/hao-bang-shou/02.jpg"
+          "image": "images/hao-bang-shou/02.webp"
         },
         {
           "text": "浇花扫地端盘子，",
-          "image": "images/hao-bang-shou/03.jpg"
+          "image": "images/hao-bang-shou/03.webp"
         },
         {
           "text": "做事认真人人夸。",
-          "image": "images/hao-bang-shou/04.jpg"
+          "image": "images/hao-bang-shou/04.webp"
         }
       ]
     }

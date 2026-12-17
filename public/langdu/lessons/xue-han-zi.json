@@ -1,27 +1,27 @@
 {
   "id": "xue-han-zi",
   "title": "学汉字",
-  "cover": "images/xue-han-zi/02.jpg",
-  "image": "images/xue-han-zi/01.jpg",
+  "cover": "images/xue-han-zi/02-cover.webp",
+  "image": "images/xue-han-zi/01.webp",
   "theme": "#64B5F6",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "课堂里，真安静，",
-          "image": "images/xue-han-zi/01.jpg"
+          "image": "images/xue-han-zi/01.webp"
         },
         {
           "text": "老师教我学汉字。",
-          "image": "images/xue-han-zi/02.jpg"
+          "image": "images/xue-han-zi/02.webp"
         },
         {
           "text": "听一遍，念一遍，",
-          "image": "images/xue-han-zi/03.jpg"
+          "image": "images/xue-han-zi/03.webp"
         },
         {
           "text": "读错会改才进步。",
-          "image": "images/xue-han-zi/04.jpg"
+          "image": "images/xue-han-zi/04.webp"
         }
       ]
     }
@@ -37,5 +37,7 @@
     "安静",
     "朗读"
   ],
-  "pinyinOverrides": {}
+  "pinyinOverrides": {
+    "教我": "jiāo wǒ"
+  }
 }

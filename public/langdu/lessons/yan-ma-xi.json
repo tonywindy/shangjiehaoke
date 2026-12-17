@@ -1,35 +1,35 @@
 {
   "id": "yan-ma-xi",
   "title": "演马戏",
-  "cover": "images/yan-ma-xi/02.jpg",
-  "image": "images/yan-ma-xi/01.jpg",
+  "cover": "images/yan-ma-xi/02-cover.webp",
+  "image": "images/yan-ma-xi/01.webp",
   "theme": "#BA68C8",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "小猴子，真机灵，",
-          "image": "images/yan-ma-xi/01.jpg"
+          "image": "images/yan-ma-xi/01.webp"
         },
         {
           "text": "上舞台，演马戏。",
-          "image": "images/yan-ma-xi/02.jpg"
+          "image": "images/yan-ma-xi/02.webp"
         },
         {
           "text": "踩皮球，抛彩球，",
-          "image": "images/yan-ma-xi/03.jpg"
+          "image": "images/yan-ma-xi/03.webp"
         },
         {
           "text": "翻跟头，跳跳绳。",
-          "image": "images/yan-ma-xi/04.jpg"
+          "image": "images/yan-ma-xi/04.webp"
         },
         {
           "text": "观众乐，抛香蕉，",
-          "image": "images/yan-ma-xi/05.jpg"
+          "image": "images/yan-ma-xi/05.webp"
         },
         {
           "text": "小猴拾起放兜里。",
-          "image": "images/yan-ma-xi/06.jpg"
+          "image": "images/yan-ma-xi/06.webp"
         }
       ]
     }

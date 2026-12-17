@@ -1,19 +1,19 @@
 {
   "id": "wa-pian-fang",
   "title": "瓦片房",
-  "cover": "images/wa-pian-fang/02.jpg",
-  "image": "images/wa-pian-fang/01.jpg",
+  "cover": "images/wa-pian-fang/02-cover.webp",
+  "image": "images/wa-pian-fang/01.webp",
   "theme": "#90A4AE",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "瓦片房，白色墙，大木门，小窗户。",
-          "image": "images/wa-pian-fang/01.jpg"
+          "image": "images/wa-pian-fang/01.webp"
         },
         {
           "text": "两只燕子飞过来，屋檐下面安了家。",
-          "image": "images/wa-pian-fang/02.jpg"
+          "image": "images/wa-pian-fang/02.webp"
         }
       ]
     }

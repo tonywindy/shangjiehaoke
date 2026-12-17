@@ -1,39 +1,39 @@
 {
   "id": "di-qiu-ma-ma",
   "title": "地球妈妈",
-  "cover": "images/di-qiu-ma-ma/06.jpg",
-  "image": "images/di-qiu-ma-ma/01.jpg",
+  "cover": "images/di-qiu-ma-ma/06-cover.webp",
+  "image": "images/di-qiu-ma-ma/01.webp",
   "theme": "#4FC3F7",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "地球妈妈真伟大，",
-          "image": "images/di-qiu-ma-ma/01.jpg"
+          "image": "images/di-qiu-ma-ma/01.webp"
         },
         {
           "text": "她用青草纺织绿色的外衣，",
-          "image": "images/di-qiu-ma-ma/02.jpg"
+          "image": "images/di-qiu-ma-ma/02.webp"
         },
         {
           "text": "她用雨水滋润青翠的农田。",
-          "image": "images/di-qiu-ma-ma/03.jpg"
+          "image": "images/di-qiu-ma-ma/03.webp"
         },
         {
           "text": "云朵是她乘凉的扇子，",
-          "image": "images/di-qiu-ma-ma/04.jpg"
+          "image": "images/di-qiu-ma-ma/04.webp"
         },
         {
           "text": "微风是她呢喃的话语。",
-          "image": "images/di-qiu-ma-ma/05.jpg"
+          "image": "images/di-qiu-ma-ma/05.webp"
         },
         {
           "text": "她抚育着所有的生命，",
-          "image": "images/di-qiu-ma-ma/06.jpg"
+          "image": "images/di-qiu-ma-ma/06.webp"
         },
         {
           "text": "她需要我们好好爱惜。",
-          "image": "images/di-qiu-ma-ma/07.jpg"
+          "image": "images/di-qiu-ma-ma/07.webp"
         }
       ]
     }

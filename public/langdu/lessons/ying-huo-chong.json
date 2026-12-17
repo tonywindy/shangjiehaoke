@@ -1,19 +1,19 @@
 {
   "id": "ying-huo-chong",
   "title": "萤火虫",
-  "cover": "images/ying-huo-chong/02.jpg",
-  "image": "images/ying-huo-chong/01.jpg",
+  "cover": "images/ying-huo-chong/02-cover.webp",
+  "image": "images/ying-huo-chong/01.webp",
   "theme": "#FFD54F",
   "paragraphs": [
     {
       "sentences": [
         {
           "text": "萤火虫，提灯笼，黑夜里来送光明。",
-          "image": "images/ying-huo-chong/01.jpg"
+          "image": "images/ying-huo-chong/01.webp"
         },
         {
           "text": "这边闪，那边闪，一闪一闪亮晶晶。",
-          "image": "images/ying-huo-chong/02.jpg"
+          "image": "images/ying-huo-chong/02.webp"
         }
       ]
     }
