@@ -231,6 +231,24 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     assert.equal((await request('/auth/login', {
       method: 'POST', body: { username: 'workspaceadmin', password: 'NewAdmin2028' },
     })).response.status, 200);
+
+    // An installation that has changed owners must not recreate the bootstrap admin.
+    const replacement = spawnSync(process.execPath, [wrangler, 'd1', 'execute', 'AUTH_DB',
+      '--local', '--persist-to', persistDirectory, '--command', `
+        INSERT INTO users (id, username, password_hash, role, created_at, updated_at)
+          SELECT 'replacement-owner', 'nextowner', password_hash, role, created_at, updated_at
+          FROM users WHERE id = 'workspace-admin-primary';
+        DELETE FROM audit_events WHERE actor_user_id = 'workspace-admin-primary';
+        DELETE FROM license_codes WHERE created_by = 'workspace-admin-primary';
+        DELETE FROM users WHERE id = 'workspace-admin-primary';`],
+    { cwd: workerDirectory, encoding: 'utf8' });
+    assert.equal(replacement.status, 0, replacement.stderr);
+    assert.equal((await request('/auth/login', {
+      method: 'POST', body: { username: 'workspaceadmin', password: initialAdminPassword },
+    })).response.status, 401);
+    assert.equal((await request('/auth/login', {
+      method: 'POST', body: { username: 'nextowner', password: 'NewAdmin2028' },
+    })).response.status, 200);
   } finally {
     if (workerProcess && workerProcess.exitCode == null) {
       workerProcess.kill('SIGTERM');

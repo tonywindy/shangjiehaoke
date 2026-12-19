@@ -297,11 +297,14 @@ async function ensureAdmin(env: WorkspaceAuthEnv): Promise<void> {
   const username = normalizeUsername(env.WORKSPACE_ADMIN_USERNAME);
   if (!username || !env.WORKSPACE_ADMIN_PASSWORD_HASH) return;
   const timestamp = nowIso();
+  // Bootstrap an empty installation only. A replacement owner has a new ID
+  // so that old devices cannot reconnect their local records to that account.
   await env.AUTH_DB.prepare(`
     INSERT INTO users (
       id, username, password_hash, role, status, must_change_password,
       created_at, updated_at, last_login_at
-    ) VALUES (?, ?, ?, 'admin', 'active', 1, ?, ?, NULL)
+    ) SELECT ?, ?, ?, 'admin', 'active', 1, ?, ?, NULL
+    WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin')
     ON CONFLICT (id) DO NOTHING
   `).bind(ADMIN_ID, username, env.WORKSPACE_ADMIN_PASSWORD_HASH, timestamp, timestamp).run();
 }
