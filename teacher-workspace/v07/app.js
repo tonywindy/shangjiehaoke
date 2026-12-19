@@ -1,9 +1,8 @@
 import { checkpointBeforeChange } from '../encrypted-sync.js';
 import { readSheet } from 'read-excel-file/browser';
 import { pinyin } from 'pinyin-pro';
-import { BNUP_G4S1_KPS, BNUP_G4S1_TEMPLATE_META } from './bnup-grade4-sem1-kps.js';
-import { extractKnowledgePointRows, groupKnowledgePointRows, seatRowIndexes } from './knowledge-import.js';
-import bnuKnowledgeTemplateUrl from '../assets/北师大版四年级上册数学知识点清单.xlsx?url';
+import { checklistHeaders, extractKnowledgePointRows, groupKnowledgePointRows, parseDelimitedText, reconcileKnowledgePoints, seatRowIndexes } from './knowledge-import.js';
+import checklistUrl from '../assets/四年级上册知识点过关表.xlsx?url&inline';
 import { isAdminAiUser, runAdminAi } from '../ai-client.js';
 
 const STORES = [
@@ -52,7 +51,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const templateDownload = $('#downloadKpTemplate');
-if (templateDownload) templateDownload.href = bnuKnowledgeTemplateUrl;
+if (templateDownload) templateDownload.href = checklistUrl;
 const uid = (prefix) => `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
 const now = () => Date.now();
 const formatDate = (timestamp) => new Intl.DateTimeFormat('zh-CN', {
@@ -671,43 +670,6 @@ function studentSearchKey(student) {
   return `${student.name} ${py} ${initials}`;
 }
 
-function parseDelimitedText(text) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let quoted = false;
-  const source = String(text || '').replace(/^\uFEFF/, '');
-  for (let index = 0; index < source.length; index += 1) {
-    const char = source[index];
-    if (char === '"') {
-      if (quoted && source[index + 1] === '"') {
-        cell += '"';
-        index += 1;
-      } else {
-        quoted = !quoted;
-      }
-      continue;
-    }
-    if (!quoted && [',', '，', '\t'].includes(char)) {
-      row.push(cell);
-      cell = '';
-      continue;
-    }
-    if (!quoted && (char === '\n' || char === '\r')) {
-      if (char === '\r' && source[index + 1] === '\n') index += 1;
-      row.push(cell);
-      if (row.some((value) => String(value).trim())) rows.push(row);
-      row = [];
-      cell = '';
-      continue;
-    }
-    cell += char;
-  }
-  row.push(cell);
-  if (row.some((value) => String(value).trim())) rows.push(row);
-  return rows;
-}
-
 function createKps(rows) {
   return rows.map((item, index) => ({
     id: uid('kp'),
@@ -720,37 +682,10 @@ function createKps(rows) {
   }));
 }
 
-function reconcileKps(importedKps) {
-  const keyOf = (kp) => `${String(kp.unitName || '').trim()}\u0000${String(kp.name || '').trim()}`;
-  const existingByKey = new Map(state.kps.map((kp) => [keyOf(kp), kp]));
-  const activeKeys = new Set();
-  const active = importedKps.map((kp, index) => {
-    const key = keyOf(kp);
-    activeKeys.add(key);
-    const existing = existingByKey.get(key);
-    return {
-      ...kp,
-      id: existing?.id || kp.id,
-      classId: state.activeClassId,
-      sortOrder: index,
-      createdAt: existing?.createdAt || kp.createdAt,
-      archivedAt: null,
-    };
-  });
-  const archived = state.kps
-    .filter((kp) => !activeKeys.has(keyOf(kp)))
-    .map((kp) => ({ ...kp, archivedAt: kp.archivedAt || now() }));
-  return [...active, ...archived];
-}
-
 function parseKps(text) {
   return createKps(extractKnowledgePointRows(parseDelimitedText(text), {
     fallbackUnit: $('#kpDefaultUnit')?.value,
   }));
-}
-
-function kpsToPasteText(rows) {
-  return ['单元\t知识点', ...rows.map((item) => `${item.unitName}\t${item.name}`)].join('\n');
 }
 
 function sourceRowsToPasteText(rows) {
@@ -767,7 +702,7 @@ function renderKpImportPreview(items = []) {
   }
   const groups = groupKnowledgePointRows(items);
   preview.innerHTML = `
-    <div class="kp-preview-summary">识别到 ${groups.length} 个单元 · ${items.length} 个知识点</div>
+    <div class="kp-preview-summary">识别到 ${groups.length} 个分组 · ${items.length} 个知识点</div>
     ${groups.map((group) => `<div class="kp-preview-group ${group.unitName === '未分单元' ? 'warn' : ''}">
       <b>${escapeHTML(group.unitName)}</b>
       <span>${group.knowledgePoints.length} 项 · ${escapeHTML(group.knowledgePoints.slice(0, 2).map((item) => item.name).join('、'))}${group.knowledgePoints.length > 2 ? '…' : ''}</span>
@@ -792,7 +727,7 @@ async function readKpFile(file) {
       toast('没有识别到知识点，请检查“单元”和“知识点”表头');
       return;
     }
-    $('#kpPaste').value = sourceRowsToPasteText(rows);
+    $('#kpPaste').value = sourceRowsToPasteText(checklistHeaders(rows) || rows);
     $('#kpFileName').textContent = `${file.name} · ${items.length} 项`;
     renderKpImportPreview(items);
     const unresolved = items.filter((item) => item.unitName === '未分单元').length;
@@ -806,13 +741,21 @@ async function readKpFile(file) {
   }
 }
 
-function applyBnupTemplate() {
+async function applyGrade4Checklist() {
   if (window.TeacherWorkspaceAccess && !window.TeacherWorkspaceAccess.requireFeature('knowledgeImport')) return;
-  const items = BNUP_G4S1_KPS.map(([unitName, name]) => ({ unitName, name }));
-  $('#kpPaste').value = kpsToPasteText(items);
-  $('#kpFileName').textContent = `${BNUP_G4S1_TEMPLATE_META.title} · ${items.length} 项`;
-  renderKpImportPreview(items);
-  toast(`已填入北师大四年级上册 ${items.length} 个知识点，请核对后导入`);
+  const button = $('#applyGrade4Checklist');
+  button.disabled = true;
+  try {
+    // The built-in list and the downloadable file share a single offline asset.
+    const response = await fetch(checklistUrl);
+    if (!response.ok) throw new Error('清单暂时无法加载');
+    const file = new File([await response.blob()], templateDownload.download);
+    await readKpFile(file);
+  } catch {
+    toast('过关表加载失败，请重新打开页面后重试');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function readStudentExcel(file) {
@@ -874,9 +817,14 @@ async function importKps() {
   }
   const unresolved = parsedKps.filter((kp) => kp.unitName === '未分单元').length;
   if (unresolved && !confirm(`还有 ${unresolved} 个知识点没有分配单元。\n\n建议取消后填写“默认单元”，或在文本中增加单元标题；仍要按“未分单元”导入吗？`)) return;
-  if (state.kps.some((kp) => !kp.archivedAt) && !confirm('重新导入会替换当前知识清单。同名单元和知识点会保留原有判断与题组；清单中不再出现的知识点会归档，历史记录不会删除。继续吗？')) return;
+  const kps = reconcileKnowledgePoints(state.kps, parsedKps);
+  const existing = state.kps.filter(kp => !kp.archivedAt);
+  if (existing.length) {
+    const activeIds = new Set(kps.filter(kp => !kp.archivedAt).map(kp => kp.id));
+    const kept = existing.filter(kp => activeIds.has(kp.id)).length;
+    if (!confirm(`当前班级将使用 ${parsedKps.length} 个知识点。原清单中 ${kept} 项继续沿用，${existing.length - kept} 项归档。历史判断和题组会保留。确认替换？`)) return;
+  }
   if (state.kps.length) await checkpointBeforeChange();
-  const kps = reconcileKps(parsedKps);
   await dbReplaceForActiveClass('kps', kps);
   await setInitialized(true);
   clearSelection();
@@ -891,7 +839,7 @@ function renderKnowledgeManager() {
   $('#knowledgeUnitOptions').innerHTML = getUnits()
     .map((unit) => `<option value="${escapeHTML(unit)}"></option>`).join('');
   $('#knowledgeManagerSummary').textContent = activeKps.length
-    ? `当前共 ${groups.length} 个单元、${activeKps.length} 个知识点。修改单元名称即可移动知识点。`
+    ? `当前共 ${groups.length} 个分组、${activeKps.length} 个知识点。修改单元名称即可移动知识点。`
     : '当前还没有知识点，可以先在上方新增。';
   $('#knowledgeManagerList').innerHTML = groups.length
     ? groups.map((group) => `<section class="knowledge-unit-group">
@@ -1750,7 +1698,7 @@ function bindEvents() {
     seat.click();
   });
 
-  $('#applyBnupTemplate').addEventListener('click', applyBnupTemplate);
+  $('#applyGrade4Checklist').addEventListener('click', applyGrade4Checklist);
   $('#importStudents').addEventListener('click', () => importStudents().catch(error => toast(error.message)));
   $('#studentExcelFile').addEventListener('change', (event) => {
     const [file] = event.target.files;
@@ -1808,6 +1756,9 @@ async function init() {
     const requestedView = params.get('view') || location.hash.slice(1) || 'matrix';
     switchView(requestedView, location.hash !== `#${requestedView}`);
     const requestedFocus = params.get('focus');
+    if (requestedView === 'class' && requestedFocus === 'kps' && params.get('template') === 'grade4') {
+      await applyGrade4Checklist();
+    }
     if (requestedView === 'class' && requestedFocus) {
       requestAnimationFrame(() => {
         const target = requestedFocus === 'students'

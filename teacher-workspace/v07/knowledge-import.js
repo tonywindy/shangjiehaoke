@@ -17,8 +17,68 @@ const looksLikeUnitHeading = (value) => {
     || /^[一二三四五六七八九十]+[、.．]\s*\S+/.test(text);
 };
 
+export function parseDelimitedText(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const source = String(text || '').replace(/^\uFEFF/, '');
+  const delimiters = source.includes('\t') ? ['\t'] : source.includes(',') ? [','] : ['，'];
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (char === '"') {
+      if (quoted && source[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else {
+        quoted = !quoted;
+      }
+      continue;
+    }
+    if (!quoted && delimiters.includes(char)) {
+      row.push(cell);
+      cell = '';
+      continue;
+    }
+    if (!quoted && (char === '\n' || char === '\r')) {
+      if (char === '\r' && source[index + 1] === '\n') index += 1;
+      row.push(cell);
+      if (row.some((value) => String(value).trim())) rows.push(row);
+      row = [];
+      cell = '';
+      continue;
+    }
+    cell += char;
+  }
+  row.push(cell);
+  if (row.some((value) => String(value).trim())) rows.push(row);
+  return rows;
+}
+
+// Only the two header rows define a checklist. Never copy names or marks below them.
+export function checklistHeaders(rows) {
+  const index = rows.findIndex(row => normalizeHeader(row?.[0]) === '序号'
+    && normalizeHeader(row?.[1]) === '姓名' && row.slice(2).some(Boolean));
+  if (index < 1) return null;
+  const units = rows[index - 1].map(value => String(value ?? '').trim());
+  const labels = rows[index];
+  const separatePractice = units.filter(value => value === '综合实践').length === 2;
+  let current = '';
+  let practice = 0;
+  const pairs = [['单元', '知识点']];
+  for (let i = 2; i < labels.length; i++) {
+    if (units[i]) {
+      current = units[i] === '综合实践' && separatePractice
+        ? ['综合实践（一）', '综合实践（二）'][practice++] : units[i];
+    }
+    const name = String(labels[i] ?? '').trim().replace(/[\t\r\n]+/g, ' ');
+    if (name && current) pairs.push([current, name]);
+  }
+  return pairs;
+}
+
 export function extractKnowledgePointRows(rows, options = {}) {
-  const normalizedRows = rows
+  const normalizedRows = (checklistHeaders(rows) || rows)
     .map((row) => (Array.isArray(row) ? row : [row]).map((cell) => String(cell ?? '').trim()))
     .filter((row) => row.some(Boolean));
   if (!normalizedRows.length) return [];
@@ -77,6 +137,40 @@ export function extractKnowledgePointRows(rows, options = {}) {
   });
 
   return result;
+}
+
+// Keep the original ID when a named unit only moved to a different number.
+// Never guess between repeated names or combine records from distinct topics.
+export function reconcileKnowledgePoints(previous, imported, timestamp = Date.now()) {
+  const key = item => JSON.stringify([item.unitName.trim(), item.name.trim()]);
+  function topic(item) {
+    const title = item.unitName.replace(/^第[一二三四五六七八九十0-9]+单元\s*/, '').trim();
+    return title ? key({ ...item, unitName: title }) : key(item);
+  }
+  function uniqueByTopic(items) {
+    const result = new Map();
+    for (const item of items) {
+      const id = topic(item);
+      result.set(id, result.has(id) ? null : item);
+    }
+    return result;
+  }
+  const exact = new Map();
+  for (const item of previous) {
+    if (!item.archivedAt || !exact.has(key(item))) exact.set(key(item), item);
+  }
+  const oldTopics = uniqueByTopic(previous.filter(item => !item.archivedAt));
+  const newTopics = uniqueByTopic(imported);
+  const kept = new Set();
+  const active = imported.map((item, sortOrder) => {
+    const id = topic(item);
+    const match = exact.get(key(item)) || (newTopics.get(id) && oldTopics.get(id));
+    if (match) kept.add(match.id);
+    return { ...item, id: match?.id ?? item.id, createdAt: match?.createdAt ?? item.createdAt, sortOrder, archivedAt: null };
+  });
+  const archived = previous.filter(item => !kept.has(item.id))
+    .map(item => ({ ...item, archivedAt: item.archivedAt || timestamp }));
+  return [...active, ...archived];
 }
 
 export function groupKnowledgePointRows(items) {

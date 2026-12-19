@@ -315,11 +315,11 @@
             <span class="step-number">2</span>
             <div>
               <h2>导入知识点清单</h2>
-              <p>识别“单元、知识点”表头，支持直接粘贴、Excel 或 CSV。</p>
+              <p>支持两列清单，也可以直接选择横向知识点过关表。</p>
             </div>
             <label class="field">
               <span class="sr-only">知识点清单文本</span>
-              <textarea id="kpPaste" rows="10" placeholder="第一单元,表内乘除法&#10;第一单元,一位数除法竖式"></textarea>
+              <textarea id="kpPaste" rows="10" placeholder="第一单元认识更大的数&#9;万以上数的认、读、写&#10;第一单元认识更大的数&#9;十进制数位顺序表"></textarea>
             </label>
             <div class="file-row">
               <label class="file-button">
@@ -332,16 +332,16 @@
               <span>一列清单的默认单元（选填）</span>
               <input id="kpDefaultUnit" placeholder="例如：第一单元；有单元列时无需填写">
             </label>
-            <p class="import-hint">会识别“单元、知识点”两列，并自动继承 Excel 合并单元格中的单元名称；导入前请核对下方分组。</p>
+            <p class="import-hint">过关表只读取单元和知识点，忽略姓名及勾选记录。请核对下方分组后导入。</p>
             <div class="kp-import-preview" id="kpImportPreview" aria-live="polite">
               <span>粘贴或选择文件后，这里会按单元显示预览。</span>
             </div>
             <div class="card-actions">
-              <button class="button secondary template-button" id="applyBnupTemplate">一键套用北师大四上清单</button>
-              <a class="button secondary" id="downloadKpTemplate" href="../assets/北师大版四年级上册数学知识点清单.xlsx" download>下载 Excel 模板</a>
+              <button class="button secondary template-button" id="applyGrade4Checklist">套用四上过关表</button>
+              <a class="button secondary" id="downloadKpTemplate" download="四年级上册知识点过关表.xlsx">下载 Excel 模板</a>
               <button class="button primary" id="importKps">导入知识点</button>
             </div>
-            <p class="template-meta" id="bnupTemplateMeta"></p>
+            <p class="template-meta">四年级上册共 35 项，含 8 个单元、2 组综合实践和数学好玩。</p>
           </section>
 
           <section class="panel data-card wide">
