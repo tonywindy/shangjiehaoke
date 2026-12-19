@@ -6,8 +6,6 @@ import { extractKnowledgePointRows, groupKnowledgePointRows, seatRowIndexes } fr
 import bnuKnowledgeTemplateUrl from '../assets/北师大版四年级上册数学知识点清单.xlsx?url';
 import { isAdminAiUser, runAdminAi } from '../ai-client.js';
 
-let DB_NAME = 'shangjiehaoke-teacher-workspace-v07';
-const DB_VERSION = 5;
 const STORES = [
   'meta',
   'classes',
@@ -74,20 +72,6 @@ function escapeHTML(value = '') {
   })[char]);
 }
 
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      STORES.forEach((store) => {
-        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'id' });
-      });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
 function dbGetAll(storeName) {
   return new Promise((resolve, reject) => {
     const request = state.db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
@@ -146,7 +130,7 @@ async function saveSeatState() {
   ]);
 }
 
-async function refreshState() {
+async function refreshState(initialMeta) {
   const allData = await Promise.all([
     dbGetAll('students'),
     dbGetAll('kps'),
@@ -159,7 +143,7 @@ async function refreshState() {
     dbGetAll('followupTasks'),
   ]);
 
-  const meta = await dbGetAll('meta');
+  const meta = initialMeta || await dbGetAll('meta');
   state.activeClassId = meta.find((item) => item.id === 'active-class-id')?.value || '';
   [
     state.students,
@@ -1803,12 +1787,13 @@ function bindEvents() {
 async function init() {
   try {
     await window.TeacherWorkspaceAccess?.ready;
-    if (isAdminAiUser()) $('#aiLearningInsights')?.classList.add('on');
-    DB_NAME = window.TeacherWorkspaceAccess?.databaseName || DB_NAME;
-    await window.TeacherClassManager?.ready;
-    state.db = await openDatabase();
+    const showAi = () => $('#aiLearningInsights')?.classList.toggle('on', isAdminAiUser());
+    window.addEventListener('workspace-connected', showAi);
+    showAi();
+    const context = await window.TeacherClassManager.ready;
+    state.db = context.db;
     bindEvents();
-    await refreshState();
+    await refreshState(context.meta);
     const params = new URLSearchParams(location.search);
     if (!state.activeClassId) {
       location.replace('../class.html?onboarding=students');

@@ -1,13 +1,5 @@
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
-let DB_NAME = 'shangjiehaoke-teacher-workspace-v07';
-const DB_VERSION = 5;
-const STORES = [
-  'meta', 'classes', 'students', 'kps', 'judgements', 'questionSets',
-  'questionSetUses', 'reasonTemplates', 'homeworks', 'homeworkEntries',
-  'followupTasks', 'notes',
-];
-
 const state = {
   db: null,
   classId: '',
@@ -29,20 +21,6 @@ const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => (
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
 })[char]);
 const uid = (prefix) => `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
-
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      STORES.forEach((store) => {
-        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'id' });
-      });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
 
 function getAll(store) {
   return new Promise((resolve, reject) => {
@@ -617,14 +595,13 @@ function updateTeacherGreeting() {
 async function init() {
   await window.TeacherWorkspaceAccess?.ready;
   updateTeacherGreeting();
-  DB_NAME = window.TeacherWorkspaceAccess?.databaseName || DB_NAME;
-  await window.TeacherClassManager?.ready;
-  state.db = await openDatabase();
-  const [meta, classes, students, kps, judgements, questionSets, uses, tasks, notes] = await Promise.all([
-    getAll('meta'), getAll('classes'), getAll('students'), getAll('kps'), getAll('judgements'),
+  const { db, classes, activeClassId } = await window.TeacherClassManager.ready;
+  state.db = db;
+  const [students, kps, judgements, questionSets, uses, tasks, notes] = await Promise.all([
+    getAll('students'), getAll('kps'), getAll('judgements'),
     getAll('questionSets'), getAll('questionSetUses'), getAll('followupTasks'), getAll('notes'),
   ]);
-  state.classId = meta.find((item) => item.id === 'active-class-id')?.value || '';
+  state.classId = activeClassId;
   state.className = classes.find((item) => item.id === state.classId)?.name || '尚未创建班级';
   const scoped = (item) => Boolean(state.classId) && (item.classId || 'class-local') === state.classId;
   state.students = students.filter(scoped).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -638,6 +615,10 @@ async function init() {
     source: task.source || (task.type === 'homework_followup' ? '作业登记' : '任务'),
   }));
   state.notes = notes.filter(scoped).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  window.addEventListener('workspace-connected', () => {
+    updateTeacherGreeting();
+    mountAdminAi();
+  });
   mountAdminAi();
   simplifyComposer();
   renderStudentPicker();

@@ -172,6 +172,7 @@ export async function readWorkspaceSnapshot(databaseName, userId = '') {
 
 export async function replaceWorkspaceWithSnapshot(databaseName, snapshot, userId = '', expected = null) {
   const normalized = validateWorkspaceSnapshot(snapshot);
+  localStorage.removeItem('sjhk-class-structure-v1:' + databaseName);
   const database = await openWorkspaceDatabase(databaseName);
   try {
     const transaction = database.transaction(WORKSPACE_STORES, 'readwrite');
@@ -414,6 +415,7 @@ export class EncryptedSyncManager {
   async context() {
     await this.access?.ready;
     const session = this.access?.session;
+    if (session?.offline) throw new Error('请等待联网验证完成后再使用云同步。');
     if (!this.access?.isAuthorized || !session?.authenticated || !session.user?.id) {
       throw new Error('请先登录有效的会员账号。');
     }
@@ -563,6 +565,7 @@ export class EncryptedSyncManager {
   }
 
   async syncNow() {
+    if (this.access?.session?.offline) return null;
     return this.exclusive(() => this.syncCurrentDevice());
   }
 
@@ -634,7 +637,7 @@ export class EncryptedSyncManager {
     await this.access?.ready;
     if (!this.access?.isAuthorized) return this;
     const userId = this.access.session.user.id;
-    if ((await readDeviceKey(userId))?.recoveryCode) {
+    if (!this.access.session.offline && (await readDeviceKey(userId))?.recoveryCode) {
       await this.exclusive(() => storedRecoveryCode(userId));
     }
     this.schedule(1600);

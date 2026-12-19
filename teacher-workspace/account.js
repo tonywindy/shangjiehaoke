@@ -75,6 +75,7 @@ loginForm.addEventListener('submit', async (event) => {
   try {
     const values = Object.fromEntries(new FormData(loginForm));
     const session = await api('/auth/login', { method: 'POST', body: JSON.stringify(values) });
+    window.WorkspaceDevice.forget();
     if (!session.authorized || session.user.mustChangePassword) {
       showAccount(session);
       showAlert(session.user.mustChangePassword
@@ -267,6 +268,7 @@ async function initialize() {
   if (new URLSearchParams(location.search).has('recover')) return setTab('recover');
   try {
     const session = await api('/auth/session');
+    if (!session.authenticated) window.WorkspaceDevice.forget();
     if (session.authenticated) {
       await window.WorkspaceDevice.observe(session);
       showAccount(session);

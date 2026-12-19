@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <script src="./device-guard.js?v=20261219"></script>
+  <script src="./device-guard.js?v=20261219b"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>班级 · 上节好课教师工作台</title>
@@ -311,7 +311,7 @@ svg{display:block}
   .hw-hist-body{grid-template-columns:1fr}.hw-hist-side{max-height:240px;border-right:0;border-bottom:1px solid var(--line)}.hw-students{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="workspace-shell.css">
-<script src="access-control.js?v=20261219"></script>
+<script src="access-control.js?v=20261219b" data-local-first></script>
 <script type="module" src="workspace-shell.js"></script>
 </head>
 <body>
@@ -350,7 +350,7 @@ svg{display:block}
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v3.6M16 3v3.6"/></svg>
       <span id="dT">7月27日</span><span id="dW" style="color:var(--text-3)">星期一</span>
     </div>
-    <button class="picker">尚未创建班级
+    <button class="picker">正在读取班级…
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3)"><path d="m6 9 6 6 6-6"/></svg>
     </button>
     <div class="search">
@@ -363,10 +363,10 @@ svg{display:block}
 
     <!-- 概览 -->
     <div class="ov">
-      <div class="ovc"><span class="n" id="ovTotal">0</span><span class="l">在册学生</span></div>
-      <div class="ovc"><span class="n" style="color:var(--green)" id="ovWeek">0</span><span class="l">本周记录</span></div>
-      <div class="ovc"><span class="n" style="color:var(--amber)" id="ovBlind">0</span><span class="l">久未关注</span></div>
-      <div class="ovc"><span class="n" style="color:var(--red)" id="ovRetest">0</span><span class="l">待提升</span></div>
+      <div class="ovc"><span class="n" id="ovTotal">—</span><span class="l">在册学生</span></div>
+      <div class="ovc"><span class="n" style="color:var(--green)" id="ovWeek">—</span><span class="l">本周记录</span></div>
+      <div class="ovc"><span class="n" style="color:var(--amber)" id="ovBlind">—</span><span class="l">久未关注</span></div>
+      <div class="ovc"><span class="n" style="color:var(--red)" id="ovRetest">—</span><span class="l">待提升</span></div>
       <div class="ovtools">
         <div class="seg" id="viewSeg">
           <button class="on" data-view="map">座位表</button>
@@ -396,7 +396,7 @@ svg{display:block}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16.6 5.4a3.2 3.2 0 0 1 0 6.2"/></svg>
             </span>
             <h2>学生</h2>
-            <span class="sub" id="viewSub">0 个座位 · 0 人</span>
+            <span class="sub" id="viewSub">正在读取名单…</span>
             <span class="grow"></span>
             <button class="tbtn" id="openHomeworkHistory">作业记录</button>
             <button class="tbtn hw" id="openHomework">登记作业</button>
@@ -433,7 +433,7 @@ svg{display:block}
           <!-- 座位表 -->
           <div class="mapwrap" id="mapWrap">
             <div class="podium">讲　台</div>
-            <div id="seatMap"></div>
+            <div id="seatMap"><div class="hw-hist-empty" style="min-height:360px" role="status">正在读取本机名单…</div></div>
           </div>
 
           <!-- 卡片墙 -->
@@ -570,21 +570,7 @@ function attentionText(student){return student.last==null?'从未记录':student
 /* 与学情页共用同一份本机数据 */
 var CLASS_DB=null,CLASS_ACTIVE_ID='',CLASS_ACTIVE_NAME='尚未创建班级',CLASS_KPS=[],CLASS_JUDGEMENTS=[],CLASS_HOMEWORKS=[],CLASS_HOMEWORK_ENTRIES=[],CLASS_FOLLOWUP_TASKS=[],CLASS_NOTES=[],HOMEWORK_STATUSES={},CLASS_SEAT_CONFIG={rows:7,desks:3,seatsPerDesk:2,podiumPosition:'top'};
 var SELECTED_HOMEWORK_ID='',HOMEWORK_HISTORY_STATUS='all',EDITING_HOMEWORK_ENTRY_ID='',DELETING_HOMEWORK_ID='';
-var CLASS_STORES=['meta','classes','students','kps','judgements','questionSets','questionSetUses','reasonTemplates','homeworks','homeworkEntries','followupTasks','notes'];
-function openClassDb(){
-  return new Promise(function(resolve,reject){
-    var dbName=window.TeacherWorkspaceAccess?window.TeacherWorkspaceAccess.databaseName:'shangjiehaoke-teacher-workspace-v07';
-    var req=indexedDB.open(dbName,5);
-    req.onupgradeneeded=function(){
-      var db=req.result;
-      CLASS_STORES.forEach(function(name){
-        if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
-      });
-    };
-    req.onsuccess=function(){resolve(req.result)};
-    req.onerror=function(){reject(req.error)};
-  });
-}
+var classStatsReady=false;
 function classDbAll(store){
   return new Promise(function(resolve,reject){
     var req=CLASS_DB.transaction(store,'readonly').objectStore(store).getAll();
@@ -612,9 +598,14 @@ function selectedClassKp(){
 }
 function applyCurrentKpStatus(){
   var kp=selectedClassKp();if(!kp)return;
+  var byStudent=new Map();
+  CLASS_JUDGEMENTS.forEach(function(j){
+    if(j.kpId!==kp.id)return;
+    var previous=byStudent.get(j.studentId);
+    if(!previous||j.judgedAt>previous.judgedAt)byStudent.set(j.studentId,j);
+  });
   STU.forEach(function(st){
-    var latest=CLASS_JUDGEMENTS.filter(function(j){return j.studentId===st.dbId&&j.kpId===kp.id})
-      .sort(function(a,b){return b.judgedAt-a.judgedAt})[0];
+    var latest=byStudent.get(st.dbId);
     st.mas=!latest||latest.status==='cleared'?'u':latest.status==='mastered'?'m':'n';
   });
   renderMap();renderList();
@@ -659,27 +650,15 @@ function latestClassJudgements(items){
 }
 async function hydrateClassFromDb(){
   try{
-    if(window.TeacherWorkspaceAccess)await window.TeacherWorkspaceAccess.ready;
-    CLASS_DB=await openClassDb();
-    var data=await Promise.all([classDbAll('students'),classDbAll('kps'),classDbAll('judgements'),classDbAll('meta'),classDbAll('homeworks'),classDbAll('homeworkEntries'),classDbAll('followupTasks'),classDbAll('notes'),classDbAll('classes')]);
-    var meta=data[3];
-    CLASS_ACTIVE_ID=(meta.find(function(item){return item.id==='active-class-id'})||{}).value||'';
-    CLASS_ACTIVE_NAME=((data[8].find(function(item){return item.id===CLASS_ACTIVE_ID})||{}).name)||'尚未创建班级';
+    var context=await window.TeacherClassManager.ready;
+    CLASS_DB=context.db;
+    var meta=context.meta||await classDbAll('meta');
+    CLASS_ACTIVE_ID=context.activeClassId;
+    CLASS_ACTIVE_NAME=(context.classes.find(function(item){return item.id===CLASS_ACTIVE_ID})||{}).name||'尚未创建班级';
     $('#editSeatsLink').href=CLASS_ACTIVE_ID?'v07/index.html?focus=seats#class':'class.html?onboarding=students';
-    var students=data[0].filter(belongsToActiveClass).sort(function(a,b){return a.sortOrder-b.sortOrder});
-    CLASS_KPS=data[1].filter(function(kp){return belongsToActiveClass(kp)&&!kp.archivedAt}).sort(function(a,b){return a.sortOrder-b.sortOrder});
-    CLASS_JUDGEMENTS=data[2].filter(belongsToActiveClass);
-    CLASS_HOMEWORKS=data[4].sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
-    CLASS_HOMEWORKS=CLASS_HOMEWORKS.filter(belongsToActiveClass);
-    CLASS_HOMEWORK_ENTRIES=data[5].filter(belongsToActiveClass);
-    CLASS_FOLLOWUP_TASKS=data[6].filter(belongsToActiveClass);
-    CLASS_NOTES=data[7].filter(belongsToActiveClass).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+    var students=(await classDbAll('students')).filter(belongsToActiveClass).sort(function(a,b){return a.sortOrder-b.sortOrder});
     STU=students.map(function(student,i){
-      var related=CLASS_NOTES.filter(function(note){return (note.studentIds||[]).indexOf(student.id)>=0})[0];
-      var relatedJudgement=CLASS_JUDGEMENTS.filter(function(item){return item.studentId===student.id}).sort(function(a,b){return (b.judgedAt||0)-(a.judgedAt||0)})[0];
-      var latest=Math.max(related?related.createdAt||0:0,relatedJudgement?relatedJudgement.judgedAt||0:0);
-      var days=latest?Math.max(0,Math.floor((Date.now()-latest)/86400000)):null;
-      return {i:i,no:student.seatNo||i+1,name:student.name,last:days,mas:'u',
+      return {i:i,no:student.seatNo||i+1,name:student.name,last:null,mas:'u',
         color:PAL[i%PAL.length],dbId:student.id};
     });
     var cfg=(meta.find(function(x){return x.id==='seat-config:'+CLASS_ACTIVE_ID})||meta.find(function(x){return x.id==='seat-config'})||{}).value||{rows:7,desks:3,seatsPerDesk:2};
@@ -701,6 +680,32 @@ async function hydrateClassFromDb(){
       }
       SEATS.push(row);
     }
+    $('#ovTotal').textContent=STU.length;
+    if(CLASS_ACTIVE_ID){
+      $('#viewSub').textContent=STU.length+' 人 · 正在加载学情…';
+      renderMap();
+      // Let the browser present the seats before reading and summarizing history.
+      if(!document.hidden)await new Promise(function(resolve){
+        var fallback=setTimeout(resolve,60);
+        requestAnimationFrame(function(){clearTimeout(fallback);setTimeout(resolve,0)});
+      });
+    }
+    var data=await Promise.all(['kps','judgements','homeworks','homeworkEntries','followupTasks','notes'].map(classDbAll));
+    CLASS_KPS=data[0].filter(function(kp){return belongsToActiveClass(kp)&&!kp.archivedAt}).sort(function(a,b){return a.sortOrder-b.sortOrder});
+    CLASS_JUDGEMENTS=data[1].filter(belongsToActiveClass);
+    CLASS_HOMEWORKS=data[2].filter(belongsToActiveClass).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+    CLASS_HOMEWORK_ENTRIES=data[3].filter(belongsToActiveClass);
+    CLASS_FOLLOWUP_TASKS=data[4].filter(belongsToActiveClass);
+    CLASS_NOTES=data[5].filter(belongsToActiveClass).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+    var lastSeen=new Map();
+    function track(id,time){if(time>(lastSeen.get(id)||0))lastSeen.set(id,time)}
+    CLASS_NOTES.forEach(function(note){(note.studentIds||[]).forEach(function(id){track(id,note.createdAt)})});
+    CLASS_JUDGEMENTS.forEach(function(item){track(item.studentId,item.judgedAt)});
+    STU.forEach(function(st){
+      var latest=lastSeen.get(st.dbId);
+      if(latest)st.last=Math.max(0,Math.floor((Date.now()-latest)/86400000));
+    });
+    classStatsReady=true;
     if(CLASS_KPS.length){
       $('#mkSel').innerHTML=CLASS_KPS.map(function(kp){return '<option value="'+kp.id+'">#'+esc(kp.name)+'</option>'}).join('');
       var preferred=CLASS_KPS.find(function(kp){return kp.name==='一位数除法竖式'})||CLASS_KPS[0];
@@ -723,7 +728,6 @@ async function hydrateClassFromDb(){
     $('#noteStudentSelect').innerHTML='<option value="">关联学生</option>'+STU.map(function(student){
       return '<option value="'+student.i+'">'+esc(student.name)+'</option>';
     }).join('');
-    $('#ovTotal').textContent=STU.length;
     $('#ovWeek').textContent=CLASS_JUDGEMENTS.filter(function(item){return (item.judgedAt||0)>=Date.now()-7*86400000}).length;
     $('#ovRetest').textContent=new Set(latestClassJudgements().filter(function(item){return item.status==='needs_support'}).map(function(item){return item.studentId})).size;
     $('#viewSub').textContent=CLASS_ACTIVE_ID?(cfg.rows*cfg.desks*cfg.seatsPerDesk)+' 个座位 · '+STU.length+' 人':'尚未创建班级';
@@ -737,6 +741,7 @@ async function hydrateClassFromDb(){
     var requestedStudentIndex=STU.findIndex(function(student){return student.dbId===requestedStudent});
     if(requestedStudentIndex>=0)setTimeout(function(){openStu(requestedStudentIndex)},0);
   }catch(error){
+    $('#viewSub').textContent='名单读取失败';
     console.warn('班级数据读取失败',error);
     $('#seatMap').innerHTML='<div class="hw-hist-empty" style="min-height:240px"><b>班级数据暂时无法读取</b><span>请刷新页面；如果仍然失败，请从“回顾与导出”恢复备份</span></div>';
     toast('班级数据读取失败，请刷新后重试');
@@ -1097,9 +1102,10 @@ function renderMap(){
         var ci=di*seatsPerDesk+si;
         if(!st){h+='<div class="seat empty"><span class="nm">空位</span></div>';return}
         var bar='',flag='',seatClass='',homeworkBadge='';
-        if(mode==='focus') bar=focusClr(st.last);
+        if(!classStatsReady)bar='transparent';
+        else if(mode==='focus') bar=focusClr(st.last);
         else bar=MASCLR[st.mas];
-        if(attentionDays(st)>14) flag='<span class="flag" style="background:var(--amber)"></span>';
+        if(classStatsReady&&attentionDays(st)>14) flag='<span class="flag" style="background:var(--amber)"></span>';
         if(homeworkMarking&&st.dbId){
           var hwStatus=HOMEWORK_STATUSES[st.dbId]||'completed';
           seatClass=' hw-'+hwStatus;
@@ -1115,7 +1121,7 @@ function renderMap(){
     h+='</div>';
   });
   $('#seatMap').innerHTML=h;
-  renderLegend(mode);
+  if(classStatsReady)renderLegend(mode);
 }
 function renderLegend(mode){
   var h='';
@@ -1600,7 +1606,12 @@ $('#q').addEventListener('input',function(){
   });
 });
 
-renderMap();renderWall();renderList();renderBlind();renderFeed('all');hydrateClassFromDb();
+document.addEventListener('DOMContentLoaded',async function(){
+  var body=document.querySelector('.main .body');
+  body.inert=true;
+  await hydrateClassFromDb();
+  body.inert=false;
+},{once:true});
 })();
 </script>
 

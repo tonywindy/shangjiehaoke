@@ -82,8 +82,14 @@ async function classHasRealData(db, classId) {
 
 async function ensureClassStructure() {
   const db = await openClassManagerDb();
-  let classes = await storeAll(db, 'classes');
-  let meta = await storeAll(db, 'meta');
+  let [classes, meta] = await Promise.all([storeAll(db, 'classes'), storeAll(db, 'meta')]);
+  const migrationKey = 'sjhk-class-structure-v1:' + db.name;
+  const selected = meta.find(item => item.id === 'active-class-id')?.value;
+  // Local to this database. Never change the encrypted snapshot just to mark a migration.
+  if (localStorage.getItem(migrationKey) === 'done' &&
+      classes.some(item => item.id === selected && item.status !== 'archived')) {
+    return { db, classes, activeClassId: selected, meta };
+  }
 
   for (const storeName of CLASS_SCOPED_STORES) {
     const values = await storeAll(db, storeName);
@@ -115,12 +121,14 @@ async function ensureClassStructure() {
   const activeClassId = activeClasses.some((item) => item.id === requestedActiveId)
     ? requestedActiveId
     : (activeClasses[0]?.id || '');
-  await storePut(db, 'meta', { id: 'active-class-id', value: activeClassId });
+  if (activeClassId !== requestedActiveId) {
+    await storePut(db, 'meta', { id: 'active-class-id', value: activeClassId });
+  }
 
   const legacyConfig = meta.find((item) => item.id === 'seat-config');
   const legacyAssignments = meta.find((item) => item.id === 'seat-assignments');
   const legacyInitialized = meta.find((item) => item.id === 'initialized');
-  const activeMetaIds = new Set((await storeAll(db, 'meta')).map((item) => item.id));
+  const activeMetaIds = new Set(meta.map((item) => item.id));
   if (classes.some((item) => item.id === DEFAULT_CLASS_ID) && !activeMetaIds.has(`seat-config:${DEFAULT_CLASS_ID}`) && legacyConfig) {
     await storePut(db, 'meta', { id: `seat-config:${DEFAULT_CLASS_ID}`, value: legacyConfig.value });
   }
@@ -130,8 +138,9 @@ async function ensureClassStructure() {
   if (classes.some((item) => item.id === DEFAULT_CLASS_ID) && !activeMetaIds.has(`initialized:${DEFAULT_CLASS_ID}`) && legacyInitialized) {
     await storePut(db, 'meta', { id: `initialized:${DEFAULT_CLASS_ID}`, value: legacyInitialized.value });
   }
-  classes = await storeAll(db, 'classes');
-  return { db, classes, activeClassId };
+  meta = await storeAll(db, 'meta');
+  localStorage.setItem(migrationKey, 'done');
+  return { db, classes, activeClassId, meta };
 }
 
 const managerReady = Promise.resolve(ACCESS_CONTROL?.ready).then(() => {
@@ -146,8 +155,8 @@ window.TeacherClassManager = {
   async getContext() {
     const context = await managerReady;
     context.classes = await storeAll(context.db, 'classes');
-    const meta = await storeAll(context.db, 'meta');
-    context.activeClassId = meta.find((item) => item.id === 'active-class-id')?.value || '';
+    context.meta = await storeAll(context.db, 'meta');
+    context.activeClassId = context.meta.find((item) => item.id === 'active-class-id')?.value || '';
     return context;
   },
 };
@@ -686,7 +695,6 @@ async function initializeClassShell() {
     navigator.serviceWorker.register(root + 'offline-worker.js', { scope: root, updateViaCache: 'none' })
       .catch(error => console.warn('离线页面准备失败', error));
   }
-  classContext.classes = await storeAll(classContext.db, 'classes');
   ensureSchoolWeekControl();
   updatePickerLabels();
   document.querySelectorAll('.kbtn,.shell-kbtn').forEach((button) => {

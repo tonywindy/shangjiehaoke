@@ -924,7 +924,8 @@ async function initializeRealReports() {
     }
     renderRealStudentEvaluation(student, records);
   };
-  if (isAdminAiUser()) {
+  function showAi() {
+    if (!isAdminAiUser()) return;
     $('#genAiReview')?.classList.add('on');
     $('#genAiStu')?.classList.add('on');
     $('#genAiReview').onclick = () => {
@@ -937,6 +938,8 @@ async function initializeRealReports() {
       generateAiStudentReview(student, records);
     };
   }
+  window.addEventListener('workspace-connected', showAi);
+  showAi();
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

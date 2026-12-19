@@ -25,7 +25,7 @@
   }
 
   function remember() {
-    if (!device.trusted || !session.authorized) {
+    if (!device.trusted || !session.authorized || session.user.mustChangePassword) {
       localStorage.removeItem(offlineKey);
       return;
     }
@@ -37,10 +37,20 @@
     }));
   }
 
-  function offlineSession() {
-    const cached = JSON.parse(localStorage.getItem(offlineKey) || 'null');
-    if (!cached?.device?.trusted || !(cached.offlineUntil > Date.now())) return null;
-    return cached;
+  function offlineSession(quick = false) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(offlineKey) || 'null');
+      const now = Date.now();
+      if (!cached?.authenticated || !cached.authorized || !cached.offline || !cached.user?.id || cached.user.mustChangePassword
+        || !cached.device?.trusted || !cached.device.id || !Number.isFinite(cached.device.lockAt)
+        || !(cached.offlineUntil > now) || !(Date.parse(cached.device.expiresAt) > now)) return null;
+      if (quick && (cached.device.locked || cached.device.lockAt <= now)) return null;
+      // Local grants allow teaching records only. Privileged UI waits for the server.
+      cached.user.role = 'user';
+      return cached;
+    } catch {
+      return null;
+    }
   }
 
   function scheduleLock() {
@@ -113,7 +123,7 @@
     }
     session = next;
     device = next.device;
-    remember();
+    if (!next.offline) remember();
     await scheduleLock();
     if (locked) await locked;
   }
@@ -125,6 +135,7 @@
     if (now - lastTouch < 2000) return;
     lastTouch = now;
     if (session.offline) {
+      if (session.checking || offlineSession()?.device.id !== device.id) return;
       device.lockAt = now + device.idleMinutes * 60000;
       remember();
     } else {
@@ -158,6 +169,11 @@
     if (device && !document.hidden && !locked) scheduleLock();
   });
   window.addEventListener('storage', event => {
+    if (event.key === offlineKey && device?.trusted && offlineSession()?.device.id !== device.id) {
+      document.documentElement.hidden = true;
+      location.reload();
+      return;
+    }
     if (event.key !== activeKey || !device || locked) return;
     const active = JSON.parse(event.newValue || 'null');
     if (active?.id === device.id) {

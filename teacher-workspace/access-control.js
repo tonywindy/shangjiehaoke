@@ -305,7 +305,8 @@
     const badge = document.querySelector('.workspace-access-badge');
     if (!badge || !authorized || isLocalPreview) return;
     const state = JSON.parse(localStorage.getItem('sjhk-e2ee-sync-state:' + accountSession.user.id) || '{}');
-    badge.textContent = accountSession.offline ? '离线 · 本机保存'
+    badge.textContent = accountSession.checking ? '本机记录 · 正在联网'
+      : accountSession.offline ? '离线 · 本机保存'
       : state.status === 'conflict' ? '同步冲突'
       : state.status === 'error' ? '同步异常'
       : state.status === 'recovery-required' ? '待解锁同步'
@@ -448,15 +449,29 @@
     return loadSession();
   }
 
+  function leaveWorkspace() {
+    document.documentElement.hidden = true;
+    applyAuthorizationState({ mode: 'unavailable', session: null });
+    window.WorkspaceDevice.forget();
+    location.replace(accountUrl().replace('?tab=register', ''));
+  }
+
   async function loadSession() {
     var session;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
     try {
       const response = await fetch(isLocalHost ? '/api/workspace/auth/session' : workspaceSessionUrl(), {
-        credentials: 'include', headers: { Accept: 'application/json' }, signal: controller.signal,
+        credentials: 'include', cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal,
       });
-      if (response.status === 401 || response.status === 403) window.WorkspaceDevice.forget();
+      if (response.status === 423) {
+        window.WorkspaceDevice.forget();
+        return { mode: 'unavailable', session: null };
+      }
+      if (response.status === 401 || response.status === 403) {
+        window.WorkspaceDevice.forget();
+        return { mode: 'experience', session: null };
+      }
       if (!response.ok) throw new Error('授权服务暂时不可用');
       session = await response.json();
     } catch (error) {
@@ -469,12 +484,28 @@
       window.WorkspaceDevice.forget();
       return { mode: 'experience', session };
     }
+    // Never let a different cookie take over an already open local database.
+    if (authorized && (session.user?.id !== accountSession.user.id ||
+      session.device?.id !== accountSession.device?.id || !session.authorized || session.user.mustChangePassword)) {
+      return { mode: 'expired', session };
+    }
     await window.WorkspaceDevice.observe(session);
     if (session.authorized && !session.user.mustChangePassword) return { mode: 'authorized', session };
     return { mode: 'expired', session };
   }
 
-  var ready = resolveAuthorization()
+  // Only teaching pages can start with a still-unlocked offline grant.
+  // The account and device management pages always request a fresh session.
+  const localSession = !forceExperience && !isLocalPreview && document.currentScript?.hasAttribute('data-local-first')
+    && window.WorkspaceDevice?.offlineSession(true);
+  async function startSession() {
+    if (!localSession) return resolveAuthorization();
+    localSession.checking = true;
+    await window.WorkspaceDevice.observe(localSession);
+    return { mode: 'authorized', session: localSession };
+  }
+
+  var ready = startSession()
     .then(function (result) {
       applyAuthorizationState(result);
       if (mode === 'authorized') return migrateLegacyDatabase(result.session.user.id);
@@ -489,39 +520,27 @@
   let refreshing;
   accessControl.refreshSession = function () {
     if (refreshing) return refreshing;
-    accessControl.ready = resolveAuthorization().then(function (result) {
+    refreshing = ready.then(resolveAuthorization).then(function (result) {
       var previousMode = mode;
-      var previousId = accountSession?.user?.id;
       var wasOffline = accountSession?.offline;
+      if (previousMode === 'authorized' && result.mode !== 'authorized') return leaveWorkspace();
       applyAuthorizationState(result);
-      if (previousMode === 'authorized' && previousId !== accountSession?.user?.id && mode !== 'unavailable') {
-        document.documentElement.hidden = true;
-        location.reload();
-        return;
-      }
-      if (previousMode === 'authorized' && mode === 'authorized') {
+      if (previousMode === 'authorized') {
         updateConnection();
         if (wasOffline && !accountSession.offline) window.dispatchEvent(new Event('workspace-connected'));
         return;
       }
-      if (previousMode !== mode) {
-        if (previousMode === 'authorized' && mode !== 'authorized') showBlockingState();
-        else location.reload();
-      }
-      if (mode === 'authorized') return migrateLegacyDatabase(result.session.user.id);
-      if (mode === 'experience') return seedExperience(false);
-      return undefined;
+      if (previousMode !== mode) location.reload();
     }).catch(function () {
-      var previousMode = mode;
+      if (authorized && accountSession?.offline) return leaveWorkspace();
       applyAuthorizationState({ mode: 'unavailable', session: accountSession });
-      if (previousMode === 'authorized') showBlockingState();
-      else if (document.readyState !== 'loading') showBlockingState();
-    });
-    refreshing = accessControl.ready.finally(() => { refreshing = null; });
+      if (document.readyState !== 'loading') showBlockingState();
+    }).finally(() => { refreshing = null; });
     return refreshing;
   };
 
   ready.then(function () {
+    if (localSession && authorized) accessControl.refreshSession();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountStatus, { once: true });
     else mountStatus();
   });

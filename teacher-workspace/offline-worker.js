@@ -40,16 +40,10 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !file) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    if (event.request.mode !== 'navigate') {
-      const cached = await cache.match(file);
-      if (cached) return cached;
-    }
-    try {
-      const response = await fetch(event.request);
-      if (response.status < 500) return response;
-    } catch {
-      // Offline navigations use only the public shell. Account and API responses are never cached.
-    }
-    return await cache.match(file) || Response.error();
+    // The versioned cache contains only public HTML and its matching static assets.
+    // Let the browser update this worker in the background, without waiting for the network.
+    const cached = await cache.match(file);
+    if (cached) return cached;
+    return fetch(event.request);
   })());
 });

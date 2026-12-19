@@ -66,7 +66,7 @@ async function activateAdmin(session) {
 
 document.getElementById('adminLoginForm').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const button = form.querySelector('button[type="submit"]'); button.disabled = true; document.getElementById('loginMessage').textContent = '';
-  try { const session = await api('/auth/login', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) }); if (session.user.role !== 'admin') { await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => null); throw new Error('这个账号没有管理员权限。'); } await activateAdmin(session); }
+  try { const session = await api('/auth/login', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) }); window.WorkspaceDevice.forget(); if (session.user.role !== 'admin') { await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => null); throw new Error('这个账号没有管理员权限。'); } await activateAdmin(session); }
   catch (error) { document.getElementById('loginMessage').textContent = error.message; }
   finally { button.disabled = false; }
 });
