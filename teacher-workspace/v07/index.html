@@ -12,48 +12,8 @@
   <script type="module" src="../workspace-shell.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="../../index.html" aria-label="返回上节好课首页" title="返回上节好课首页">
-        <svg class="leaf" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M33 7C33 7 12 5 8 18c-3.4 11 6 17 6 17s2-13 9.5-19C17 22 15 33 15 33s16 1 18-14c.6-4.6 0-12 0-12Z" fill="#1e9455"/>
-          <path d="M14 35s1.6-13 9.6-19.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-        <span><b>上节好课</b><small>教师工作台</small></span>
-      </a>
-
-      <nav class="main-nav" aria-label="工作台导航">
-        <a class="main-link" href="../today.html">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10.4 9-7 9 7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.8 20v-5.6h4.4V20"/></svg></span><span>今日</span>
-        </a>
-        <a class="main-link" href="../tasks.html">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 2.6 2.6L16.4 9"/></svg></span><span>任务</span>
-        </a>
-        <a class="main-link" href="../class.html" data-main-view="class">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16.6 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M19.8 19.5a5.6 5.6 0 0 0-2.7-4.8"/></svg></span><span>班级</span>
-        </a>
-        <a class="main-link active" href="#matrix" data-main-view="learning" aria-current="page">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 19V10.5"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></span><span>学情</span>
-        </a>
-        <a class="main-link" href="../profile.html">
-          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><span>我的</span>
-        </a>
-      </nav>
-
-      <div class="shell-grow"></div>
-      <a href="../review-export.html" class="shell-mini">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H13l6 6v8.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5Z"/><path d="M13 4v6h6"/></svg>
-        回顾与导出
-      </a>
-      <button class="shell-kbtn" type="button" data-kopen>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-        搜索<span class="kk">⌘K</span>
-      </button>
-      <a href="../../index.html" class="shell-mini">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H5v14h14v-5"/><path d="M13 5h6v6"/><path d="m11 13 8-8"/></svg>
-        返回上节好课首页
-      </a>
-    </aside>
+  <div class="app-shell" data-view="v07/">
+    <aside class="sidebar studio-rail"></aside>
 
     <main class="main">
       <header class="topbar">
@@ -123,9 +83,14 @@
             <div class="panel-head">
               <div>
                 <h2 id="matrixTitle">本单元知识判断</h2>
-                <p>点状态格依次切换：未判断 → 已掌握 → 待提升 → 未判断</p>
+                <p id="matrixCoverage"></p>
               </div>
               <div class="head-actions">
+                <select id="matrixScope" aria-label="筛选知识点"></select>
+                <select id="entryMode" aria-label="学情录入方式">
+                  <option value="">查看详情</option><option value="mastered">连续录入 · 已掌握</option><option value="needs_support">连续录入 · 待提升</option>
+                </select>
+                <button class="button" id="undoEntry" hidden>撤销</button>
                 <div class="legend" aria-label="状态图例">
                   <span><i class="dot mastered"></i>已掌握</span>
                   <span><i class="dot support"></i>待提升</span>
@@ -340,6 +305,7 @@
               <button class="button secondary template-button" id="applyGrade4Checklist">套用四上过关表</button>
               <a class="button secondary" id="downloadKpTemplate" download="四年级上册知识点过关表.xlsx">下载 Excel 模板</a>
               <button class="button primary" id="importKps">导入知识点</button>
+              <a class="button secondary" href="../class.html" data-studio-link>返回教室 →</a>
             </div>
             <p class="template-meta">四年级上册共 35 项，含 8 个单元、2 组综合实践和数学好玩。</p>
           </section>

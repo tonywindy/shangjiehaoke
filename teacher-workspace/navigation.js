@@ -1,3 +1,4 @@
+import { mountRail } from './studio.js';
 // Only fixed, public teaching templates can be mounted. Account and admin
 // pages always use a document navigation with their own authentication.
 import { mount as today } from './today-bridge.js';
@@ -104,6 +105,7 @@ export function startNavigation(shell) {
   const side = document.querySelector('aside.side,aside.sidebar');
   if (!side) return;
   const app = side.parentElement;
+  mountRail(side, address, root);
   let current = route(location);
   let life = lifetime();
   let generation = 0;
@@ -137,7 +139,20 @@ export function startNavigation(shell) {
     }
   }
 
+  function openView(path, returnAfterStudent = false) {
+    const requested = new URL(path, location.href);
+    const key = route(requested);
+    if (!key) return;
+    const destination = address(key);
+    destination.search = requested.search;
+    destination.hash = requested.hash;
+    if (new URLSearchParams(location.search).get('experience') === '1') destination.searchParams.set('experience','1');
+    go(destination, false, returnAfterStudent).catch(showError);
+  }
+
   async function mount(fn) {
+    life.navigate = openView;
+    app.dataset.view = current;
     shell.mountHeader();
     access.mountStatus();
     highlight(current);
@@ -188,7 +203,7 @@ export function startNavigation(shell) {
     await mount(fn);
   })().catch(showError);
 
-  async function go(url, fromHistory = false) {
+  async function go(url, fromHistory = false, returnAfterStudent = false) {
     let key = route(url);
     const ticket = ++generation;
     if (!fromHistory && url.href === location.href && current === key) {
@@ -243,7 +258,7 @@ export function startNavigation(shell) {
       app.removeAttribute('aria-busy');
       return;
     }
-    if (!fromHistory) history.pushState(null, '', url.href);
+    if (!fromHistory) history.pushState({ returnAfterStudent }, '', url.href);
     current = key;
     delete app.dataset.ready;
     replaceView(view[0]);
@@ -252,7 +267,13 @@ export function startNavigation(shell) {
     if (ticket === generation) app.removeAttribute('aria-busy');
   }
 
-  side.addEventListener('click', event => {
+  document.addEventListener('click', event => {
+    const target = event.target.closest('a[data-studio-link],a[data-real-search-result]');
+    if (target && route(new URL(target.href)) && !event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !target.target) {
+      event.preventDefault();
+      openView(target.href, new URL(target.href).searchParams.has('student') && current !== 'class');
+      return;
+    }
     const link = event.target.closest('a');
     if (!links.has(link) || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
@@ -265,6 +286,14 @@ export function startNavigation(shell) {
     go(new URL(location.href), true).catch(showError);
   });
 
+  document.addEventListener('click', event => {
+    const target = event.target.closest('a[href]');
+    if (!target || new URLSearchParams(location.search).get('experience') !== '1') return;
+    const url = new URL(target.href);
+    if (!route(url)) return;
+    url.searchParams.set('experience', '1');
+    target.href = url.href;
+  }, true);
   const warm = key => load(key).catch(() => {});
   side.addEventListener('pointerover', event => {
     const key = links.get(event.target.closest('a'));

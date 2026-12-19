@@ -1,3 +1,4 @@
+import { draftFor, keepInput, mentions } from './studio.js';
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
 export function mount(viewLife) {
@@ -162,8 +163,8 @@ function renderTasks() {
     emptyTarget.innerHTML = `<div style="padding:46px 18px;text-align:center;color:var(--text-3);line-height:1.8">“${escapeHTML(state.filter)}”中还没有任务<br><span style="font-size:12px">可以在上方快速添加</span></div>`;
   }
   $('#listT').textContent = state.filter;
-  $('#dn').textContent = state.tasks.filter((task) => task.status === 'completed').length;
-  $('#tt').textContent = state.tasks.length;
+  $('#currentTasks').hidden=!overdue.length||!current.length;
+  $('#tt').textContent = visible.length;
   renderCounts();
   $$('.vi').forEach((button) => button.classList.toggle('on', button.dataset.v === state.filter));
 }
@@ -176,14 +177,14 @@ function parseQuickTask(value) {
   const cnDate = text.match(/(\d{1,2})月(\d{1,2})日/);
   if (cnDate) dueDate = `${new Date().getFullYear()}-${String(cnDate[1]).padStart(2, '0')}-${String(cnDate[2]).padStart(2, '0')}`;
   const time = text.match(/([01]?\d|2[0-3]):([0-5]\d)/);
-  const names = [...text.matchAll(/@([^\s@，。,.、!#~]{1,12})/g)].map((match) => match[1]);
-  const matchedStudents = state.students.filter((student) => names.some((name) => student.name.replace(/\s/g, '').includes(name.replace(/\s/g, ''))));
+  const parsed=mentions(text,state.students);
+  const matchedStudents=parsed.related;
+  text=parsed.body;
   const fragmentMinutes = text.match(/~\s*(\d+)\s*分钟?/);
   text = text
     .replace(/明天|后天/g, '')
     .replace(/\d{1,2}月\d{1,2}日/g, '')
     .replace(/([01]?\d|2[0-3]):([0-5]\d)/g, ' ')
-    .replace(/@[^\s@，。,.、!#~]{1,12}/g, '')
     .replace(/~\s*\d+\s*分钟?/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -332,7 +333,10 @@ function renderTaskDetail(confirmDelete = false) {
       <label style="display:block">清单<select name="list" ${locked ? 'disabled' : ''} style="display:block;width:100%;height:40px;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff">
         ${['收件箱', '班级管理', '学情评价', '家校沟通'].map((name) => `<option ${task.list === name ? 'selected' : ''}>${name}</option>`).join('')}
       </select></label>
-      ${task.studentNames.length ? `<p style="margin-top:12px;color:var(--text-2)">关联学生：${escapeHTML(task.studentNames.join('、'))}</p>` : ''}
+      ${task.studentNames.length ? `<p style="margin-top:12px;color:var(--text-2)">关联学生：${task.studentNames.map((name,index)=>{
+        const student=state.students.find(s=>s.id===task.studentIds[index]);
+        return student?'<a data-studio-link href="class.html?student='+encodeURIComponent(student.id)+'">'+escapeHTML(student.name)+' ↗</a>':escapeHTML(name);
+      }).join('、')}</p>` : ''}
       ${locked ? '<p style="margin-top:12px;color:var(--text-3)">这条任务由作业登记自动同步，请在作业记录中更新完成情况。</p>' : ''}
     </div>
     ${confirmDelete ? `<div class="pnl" style="border-color:var(--red)"><div class="pt" style="color:var(--red)">确定删除这条任务吗？</div><p style="color:var(--text-2)">删除后无法恢复。</p></div>` : ''}
@@ -383,7 +387,7 @@ async function handleTaskAction(action) {
     renderTasks();
     notify('任务已删除');
   } else if (action === 'view-homework') {
-    location.href = `class.html?homework=${encodeURIComponent(task.homeworkId)}`;
+    viewLife.navigate(`class.html?homework=${encodeURIComponent(task.homeworkId)}`);
   }
 }
 
@@ -485,9 +489,13 @@ async function init() {
   const showAi = () => $('#qai')?.classList.toggle('on', isAdminAiUser());
   viewLife.on(window, 'workspace-connected', showAi);
   showAi();
+  keepInput(viewLife,draftFor(db,state.classId,'task'),$('#qi'));
   bindEvents();
   renderTasks();
   renderQuickInputState();
+  const session=draftFor(db,state.classId,'tasks-filter');
+  if(session.filter){state.filter=session.filter;renderTasks()}
+  viewLife.signal.addEventListener('abort',()=>{session.filter=state.filter});
   const requestedTask = new URLSearchParams(location.search).get('task');
   if (requestedTask && state.tasks.some((task) => task.id === requestedTask)) {
     state.activeTaskId = requestedTask;

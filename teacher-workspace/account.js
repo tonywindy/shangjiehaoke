@@ -88,7 +88,7 @@ loginForm.addEventListener('submit', async (event) => {
     showAccount(session);
     if (await requireUnlock(session)) return;
     showAlert('登录成功，正在进入工作台…', 'success');
-    setTimeout(() => { location.href = './today.html'; }, 500);
+    setTimeout(() => { location.href = './class.html'; }, 500);
   } catch (error) {
     showAlert(error.message);
   } finally {
@@ -114,7 +114,7 @@ registerForm.addEventListener('submit', async (event) => {
     });
     showAccount(session);
     showAlert(session.message || '注册成功，正在进入工作台…', 'success');
-    setTimeout(() => { location.href = './today.html'; }, 650);
+    setTimeout(() => { location.href = './class.html'; }, 650);
   } catch (error) {
     showAlert(error.message);
   } finally {
@@ -150,7 +150,7 @@ unlockForm.addEventListener('submit', async event => {
     const session = await api('/auth/session');
     if (!session.authorized || session.user.id !== accountId) throw new Error('请重新登录。');
     await unlockWorkspace(accountId, new FormData(unlockForm).get('dataCode'));
-    location.replace('./today.html');
+    location.replace('./class.html');
   } catch (error) {
     showAlert(error.message);
   } finally {
@@ -245,7 +245,7 @@ document.getElementById('passwordForm').addEventListener('submit', async (event)
     const session = await api('/auth/session');
     showAccount(session);
     if (session.authorized && new URLSearchParams(location.search).get('change') === '1') {
-      setTimeout(() => { location.href = session.user.role === 'admin' ? './admin.html' : './today.html'; }, 700);
+      setTimeout(() => { location.href = session.user.role === 'admin' ? './admin.html' : './class.html'; }, 700);
     }
   } catch (error) {
     showAlert(error.message);
@@ -274,7 +274,7 @@ async function initialize() {
       showAccount(session);
       const locked = await requireUnlock(session);
       if (!locked && session.authorized && new URLSearchParams(location.search).has('unlock')) {
-        location.replace('./today.html');
+        location.replace('./class.html');
       }
     }
   } catch (error) {

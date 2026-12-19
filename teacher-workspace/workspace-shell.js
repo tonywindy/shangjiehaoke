@@ -362,6 +362,12 @@ function ensureGlobalSearchUi() {
   }
 }
 
+function experienceLink(path) {
+  const dest = new URL(path, location.href);
+  if (new URLSearchParams(location.search).get('experience') === '1') dest.searchParams.set('experience', '1');
+  return dest.href;
+}
+
 function renderGlobalSearch(query = '') {
   const { results } = globalSearchElements();
   if (!results) return;
@@ -378,7 +384,7 @@ function renderGlobalSearch(query = '') {
   results.innerHTML = matches.map((item, index) => {
     const heading = item.group !== lastGroup ? `<div class="kg">${shellEscape(item.group)}</div>` : '';
     lastGroup = item.group;
-    return `${heading}<a class="kr${index === globalSearchSelection ? ' sel' : ''}" data-real-search-result="${index}" href="${shellEscape(item.url)}">
+    return `${heading}<a class="kr${index === globalSearchSelection ? ' sel' : ''}" data-real-search-result="${index}" href="${shellEscape(experienceLink(item.url))}">
       <span class="ki" style="background:${item.color};color:#fff">${shellEscape(item.icon)}</span>
       <span class="kb"><b>${shellEscape(item.title)}</b><i>${shellEscape(item.subtitle)}</i></span>
       <span class="kt">${shellEscape(item.group)}</span>
@@ -453,7 +459,7 @@ function bindGlobalSearch() {
     if (event.key === 'Enter' && rows.length) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      location.href = rows[globalSearchSelection].href;
+      rows[globalSearchSelection].click();
     }
   }, true);
 }
@@ -560,13 +566,15 @@ async function saveClassOnboarding(form) {
     const metaStore = transaction.objectStore('meta');
     metaStore.put({ id: 'active-class-id', value: classId });
     metaStore.put({ id: `seat-config:${classId}`, value: { rows: Math.max(1, Math.ceil(students.length / 6)), desks: 3, seatsPerDesk: 2, podiumPosition: 'top' } });
-    metaStore.put({ id: `seat-assignments:${classId}`, value: {} });
+    const assignments = Object.fromEntries(students.map((student, i) =>
+      [[Math.floor(i / 6), Math.floor(i % 6 / 2), i % 2].join(':'), student.id]));
+    metaStore.put({ id: `seat-assignments:${classId}`, value: assignments });
     metaStore.put({ id: `onboarding-class-confirmed:${classId}`, value: true });
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error || new Error('班级导入已取消'));
   });
-  location.href = 'v07/index.html?focus=seats&onboarding=1#class';
+  location.href = location.pathname.includes('/v07/') ? '../class.html' : 'class.html';
 }
 
 function openClassOnboarding() {
@@ -577,12 +585,12 @@ function openClassOnboarding() {
   classModal = document.createElement('div');
   classModal.className = 'class-modal-backdrop';
   classModal.innerHTML = `<form class="class-modal-card class-onboarding-card" data-class-onboarding>
-    <div><p class="class-onboarding-kicker">第1步 · 建立真实班级</p><h2>${current ? '导入学生名单' : '创建班级并导入学生'}</h2><p>一次完成班级名称和学生名单，下一步会带你进入座位编辑。</p></div>
+    <div><p class="class-onboarding-kicker">我的教室</p><h2>${current ? '导入学生名单' : '创建班级并导入学生'}</h2><p>按名单顺序自动排座，每排 6 人。进入教室后可以互换座位或调整行列。</p></div>
     <label>班级名称<input name="className" maxlength="24" required value="${escapeClassText(current?.name || '')}" placeholder="例如：四年级1班"></label>
     <label>学生名单<textarea name="studentPaste" rows="9" placeholder="1, 王小明&#10;2, 李小雨"></textarea></label>
     <div class="class-onboarding-file"><label><input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-onboarding-excel><span>选择 Excel 名单</span></label><i data-onboarding-file-name>也可以直接在上方粘贴。</i></div>
     <p class="class-onboarding-error" data-onboarding-error></p>
-    <div class="class-modal-actions"><button type="button" data-close-class-modal>稍后再说</button><button class="primary" type="submit">创建并继续编辑座位</button></div>
+    <div class="class-modal-actions"><button type="button" data-close-class-modal>稍后再说</button><button class="primary" type="submit">排好座位，进入教室</button></div>
   </form>`;
   document.body.append(classModal);
   classModal.querySelector('[data-onboarding-excel]').addEventListener('change', async (event) => {

@@ -1,7 +1,9 @@
+import { draftFor, icon, keepInput, mentions } from './studio.js';
+import { pupil, chalkArt, bookshelf } from './room-art.js';
 export async function mount(viewLife) {
 var $=function(s){return viewLife.root.querySelector(s)},$$=function(s){return[].slice.call(viewLife.root.querySelectorAll(s))};
 var tmr;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tmr);tmr=viewLife.delay(function(){t.classList.remove('on')},2200)}
-function esc(s){return s.replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
+function esc(s){return String(s??'').replace(/[<>&]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
 function escAttr(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
 (function(){var d=new Date();$('#dT').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
  $('#dW').textContent=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()]})();
@@ -12,14 +14,13 @@ var STU=[];
 
 var MASLBL={m:'已掌握',d:'基本掌握',n:'待提升',u:'未评价'};
 var MASCLR={m:'#3aa96b',d:'#e0a020',n:'#df4d43',u:'#d2d6d0'};
-function focusClr(d){return d==null?'#df4d43':d<=7?'#3aa96b':d<=14?'#e0a020':'#df4d43'}
-function attentionDays(student){return student.last==null?Infinity:student.last}
-function attentionText(student){return student.last==null?'从未记录':student.last+' 天前'}
+function attentionDays(student){return student.last??0}
+function attentionText(student){return student.last==null?'暂无记录':student.last===0?'今天':student.last+' 天前'}
 
 /* 与学情页共用同一份本机数据 */
 var CLASS_DB=null,CLASS_ACTIVE_ID='',CLASS_ACTIVE_NAME='尚未创建班级',CLASS_KPS=[],CLASS_JUDGEMENTS=[],CLASS_HOMEWORKS=[],CLASS_HOMEWORK_ENTRIES=[],CLASS_FOLLOWUP_TASKS=[],CLASS_NOTES=[],HOMEWORK_STATUSES={},CLASS_SEAT_CONFIG={rows:7,desks:3,seatsPerDesk:2,podiumPosition:'top'};
 var SELECTED_HOMEWORK_ID='',HOMEWORK_HISTORY_STATUS='all',EDITING_HOMEWORK_ENTRY_ID='',DELETING_HOMEWORK_ID='';
-var classStatsReady=false;
+
 function classDbAll(store){
   return new Promise(function(resolve,reject){
     var req=CLASS_DB.transaction(store,'readonly').objectStore(store).getAll();
@@ -29,9 +30,10 @@ function classDbAll(store){
 }
 function classDbPut(store,value){
   return new Promise(function(resolve,reject){
-    var req=CLASS_DB.transaction(store,'readwrite').objectStore(store).put(value);
-    req.onsuccess=function(){resolve(value)};
-    req.onerror=function(){reject(req.error)};
+    const tx=CLASS_DB.transaction(store,'readwrite');
+    tx.objectStore(store).put(value);
+    tx.oncomplete=()=>resolve(value);
+    tx.onabort=()=>reject(tx.error);
   });
 }
 function classDbDelete(store,id){
@@ -63,14 +65,14 @@ function saveClassroomJudgements(mode){
   var kp=selectedClassKp();
   if(!CLASS_DB||!kp)return Promise.resolve(0);
   var timestamp=Date.now();
-  var rows=STU.filter(function(st){return st.dbId}).map(function(st){
-    var selected=hits.has(st.i);
+  var rows=STU.filter(function(st){return st.dbId&&hits.has(st.i)}).map(function(st){
+
     return {
       id:'judgement-'+(crypto.randomUUID?crypto.randomUUID():timestamp+'-'+Math.random().toString(16).slice(2)),
       classId:CLASS_ACTIVE_ID,
       studentId:st.dbId,
       kpId:kp.id,
-      status:mode==='support'?(selected?'needs_support':'mastered'):(selected?'mastered':'needs_support'),
+      status:mode==='support'?'needs_support':'mastered',
       note:'',
       judgedAt:timestamp,
       sourceType:'classroom_quick'
@@ -79,7 +81,7 @@ function saveClassroomJudgements(mode){
   return new Promise(function(resolve,reject){
     var tx=CLASS_DB.transaction('judgements','readwrite'),store=tx.objectStore('judgements');
     rows.forEach(function(row){store.put(row)});
-    tx.oncomplete=function(){CLASS_JUDGEMENTS=CLASS_JUDGEMENTS.concat(rows);resolve(rows.length)};
+    tx.oncomplete=function(){CLASS_JUDGEMENTS=CLASS_JUDGEMENTS.concat(rows);setUndo("judgements",rows);resolve(rows.length)};
     tx.onerror=function(){reject(tx.error)};
   });
 }
@@ -146,26 +148,10 @@ async function hydrateClassFromDb(){
     CLASS_HOMEWORK_ENTRIES=data[3].filter(belongsToActiveClass);
     CLASS_FOLLOWUP_TASKS=data[4].filter(belongsToActiveClass);
     CLASS_NOTES=data[5].filter(belongsToActiveClass).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
-    var lastSeen=new Map();
-    function track(id,time){if(time>(lastSeen.get(id)||0))lastSeen.set(id,time)}
-    CLASS_NOTES.forEach(function(note){(note.studentIds||[]).forEach(function(id){track(id,note.createdAt)})});
-    CLASS_JUDGEMENTS.forEach(function(item){track(item.studentId,item.judgedAt)});
-    STU.forEach(function(st){
-      var latest=lastSeen.get(st.dbId);
-      if(latest)st.last=Math.max(0,Math.floor((Date.now()-latest)/86400000));
-    });
-    classStatsReady=true;
-    if(CLASS_KPS.length){
-      $('#mkSel').innerHTML=CLASS_KPS.map(function(kp){return '<option value="'+kp.id+'">#'+esc(kp.name)+'</option>'}).join('');
-      var preferred=CLASS_KPS.find(function(kp){return kp.name==='一位数除法竖式'})||CLASS_KPS[0];
-      $('#mkSel').value=preferred.id;$('#mkKp').textContent='#'+preferred.name;
-      $('#markBtn').dataset.noKps='';$('#markBtnLabel').textContent='课堂快速打点';
-      applyCurrentKpStatus();
-    }else{
-      $('#mkSel').innerHTML='<option value="">尚未导入知识点</option>';
-      $('#mkKp').textContent='尚未导入知识点';
-      $('#markBtn').dataset.noKps='true';$('#markBtnLabel').textContent='先导入知识点';
-      renderMap();renderList();
+    $('#mkSel').innerHTML=CLASS_KPS.map(kp=>'<option value="'+escAttr(kp.id)+'">'+esc(kp.name)+'</option>').join('');
+    if(CLASS_JUDGEMENTS.length){
+      const latest=CLASS_JUDGEMENTS.reduce((a,b)=>a.judgedAt>b.judgedAt?a:b);
+      if(CLASS_KPS.some(k=>k.id===latest.kpId))$('#mkSel').value=latest.kpId;
     }
     FEED=CLASS_NOTES.map(function(note){
       var category=note.category||'活动';
@@ -177,10 +163,14 @@ async function hydrateClassFromDb(){
     $('#noteStudentSelect').innerHTML='<option value="">关联学生</option>'+STU.map(function(student){
       return '<option value="'+student.i+'">'+esc(student.name)+'</option>';
     }).join('');
-    $('#ovWeek').textContent=CLASS_JUDGEMENTS.filter(function(item){return (item.judgedAt||0)>=Date.now()-7*86400000}).length;
-    $('#ovRetest').textContent=new Set(latestClassJudgements().filter(function(item){return item.status==='needs_support'}).map(function(item){return item.studentId})).size;
+    setupRoom();
     $('#viewSub').textContent=CLASS_ACTIVE_ID?(cfg.rows*cfg.desks*cfg.seatsPerDesk)+' 个座位 · '+STU.length+' 人':'尚未创建班级';
     if(!CLASS_NOTES.length)$('#feed').innerHTML='<div class="hw-hist-empty" style="min-height:180px"><b>还没有班级动态</b><span>从记录这个班级的第一件事开始</span></div>';
+    const noteId=new URLSearchParams(location.search).get('note');
+    if(noteId)viewLife.delay(()=>{
+      const row=$$('[data-note-delete]').find(el=>el.dataset.noteDelete===noteId)?.closest('.fi');
+      row?.scrollIntoView({block:'center'});row?.classList.add('found');
+    },30);
     var requestedHomework=new URLSearchParams(location.search).get('homework');
     if(requestedHomework&&CLASS_HOMEWORKS.some(function(item){return item.id===requestedHomework})){
       SELECTED_HOMEWORK_ID=requestedHomework;
@@ -214,16 +204,12 @@ function openHomework(){
   if(!CLASS_DB||!students.length){toast('请先在班级中导入学生');return}
   var access=window.TeacherWorkspaceAccess;
   if(access&&access.isExperience&&CLASS_HOMEWORKS.length>=access.limits.homeworks){access.requireFeature('unlimitedHomeworks');return}
-  if(marking)endMark();
+
   var nowDate=new Date(),localDate=new Date(nowDate.getTime()-nowDate.getTimezoneOffset()*60000).toISOString().slice(0,10);
   $('#hwDate').value=localDate;$('#hwTitle').value=defaultHomeworkTitle(localDate);
   HOMEWORK_STATUSES={};students.forEach(function(st){HOMEWORK_STATUSES[st.dbId]='completed'});
-  homeworkMarking=true;
-  $('#homeworkBar').classList.add('on');
-  $('#mapWrap').classList.add('homework-mode');
-  $('#openHomework').style.visibility='hidden';
-  updateHomeworkCounts();renderMap();
-  toast('默认全班已完成；点击姓名切换为部分完成或未完成');
+
+  updateHomeworkCounts();return true;
 }
 function updateHomeworkCounts(){
   var counts={completed:0,partial:0,incomplete:0};
@@ -235,21 +221,14 @@ function cycleHomeworkStatus(student){
   var order=['completed','partial','incomplete'];
   var current=HOMEWORK_STATUSES[student.dbId]||'completed';
   HOMEWORK_STATUSES[student.dbId]=order[(order.indexOf(current)+1)%order.length];
-  updateHomeworkCounts();renderMap();
-}
-function endHomework(){
-  homeworkMarking=false;
-  $('#homeworkBar').classList.remove('on');
-  $('#mapWrap').classList.remove('homework-mode');
-  $('#openHomework').style.visibility='';
-  HOMEWORK_STATUSES={};
-  renderMap();
+  updateHomeworkCounts();
 }
 async function saveHomeworkFromClass(){
   var students=STU.filter(function(st){return st.dbId});
   if(!students.length){toast('请先导入学生');return}
   var access=window.TeacherWorkspaceAccess;
   if(access&&access.isExperience&&CLASS_HOMEWORKS.length>=access.limits.homeworks){access.requireFeature('unlimitedHomeworks');return}
+  if(!confirm('将登记全班 '+students.length+' 人的作业。'+$('#hwCounts').textContent+'，确认保存？'))return;
   var timestamp=Date.now(),homeworkId=classUid('homework');
   var homework={id:homeworkId,classId:CLASS_ACTIVE_ID,title:$('#hwTitle').value.trim()||defaultHomeworkTitle($('#hwDate').value),
     date:$('#hwDate').value||new Date().toISOString().slice(0,10),createdAt:timestamp};
@@ -294,7 +273,7 @@ async function saveHomeworkFromClass(){
   SELECTED_HOMEWORK_ID=homework.id;
   var partial=partialEntries.length;
   var incomplete=incompleteEntries.length;
-  endHomework();
+  setMode('daily',true);refreshPanel();
   toast('作业已登记：'+partial+' 人部分完成，'+incomplete+' 人未完成'+(followupTask?'，已生成跟进任务':''));
 }
 
@@ -328,6 +307,7 @@ function homeworkEntriesFor(homeworkId){
   return CLASS_HOMEWORK_ENTRIES.filter(function(entry){return entry.homeworkId===homeworkId});
 }
 function renderHomeworkHistory(){
+  refreshPanel();
   var query=$('#homeworkHistorySearch').value.trim().toLowerCase();
   var studentById={};STU.forEach(function(student){if(student.dbId)studentById[student.dbId]=student});
   var filtered=CLASS_HOMEWORKS.filter(function(homework){
@@ -514,78 +494,141 @@ function exportHomeworkRecord(){
 }
 
 /* ============ 座位表 ============ */
-var SEATS=[];/* 7排 × 3桌 × 2座 = 42 */
-(function(){
-  var k=0;
-  for(var r=0;r<7;r++){var row=[];
-    for(var d=0;d<3;d++){var desk=[];
-      for(var s=0;s<2;s++){
-        /* 最后一排留 4 个空位 */
-        if(r===6&&d>=2){desk.push(null)}
-        else if(r===6&&d===1&&s===1){desk.push(null)}
-        else if(r===6&&d===1&&s===0){desk.push(null)}
-        else desk.push(k<STU.length?STU[k++]:null);
-      }
-      row.push(desk)}
-    SEATS.push(row)}
-})();
+var SEATS=[];
 function seatLabel(r,c){return (r+1)+'排'+(c+1)+'座'}
 
+const atelier = $('.atelier');
+const modes = { daily:'dailyBar', mark:'markBar', praise:'praiseBar', homework:'homeworkBar', arrange:'arrangeBar', support:'supportBar' };
+let mode='daily', originalSeats, originKey='', dirtySeats=false, undoBatch=null, lesson, busy=false;
+const hits = new Set();
+const supports = new Map();
+const avatarCache = new Map();
+const seatButtons = new Map();
+let layoutKey='';
+const seatAt = key => key.split(':').reduce((row,n)=>row[Number(n)], SEATS);
+function drawSeats() {
+  const map=$('#seatMap'), cfg=CLASS_SEAT_CONFIG;
+  const rows=SEATS.map((_,index)=>index);
+  const reverse=cfg.podiumPosition==='bottom';
+  if(reverse)rows.reverse();
+  const layout=JSON.stringify([reverse, SEATS.map(row=>row.map(d=>d.map(s=>s?.i)))]);
+  if(layout===layoutKey)return;
+  layoutKey=layout;
+  const columns=cfg.desks*cfg.seatsPerDesk;
+  map.style.setProperty('--rows', rows.length);
+  map.style.setProperty('--desks', cfg.desks);
+  map.style.setProperty('--pair', cfg.seatsPerDesk);
+  map.style.setProperty('--cols', columns);
+  map.innerHTML=rows.map(ri=>{
+    const row=SEATS[ri];
+    const desks=row.map((desk,di)=>{
+      const seats=desk.map((st,si)=>{
+        const key=[ri,di,si].join(':'), location=seatLabel(ri,di*cfg.seatsPerDesk+si);
+        if(!st)return '<button class="seat empty" data-key="'+key+'" aria-label="'+location+' 空位">空位</button>';
+        if(!avatarCache.has(st.i))avatarCache.set(st.i,pupil(st.i));
+        return '<button class="seat" data-key="'+key+'" data-i="'+st.i+'" data-seat="'+location+'">'+
+          avatarCache.get(st.i)+'<span class="seat-card"><span class="nm">'+esc(st.name)+'</span><span class="no"></span></span></button>';
+      });
+      return '<div class="desk">'+seats.join('')+'</div>';
+    });
+    return '<div class="deskrow" data-row="'+(ri+1)+'">'+desks.join('')+'</div>';
+  }).join('');
+  seatButtons.clear();
+  $$('#seatMap [data-key]').forEach(btn=>seatButtons.set(btn.dataset.key,btn));
+  $('#q').dispatchEvent(new Event('input'));
+}
+function paintSeat(btn) {
+  const st=seatAt(btn.dataset.key);
+  btn.disabled=!st&&mode!=='arrange';
+  btn.draggable=mode==='arrange'&&!!st;
+  const selected=mode==='arrange'?originKey===btn.dataset.key:st&&hits.has(st.i);
+  btn.classList.toggle('hit',!!selected);
+  if(!st)return;
+  let status='', label=st.no+' 号';
+  let reason='';
+  if(mode==='homework'){
+    status=HOMEWORK_STATUSES[st.dbId];
+    label=homeworkOutcomeLabel(status);
+  }else if(mode==='support'){
+    const gaps=supports.get(st.dbId);
+    if(gaps){
+      status='n';label=gaps.length+' 项待提升';reason=gaps.join('、');
+    }else label='暂无待补';
+  }else if(selected&&mode==='praise'){
+    label=$('#praiseType').value;status=label==='表扬'?'star':'n';
+  }else if(mode==='mark'||(mode==='daily'&&$('#colorMode').value==='mastery')){
+    status=selected?($('#mkMode').value==='mastered'?'m':'n'):st.mas;
+    label=MASLBL[status];
+  }else if(mode==='daily'&&st.last!=null){
+    status=st.last>14?'n':st.last<=7?'m':'d';
+    label=st.last===0?'今天已记录':attentionText(st);
+  }
+  btn.dataset.tone=status;
+  btn.querySelector('.no').textContent=label;
+  btn.title=[st.name,btn.dataset.seat,label,reason].filter(Boolean).join(' · ');
+  btn.setAttribute('aria-label',btn.title);
+  if(['arrange','mark','praise'].includes(mode))btn.setAttribute('aria-pressed',String(!!selected));
+  else btn.removeAttribute('aria-pressed');
+}
 function renderMap(){
-  var mode=$('#colorMode').value,h='';
-  if(!CLASS_ACTIVE_ID){
-    $('#seatMap').innerHTML='<div class="hw-hist-empty" style="min-height:360px"><b>还没有创建班级</b><span>先填写班级名称并导入学生，之后就可以安排座位。</span><a class="tbtn g" href="class.html?onboarding=students" style="margin-top:10px">创建班级并导入学生</a></div>';
-    $('#legend').innerHTML='';
-    $('#viewSub').textContent='尚未创建班级';
+  if(!STU.length){
+    atelier.classList.add('new-class');
+    $('#seatMap').innerHTML='<div class="vacant-room" aria-hidden="true">'+('<i></i>'.repeat(24))+'</div><div class="welcome"><span data-book>'+[1,5,2].map(pupil).join('')+'</span><strong>欢迎来到你的教室</strong><p>粘贴名单或导入 Excel，自动为学生安排座位。</p><a class="ink" href="class.html?onboarding=students">'+(CLASS_ACTIVE_ID?'导入学生名单':'创建班级并导入学生')+'</a></div>';
     return;
   }
-  var rowIndexes=SEATS.map(function(_,index){return index});
-  if(CLASS_SEAT_CONFIG.podiumPosition==='bottom')rowIndexes.reverse();
-  rowIndexes.forEach(function(ri){
-    var row=SEATS[ri];
-    var seatsPerDesk=Math.max.apply(null,row.map(function(desk){return desk.length}));
-    h+='<div class="deskrow" style="--desk-count:'+row.length+';--seats-per-desk:'+seatsPerDesk+'">';
-    row.forEach(function(desk,di){
-      h+='<div class="desk">';
-      desk.forEach(function(st,si){
-        var ci=di*seatsPerDesk+si;
-        if(!st){h+='<div class="seat empty"><span class="nm">空位</span></div>';return}
-        var bar='',flag='',seatClass='',homeworkBadge='';
-        if(!classStatsReady)bar='transparent';
-        else if(mode==='focus') bar=focusClr(st.last);
-        else bar=MASCLR[st.mas];
-        if(classStatsReady&&attentionDays(st)>14) flag='<span class="flag" style="background:var(--amber)"></span>';
-        if(homeworkMarking&&st.dbId){
-          var hwStatus=HOMEWORK_STATUSES[st.dbId]||'completed';
-          seatClass=' hw-'+hwStatus;
-          homeworkBadge='<span class="hw-badge">'+({completed:'已完成',partial:'部分',incomplete:'未完成'}[hwStatus])+'</span>';
-        }
-        h+='<button class="seat'+seatClass+'" data-i="'+st.i+'" data-seat="'+seatLabel(ri,ci)+'">'+
-           '<span class="bar" style="background:'+bar+'"></span>'+flag+
-           '<span class="nm">'+esc(st.name)+'</span>'+
-           '<span class="no">'+st.no+'号</span>'+homeworkBadge+'</button>';
-      });
-      h+='</div>';
-    });
-    h+='</div>';
-  });
-  $('#seatMap').innerHTML=h;
-  if(classStatsReady)renderLegend(mode);
+  drawSeats();
+  seatButtons.forEach(paintSeat);
+  renderLegend();
 }
-function renderLegend(mode){
-  var h='';
-  if(homeworkMarking)h='<span><i style="background:#d9eee1"></i>已完成</span><span><i style="background:#f7e8c5"></i>部分完成</span><span><i style="background:#f7d8d4"></i>未完成</span><span style="color:var(--text-3)">· 点击学生姓名循环切换</span>';
-  else if(mode==='focus') h='<span><i style="background:#3aa96b"></i>7 天内有记录</span><span><i style="background:#e0a020"></i>7–14 天</span><span><i style="background:#df4d43"></i>超过 14 天或从未记录</span><span style="color:var(--text-3)">· 右上角小圆点 = 久未关注</span>';
-  else if(mode==='mastery') h='<span><i style="background:#3aa96b"></i>已掌握</span><span><i style="background:#e0a020"></i>基本掌握</span><span><i style="background:#df4d43"></i>待提升</span><span><i style="background:#d2d6d0"></i>未评价</span><span style="color:var(--text-3)">· 未评价不等于不会</span>';
-  $('#legend').innerHTML=h;
+function renderLegend(){
+  const unseated=STU.length-$('#seatMap').querySelectorAll('[data-i]').length;
+  const tips={
+    daily:$('#colorMode').value==='focus'?'点座位查看档案　·　下方小字显示学号或最近记录时间':'点座位查看档案　·　状态对应黑板上的知识点',
+    mark:'点击选中，再点取消　·　未选学生的记录保持不变',
+    praise:'选择一位或多位学生，写入个人档案',
+    arrange:'两次点选交换座位，也可拖动到空位',
+    homework:'默认全班已完成　·　点选依次切换为部分完成、未完成、已完成',
+    support:'点学生查看待提升的知识点与错因',
+  };
+  $('#legend').textContent=tips[mode];
+  if(unseated>0)$('#legend').innerHTML='<a href="v07/index.html?focus=seats#class">还有 '+unseated+' 人未排座，前往安排 ↗</a>';
+}
+function refreshPanel(){
+  const now=Date.now(),lastSeen=new Map(),today=localDateValue(now);
+  const track=(id,time)=>lastSeen.set(id,Math.max(lastSeen.get(id)||0,time||0));
+  CLASS_NOTES.forEach(note=>(note.studentIds||[]).forEach(id=>track(id,note.createdAt)));
+  CLASS_JUDGEMENTS.forEach(j=>track(j.studentId,j.judgedAt));
+  const currentKps=new Map(CLASS_KPS.map(k=>[k.id,k.name]));
+  supports.clear();
+  for(const j of latestClassJudgements()){
+    if(j.status!=='needs_support'||!currentKps.has(j.kpId))continue;
+    if(!supports.has(j.studentId))supports.set(j.studentId,[]);
+    supports.get(j.studentId).push(currentKps.get(j.kpId));
+  }
+  STU.forEach(st=>{
+    const last=lastSeen.get(st.dbId);
+    st.last=last?Math.max(0,Math.floor((now-last)/86400000)):null;
+  });
+  const needs=STU.filter(st=>supports.has(st.dbId)).length;
+  $('#ovRetest').textContent=needs;
+  $('#ovWeek').textContent=CLASS_JUDGEMENTS.filter(j=>j.judgedAt>=now-7*86400000).length;
+  $('#supportTip').textContent=needs?'有 '+needs+' 人需要跟进':'暂无待提升记录';
+  $('#pendingHw').textContent=CLASS_HOMEWORK_ENTRIES.filter(e=>normalizedHomeworkOutcome(e.outcome)!=='completed').length+' 人次待补交';
+  const tasks=CLASS_FOLLOWUP_TASKS.filter(t=>t.status!=='completed'&&!t.fragment&&(t.dueDate||t.homeworkDate||today)<=today)
+    .sort((a,b)=>((a.dueDate||today)+(a.dueTime||'')).localeCompare((b.dueDate||today)+(b.dueTime||'')));
+  $('#classPlan').innerHTML=tasks.slice(0,3).map(t=>'<a href="tasks.html?task='+encodeURIComponent(t.id)+'" data-studio-link><time>'+escAttr(t.dueDate<today?'逾期':t.dueTime||'今天')+'</time><span>'+escAttr(t.title||t.homeworkTitle||'跟进作业')+'</span></a>').join('')||'<a href="tasks.html" data-studio-link>今天暂无待办 <span>＋ 添加任务</span></a>';
+  renderBlind();renderWall();
+  if(selectedClassKp())applyCurrentKpStatus();else{renderMap();renderList()}
 }
 $('#colorMode').onchange=function(){renderMap();toast('已切换着色依据')};
 $('#classPodiumPosition').onchange=async function(){
   if(!CLASS_ACTIVE_ID){toast('请先创建班级');this.value='top';return}
   var previous=CLASS_SEAT_CONFIG.podiumPosition;CLASS_SEAT_CONFIG.podiumPosition=this.value==='bottom'?'bottom':'top';
   $('#mapWrap').classList.toggle('podium-bottom',CLASS_SEAT_CONFIG.podiumPosition==='bottom');
+  $('#flipRoom').disabled=true;
   try{await classDbPut('meta',{id:'seat-config:'+CLASS_ACTIVE_ID,value:CLASS_SEAT_CONFIG});renderMap();toast('讲台位置已保存')}
   catch(error){console.warn('讲台位置保存失败',error);CLASS_SEAT_CONFIG.podiumPosition=previous;this.value=previous;$('#mapWrap').classList.toggle('podium-bottom',previous==='bottom');renderMap();toast('讲台位置保存失败，请重试')}
+  finally{$('#flipRoom').disabled=false}
 };
 
 async function exportClassSeatMap(){
@@ -609,16 +652,16 @@ function renderWall(){
     h+='<button class="sc" data-i="'+st.i+'">'+flag+
       '<span class="av" style="background:'+st.color+'">'+esc(st.name.trim().charAt(0))+'</span>'+
       '<span class="nm">'+esc(st.name)+'</span>'+
-      '<span class="st">'+st.no+'号 · '+attentionText(st)+'</span></button>';
+      '<span class="st">'+escAttr(st.no)+'号 · '+attentionText(st)+'</span></button>';
   });
   $('#wall').innerHTML=h;
 }
 /* ============ 名单 ============ */
 function renderList(){
   var h='',seatOf={};
-  SEATS.forEach(function(row,ri){row.forEach(function(d,di){d.forEach(function(s,si){if(s)seatOf[s.i]=seatLabel(ri,di*2+si)})})});
+  SEATS.forEach(function(row,ri){row.forEach(function(d,di){d.forEach(function(s,si){if(s)seatOf[s.i]=seatLabel(ri,di*d.length+si)})})});
   STU.forEach(function(st){
-    h+='<tr data-i="'+st.i+'"><td>'+st.no+'</td><td style="font-weight:560">'+esc(st.name)+'</td>'+
+    h+='<tr data-i="'+st.i+'"><td>'+escAttr(st.no)+'</td><td style="font-weight:560">'+esc(st.name)+'</td>'+
       '<td style="color:var(--text-2)">'+(seatOf[st.i]||'—')+'</td>'+
       '<td><span class="chip" style="background:'+MASCLR[st.mas]+'1f;color:'+MASCLR[st.mas]+'">'+MASLBL[st.mas]+'</span></td>'+
       '<td style="color:var(--text-2)">'+(st.mas==='u'?'—':attentionText(st))+'</td>'+
@@ -627,82 +670,251 @@ function renderList(){
   $('#listBody').innerHTML=h;
 }
 
-/* 视图切换 */
-$('#viewSeg').onclick=function(e){
-  var b=e.target.closest('button');if(!b)return;
-  $$('#viewSeg button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
-  var v=b.dataset.view;
+function updateCount(){
+  const n=hits.size;
+  $('#mkCnt').textContent=$('#praiseCount').textContent='已选 '+n+' 人';
+  $('#mkDone').disabled=$('#sendPraise').disabled=!n;
+  $('#mkAll').textContent=$('#praiseAll').textContent=n===STU.length?'清空':'选全班';
+  $('#saveSeats').disabled=!dirtySeats;
+}
+function setMode(next,force=false){
+  if(busy&&!force)return;
+  if(!force&&mode===next){if(next==='daily')showView('map');return;}
+  if(!force&&(hits.size||dirtySeats||(mode==='homework'&&(!isDefaultHomeworkTitle($('#hwTitle').value)||Object.values(HOMEWORK_STATUSES).some(s=>s!=='completed'))))){
+    if(!confirm('放弃这次尚未保存的操作？'))return;
+  }
+  if(next==='mark'&&!CLASS_KPS.length){$('#addLessons').click();return}
+  if(next==='homework'&&!openHomework())return;
+  if(originalSeats){SEATS=originalSeats;originalSeats=null}
+  if(next==='arrange')originalSeats=SEATS.map(row=>row.map(d=>d.slice()));
+  mode=atelier.dataset.mode=next;
+  originKey='';dirtySeats=false;hits.clear();
+  if(next!=='daily')showView('map');
+  for(const [key,id] of Object.entries(modes))$('#'+id).hidden=next!==key;
+  $$('[data-tool]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tool===next)));
+  $('#mkSel').disabled=next!=='daily'&&next!=='mark';
+  updateCount();renderMap();
+}
+function onSelectionChange(){
+  updateCount();
+  seatButtons.forEach(paintSeat);
+}
+function selectClass(){
+  if(hits.size===STU.length)hits.clear();
+  else STU.forEach(s=>hits.add(s.i));
+  onSelectionChange();
+}
+function swapSeats(key,other){
+  if(key!==other&&seatButtons.has(other)){
+    const [r,d,s]=key.split(':'),[i,j,k]=other.split(':');
+    const left=SEATS[r][d],right=SEATS[i][j];
+    [left[s],right[k]]=[right[k],left[s]];
+    dirtySeats=true;
+  }
+  originKey='';
+  $('#arrangeTip').textContent='拖动或依次点两个座位互换';
+  renderMap();updateCount();
+}
+let dragged;
+$('#seatMap').ondragstart=e=>{
+  const btn=e.target.closest('.seat');
+  if(mode!=='arrange'||!btn){e.preventDefault();return}
+  dragged=btn.dataset.key;
+  e.dataTransfer.setData('text/plain',dragged);
+};
+$('#seatMap').ondragover=e=>{if(mode==='arrange'&&dragged)e.preventDefault()};
+$('#seatMap').ondragend=()=>{dragged=null};
+$('#seatMap').ondrop=e=>{
+  const dest=e.target.closest('.seat');
+  if(!dest||!dragged||mode!=='arrange')return;
+  e.preventDefault();swapSeats(dragged,dest.dataset.key);dragged=null;
+};
+function showReaction(btn,label){
+  const tag=document.createElement('span');
+  tag.className='seat-reaction';tag.textContent=label;tag.setAttribute('aria-hidden','true');
+  btn.querySelector('.seat-reaction')?.remove();
+  btn.append(tag);viewLife.delay(()=>tag.remove(),750);
+}
+function clickSeat(btn){
+  if(busy)return;
+  const st=seatAt(btn.dataset.key);
+  if(mode==='arrange'){
+    if(originKey)swapSeats(originKey,btn.dataset.key);
+    else{
+      originKey=btn.dataset.key;paintSeat(btn);
+      $('#arrangeTip').textContent='再点一个座位交换';
+    }
+  }else if(mode==='mark'||mode==='praise'){
+    if(hits.has(st.i))hits.delete(st.i);else hits.add(st.i);
+    updateCount();paintSeat(btn);
+    if(hits.has(st.i))showReaction(btn,mode==='praise'?$('#praiseType').value:btn.querySelector('.no').textContent);
+  }else if(mode==='homework'){
+    cycleHomeworkStatus(st);paintSeat(btn);
+  }else{
+    openStu(st.i,btn.dataset.seat);
+    if(mode==='support'){ $('.stab[data-t="3"]').click() }
+  }
+}
+function showView(v){
+  $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   $('#mapWrap').style.display=v==='map'?'':'none';
   $('#wall').classList.toggle('on',v==='wall');
   $('#list').classList.toggle('on',v==='list');
-  $('#legend').style.display=v==='list'?'none':'';
-  $('#markBtn').style.display=v==='map'?'':'none';
-  $('#openHomework').style.display=v==='map'?'':'none';
-  if(v!=='map'&&marking)endMark();
-  if(v!=='map'&&homeworkMarking)endHomework();
-  var seatCount=SEATS.reduce(function(total,row){return total+row.reduce(function(sum,desk){return sum+desk.length},0)},0);
-  $('#viewSub').textContent=v==='map'?seatCount+' 个座位 · '+STU.length+' 人':v==='wall'?STU.length+' 人':'按学号排序';
-};
-
-/* ============ 课堂快速打点 ============ */
-var marking=false,homeworkMarking=false,hits=new Set();
-function updateMarkMode(){
-  var mastered=$('#mkMode').value==='mastered';
-  $('#mkInstruction').textContent=mastered?'点击已经掌握的学生姓名，其余默认待提升':'点击还没掌握的学生姓名，其余默认已掌握';
-  $('#mapWrap').classList.toggle('mode-mastered',mastered);
+  $('#legend').hidden=v!=='map';
 }
-$('#markBtn').onclick=function(){
-  if(!CLASS_KPS.length){
-    location.href='v07/index.html?focus=kps#class';
-    return;
-  }
-  if(!STU.length){toast('请先导入学生名单');return}
-  if(homeworkMarking)endHomework();
-  marking=true;hits.clear();
-  $('#markBar').classList.add('on');
-  $('#mapWrap').classList.add('mark');
-  $('#markBtn').style.visibility='hidden';
-  $('#mkCnt').textContent='已选 0 人';
-  updateMarkMode();
-  toast($('#mkMode').value==='mastered'?'请点击已经掌握的学生姓名':'请点击还没掌握的学生姓名');
-};
-$('#mkSel').onchange=function(){
-  var kp=selectedClassKp();
-  $('#mkKp').textContent=kp?'#'+kp.name:this.options[this.selectedIndex].text;
-  applyCurrentKpStatus();
-};
-$('#mkMode').onchange=function(){
-  hits.clear();$$('.seat.hit').forEach(function(s){s.classList.remove('hit')});
-  $('#mkCnt').textContent='已选 0 人';updateMarkMode();
-};
-$('#mkCancel').onclick=endMark;
-$('#mkDone').onclick=async function(){
-  var n=hits.size,mode=$('#mkMode').value,total=STU.length;
-  var saved=0;
-  try{saved=await saveClassroomJudgements(mode)}
-  catch(error){console.warn('课堂打点保存失败',error);toast('保存失败，请刷新后重试');return}
-  STU.forEach(function(st){
-    var selected=hits.has(st.i);
-    st.mas=mode==='support'?(selected?'n':'m'):(selected?'m':'n');
+$('#viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b)showView(b.dataset.view)};
+async function saving(action){
+  if(busy)return;
+  busy=true;atelier.inert=true;
+  try{await action()}
+  catch(error){console.warn('课堂保存失败',error);toast('未能保存，请重试')}
+  finally{busy=false;atelier.inert=false}
+}
+async function saveSeats(){
+  const assignment={};
+  seatButtons.forEach((_,key)=>{const s=seatAt(key);if(s)assignment[key]=s.dbId});
+  await classDbPut('meta',{id:'seat-assignments:'+CLASS_ACTIVE_ID,value:assignment});
+  originalSeats=null;setMode('daily',true);renderList();toast('座位已保存');
+}
+function setUndo(store,rows){
+  undoBatch={store,rows};
+  $('#undoClass').hidden=false;
+  $('#undoClass').textContent='撤销上次'+(store==='notes'?'点评':'打点');
+}
+async function undoClass(){
+  if(!undoBatch)return;
+  const {store,rows}=undoBatch;
+  // Check each row inside the same write transaction. Never remove a later edit.
+  await new Promise((resolve,reject)=>{
+    const tx=CLASS_DB.transaction(store,'readwrite'),table=tx.objectStore(store);
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('记录已有更新'));
+    for(const row of rows){
+      const req=table.get(row.id);
+      req.onsuccess=()=>{
+        if(JSON.stringify(req.result)!==JSON.stringify(row)){tx.abort();return}
+        table.delete(row.id);
+      };
+    }
   });
-  endMark();
-  $('#colorMode').value='mastery';renderMap();renderList();
-  if(!saved){toast('打点已显示；请先导入学生和知识点后再同步学情');return}
-  if(mode==='support')toast(n?'已记录：'+n+' 人待提升，其余 '+(total-n)+' 人已掌握':'已记录：全班均已掌握');
-  else toast(n?'已记录：'+n+' 人已掌握，其余 '+(total-n)+' 人待提升':'已记录：全班均待提升');
-};
-function endMark(){
-  marking=false;
-  $('#markBar').classList.remove('on');
-  $('#mapWrap').classList.remove('mark','mode-mastered');
-  $('#markBtn').style.visibility='';
-  $$('.seat.hit').forEach(function(s){s.classList.remove('hit')});
+  const ids=new Set(rows.map(r=>r.id));
+  if(store==='judgements')CLASS_JUDGEMENTS=CLASS_JUDGEMENTS.filter(j=>!ids.has(j.id));
+  else{
+    CLASS_NOTES=CLASS_NOTES.filter(n=>!ids.has(n.id));
+    FEED=FEED.filter(n=>!ids.has(n.id));renderFeed($('.f.on').dataset.f);
+  }
+  undoBatch=null;$('#undoClass').hidden=true;refreshPanel();toast('已撤销');
 }
-
-$('#openHomework').onclick=openHomework;
-$('#hwCancel').onclick=endHomework;
+async function savePraise(){
+  if(!hits.size)return;
+  const students=STU.filter(s=>hits.has(s.i)),category=$('#praiseType').value;
+  const body=$('#praiseText').value.trim()||$('#praiseText').placeholder,now=Date.now();
+  const record={id:classUid('note'),classId:CLASS_ACTIVE_ID,type:'student_note',category,body,
+    studentIds:students.map(s=>s.dbId),studentNames:students.map(s=>s.name),createdAt:now,updatedAt:now};
+  await classDbPut('notes',record);
+  CLASS_NOTES.unshift(record);
+  FEED.unshift({id:record.id,t:category,time:noteTime(now),txt:body,sub:record.studentNames.join('、'),c:category==='表扬'?'amber':'red'});
+  $('#praiseText').value='';renderFeed('all');setUndo('notes',[record]);
+  setMode('daily',true);refreshPanel();toast('已记录 '+students.length+' 人的课堂表现');
+}
+function updateBoard(){
+  const kp=selectedClassKp();
+  $('#mkKp').textContent=kp?kp.name+' ﹀':STU.length?'':'我的新班级';
+  $('#mkSel').title=kp?.name||'';
+  $('#mkSel').hidden=!kp;
+  $('#addLessons').hidden=!!kp||!STU.length;
+  $('.chalk-label').textContent=kp?(kp.unitName||'本节知识点'):'上 节 好 课';
+}
+function setupRoom(){
+  lesson=draftFor(CLASS_DB,CLASS_ACTIVE_ID,'lesson');
+  keepInput(viewLife,draftFor(CLASS_DB,CLASS_ACTIVE_ID,'ci'),ci,$('#noteCategory'));
+  keepInput(viewLife,draftFor(CLASS_DB,CLASS_ACTIVE_ID,'praise'),$('#praiseText'),$('#praiseType'));
+  $('#praiseType').onchange();
+  const rejoin=CLASS_KPS.some(k=>k.id===lesson.kp);
+  if(rejoin)$('#mkSel').value=lesson.kp;
+  lesson.kp=$('#mkSel').value;
+  updateBoard();
+  setMode('daily',true);
+  refreshPanel();
+  function clock(){
+    const d=new Date();
+    $('.wall-clock i').style.transform='rotate('+(d.getHours()*30+d.getMinutes()/2)+'deg)';
+    $('.wall-clock b').style.transform='rotate('+d.getMinutes()*6+'deg)';
+  }
+  clock();const timer=setInterval(clock,30000);
+  viewLife.signal.addEventListener('abort',()=>{
+    clearInterval(timer);
+    if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+  });
+  viewLife.beforeLeave=()=>{
+    if(busy)return pendingSave;
+    if(hits.size||dirtySeats||mode==='homework'){
+      lesson.pending={mode,chosen:[...hits].map(i=>STU[i].dbId),mark:$('#mkMode').value,
+        homework:HOMEWORK_STATUSES,date:$('#hwDate').value,title:$('#hwTitle').value,
+        ids:STU.map(s=>s.dbId),seats:SEATS.map(row=>row.map(d=>d.map(s=>s?.i)))};
+    }
+  };
+  const p=lesson.pending;
+  delete lesson.pending;
+  if(p&&JSON.stringify(p.ids)===JSON.stringify(STU.map(s=>s.dbId))&&(p.mode!=='mark'||rejoin)){
+    setMode(p.mode,true);
+    if(mode!==p.mode)return;
+    STU.forEach(s=>{if(p.chosen.includes(s.dbId))hits.add(s.i)});
+    $('#mkMode').value=p.mark;
+    if(mode==='homework'){
+      HOMEWORK_STATUSES=p.homework;$('#hwDate').value=p.date;$('#hwTitle').value=p.title;updateHomeworkCounts();
+    }else if(mode==='arrange'){
+      SEATS=p.seats.map(row=>row.map(d=>d.map(i=>STU[i]||null)));dirtySeats=true;
+    }
+    renderMap();updateCount();toast('已恢复未保存的课堂操作');
+  }
+}
+let pendingSave;
+function save(action){pendingSave=saving(action)}
+$$('[data-symbol]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol)));
+$('.bookcase').innerHTML=bookshelf;
+$('.blackboard').insertAdjacentHTML('afterbegin',chalkArt);
+$$('[data-tool]').forEach(b=>b.onclick=()=>setMode(b.dataset.tool));
+$$('[data-return],#mkCancel,#hwCancel').forEach(b=>b.onclick=()=>setMode('daily'));
+$('#mkAll').onclick=$('#praiseAll').onclick=selectClass;
+$('#mkMode').onchange=onSelectionChange;
+$('#mkSel').onchange=()=>{
+  if(hits.size&&!confirm('切换知识点会清空本次选择，继续吗？')){ $('#mkSel').value=lesson.kp;return }
+  hits.clear();updateCount();lesson.kp=$('#mkSel').value;
+  updateBoard();applyCurrentKpStatus();
+};
+$('#praiseType').onchange=()=>{
+  $('#praiseText').placeholder=$('#praiseType').value==='表扬'?'积极发言':'请专心听讲';
+  onSelectionChange();
+};
+$('#mkDone').onclick=()=>save(async()=>{
+  if(!hits.size)return;
+  const saved=await saveClassroomJudgements($('#mkMode').value);
+  $('#colorMode').value='mastery';setMode('daily',true);refreshPanel();toast('已记录 '+saved+' 人的学情');
+});
+$('#undoClass').onclick=()=>save(undoClass);
+$('#sendPraise').onclick=()=>save(savePraise);
+$('#saveSeats').onclick=()=>save(saveSeats);
+$('#flipRoom').onclick=()=>{
+  const picker=$('#classPodiumPosition');
+  picker.value=picker.value==='top'?'bottom':'top';picker.onchange();
+};
+function focusMode(value){
+  $('.classroom').classList.toggle('immersive',value);
+  $('#focusRoom').title=value?'退出专注':'专注上课';
+  $('#focusRoom').setAttribute('aria-label',$('#focusRoom').title);
+}
+$('#focusRoom').onclick=async()=>{
+  const active=$('.classroom').classList.contains('immersive');
+  focusMode(!active);
+  if(!active)await document.documentElement.requestFullscreen?.().catch(()=>{});
+  else if(document.fullscreenElement)await document.exitFullscreen();
+};
+viewLife.on(document,'fullscreenchange',()=>focusMode(!!document.fullscreenElement));
+viewLife.on(document,'click',e=>{if(!e.target.closest('summary'))$('.room-more').open=false});
+$('#openSupport').onclick=()=>setMode('support');
+$('#blindToggle').onclick=()=>{$('#blind').hidden=!$('#blind').hidden};
 $('#hwDate').onchange=syncDefaultHomeworkTitle;
-$('#hwSave').onclick=saveHomeworkFromClass;
+$('#hwSave').onclick=()=>save(saveHomeworkFromClass);
 $('#openHomeworkHistory').onclick=openHomeworkHistory;
 $('#closeHomeworkHistory').onclick=closeHomeworkHistory;
 $('#hwHistoryScrim').onclick=closeHomeworkHistory;
@@ -757,7 +969,7 @@ viewLife.on(document, 'click',function(e){
     classDbDelete('notes',deleteNote.dataset.noteDelete).then(function(){
       CLASS_NOTES=CLASS_NOTES.filter(function(note){return note.id!==deleteNote.dataset.noteDelete});
       FEED=FEED.filter(function(note){return note.id!==deleteNote.dataset.noteDelete});
-      renderFeed($('.f.on').dataset.f);toast('记录已删除');
+      renderFeed($('.f.on').dataset.f);refreshPanel();if(undoBatch?.rows[0]?.id===deleteNote.dataset.noteDelete)$('#undoClass').hidden=true;toast('记录已删除');
     }).catch(function(){toast('删除失败，请刷新后重试')});
     return;
   }
@@ -770,21 +982,8 @@ viewLife.on(document, 'click',function(e){
     else if(action==='cancel')renderTab(0);
     return;
   }
-  var seat=e.target.closest('.seat:not(.empty)');
-  if(seat){
-    if(homeworkMarking){
-      cycleHomeworkStatus(STU[+seat.dataset.i]);
-      return;
-    }
-    if(marking){
-      var i=+seat.dataset.i;
-      seat.classList.toggle('hit');
-      if(seat.classList.contains('hit'))hits.add(i);else hits.delete(i);
-      $('#mkCnt').textContent='已选 '+hits.size+' 人';
-      return;
-    }
-    openStu(+seat.dataset.i,seat.dataset.seat);return;
-  }
+  var seat=e.target.closest('#seatMap .seat');
+  if(seat){clickSeat(seat);return}
   var sc=e.target.closest('.sc');if(sc){openStu(+sc.dataset.i);return}
   var tr=e.target.closest('#listBody tr');if(tr){openStu(+tr.dataset.i);return}
   var br=e.target.closest('.br');if(br){openStu(+br.dataset.i);if(e.target.closest('.act'))renderStudentNoteForm();return}
@@ -801,15 +1000,15 @@ viewLife.on(document, 'submit',function(e){
 viewLife.on(document, 'keydown',function(e){
   if(e.key==='Escape'){
     if($('#hwHistoryDrawer').classList.contains('on'))closeHomeworkHistory();
-    else if(homeworkMarking)endHomework();
-    else if(marking)endMark();
-    else close();
+    else if($('#sheet').classList.contains('on'))close();
+    else if($('.classroom').classList.contains('immersive'))focusMode(false);
+    else if(!e.target.closest('input,textarea,select,dialog'))setMode('daily');
   }
 });
 
 /* ============ 盲区 ============ */
 function renderBlind(){
-  var l=STU.slice().sort(function(a,b){return attentionDays(b)-attentionDays(a)}).slice(0,4);
+  var l=STU.filter(s=>attentionDays(s)>14).sort(function(a,b){return attentionDays(b)-attentionDays(a)}).slice(0,4);
   var h='';
   l.forEach(function(st){
     var latestJudgement=CLASS_JUDGEMENTS.filter(function(item){return item.studentId===st.dbId})
@@ -817,11 +1016,11 @@ function renderBlind(){
     var judgementText=latestJudgement?(latestJudgement.status==='mastered'?'最近判断：已掌握':latestJudgement.status==='needs_support'?'最近判断：待提升':'最近判断：尚未判断'):'暂无知识判断';
     h+='<div class="br" data-i="'+st.i+'">'+
       '<span class="av" style="background:'+st.color+'">'+esc(st.name.trim().charAt(0))+'</span>'+
-      '<span class="bd"><b>'+esc(st.name)+'</b><i>'+st.no+'号 · '+judgementText+'</i></span>'+
+      '<span class="bd"><b>'+esc(st.name)+'</b><i>'+escAttr(st.no)+'号 · '+judgementText+'</i></span>'+
       '<span class="days'+(attentionDays(st)>20?' long':'')+'">'+attentionText(st)+'</span>'+
       '<button class="act">记一笔</button></div>';
   });
-  if(!h)h='<div class="hw-hist-empty" style="min-height:150px"><b>还没有学生</b><span>导入学生后，这里会提示久未关注的学生</span></div>';
+  if(!h)h='<div class="hw-hist-empty" style="min-height:150px"><b>暂无久未关注的学生</b><span>已有记录且超过 14 天未跟进时显示</span></div>';
   $('#blind').innerHTML=h;
   $('#ovBlind').textContent=STU.filter(function(s){return attentionDays(s)>14}).length;
 }
@@ -878,10 +1077,9 @@ $('#showAllNotes').onclick=function(){
 };
 async function send(){
   var v=ci.value.trim();if(!v)return;
-  if(!CLASS_DB){toast('班级数据仍在加载，请稍后再试');return}
-  var mentioned=(v.match(/@([^\s@，。,.、]{1,12})/g)||[]).map(function(x){return x.slice(1).replace(/\s/g,'')});
-  var related=STU.filter(function(student){return mentioned.indexOf(student.name.replace(/\s/g,''))>=0});
-  var names=related.map(function(student){return student.name}),timestamp=Date.now(),body=v.replace(/@/g,'');
+  if(!CLASS_DB||!CLASS_ACTIVE_ID||cGo.disabled){toast('请先创建班级或等待保存');return}
+  const {related,body}=mentions(v,STU);
+  var names=related.map(s=>s.name),timestamp=Date.now();
   var category=$('#noteCategory').value||'活动';
   var record={id:classUid('note'),classId:CLASS_ACTIVE_ID,type:names.length?'student_note':'class_note',category:category,body:body,
     studentIds:related.map(function(student){return student.dbId}),studentNames:names,createdAt:timestamp,updatedAt:timestamp};
@@ -893,7 +1091,7 @@ async function send(){
   FEED.unshift({id:record.id,t:category,time:noteTime(timestamp),txt:body,sub:names.length?'相关学生：'+names.join('、'):'已记入班级时间线',
     c:category==='提醒'?'red':category==='通知'?'blue':category==='沟通'?'purple':category==='表扬'?'amber':'green'});
   $$('.f').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});
-  renderFeed('all');renderBlind();
+  renderFeed('all');refreshPanel();
   ci.value='';ci.style.height='60px';cGo.classList.add('off');
   cGo.disabled=false;cGo.textContent='记下来';
   toast(names.length?'已记录，同步到 '+names.join('、')+' 的档案':'已记录');
@@ -933,6 +1131,9 @@ function renderTab(t){
     h+='<div class="frow"><span class="k">最近记录</span><span class="v">'+attentionText(cur)+(attentionDays(cur)>14?' <span class="chip a">久未关注</span>':'')+'</span></div>';
     h+='<div class="frow"><span class="k">最近判断</span><span class="v"><span class="chip" style="background:'+MASCLR[latestStatus]+'1f;color:'+MASCLR[latestStatus]+'">'+latestStatusLabel+'</span></span></div>';
     h+='<div class="frow"><span class="k">相关任务</span><span class="v">'+pendingTasks+' 条待办 · '+relatedTasks.filter(function(task){return task.status!=='completed'&&task.dueDate&&task.dueDate<new Date().toISOString().slice(0,10)}).length+' 条逾期</span></div>';
+    if(relatedTasks.length)h+='<div class="archive-tasks">'+relatedTasks.slice(0,4).map(task=>
+      '<a data-studio-link href="tasks.html?task='+encodeURIComponent(task.id)+'">'+esc(task.title||task.homeworkTitle||'跟进任务')+' <small>'+(task.status==='completed'?'已完成':'去处理 ↗')+'</small></a>'
+    ).join('')+'</div>';
     var changes=[];
     relatedNotes.slice(0,3).forEach(function(note){
       changes.push({time:note.createdAt,title:(note.category||'记录')+' · '+changeTime(note.createdAt),body:note.body||note.title||'已保存一条记录'});
@@ -959,7 +1160,7 @@ function renderTab(t){
     h+='<div class="pnl"><div class="pt">知识清单 · '+CLASS_KPS.length+' 个知识点</div>';
     if(CLASS_KPS.length)CLASS_KPS.forEach(function(kp){
       var evidence=relatedJudgements.filter(function(item){return item.kpId===kp.id});
-      var item=evidence[0],status=item?(item.status==='mastered'?'m':item.status==='needs_support'?'d':'u'):'u';
+      var item=evidence[0],status=item?(item.status==='mastered'?'m':item.status==='needs_support'?'n':'u'):'u';
       h+='<div class="frow" style="padding:9px 0"><span class="k" style="width:auto;flex:1;color:var(--text)">'+esc(kp.name)+'</span>'+
          '<span class="chip" style="background:'+MASCLR[status]+'1f;color:'+MASCLR[status]+'">'+MASLBL[status]+'</span>'+
          '<span style="width:64px;text-align:right;font-size:12.5px;color:var(--text-3)">'+(evidence.length?evidence.length+' 条记录':'—')+'</span></div>';
@@ -968,11 +1169,11 @@ function renderTab(t){
     h+='</div><div class="acts"><button class="act2 pri" data-student-action="knowledge">看完整知识清单</button><button class="act2" data-student-action="evaluate">手动评价</button></div>';
   }
   if(t===3){
-    var needsSupport=relatedLatestJudgements.filter(function(item){return item.status==='needs_support'});
+    var needsSupport=relatedLatestJudgements.filter(item=>item.status==='needs_support'&&CLASS_KPS.some(k=>k.id===item.kpId));
     h+='<div class="pnl"><div class="pt">活跃提升项 '+needsSupport.length+'</div>';
     if(needsSupport.length)needsSupport.forEach(function(item){
       var kp=CLASS_KPS.find(function(x){return x.id===item.kpId});
-      h+='<div class="frow" style="padding:10px 0"><span class="k" style="width:auto;flex:1;color:var(--text)">'+esc(kp?kp.name:'未命名知识点')+'</span><span class="chip r">待提升</span></div>';
+      h+='<a class="support-link" data-studio-link href="v07/index.html?kp='+encodeURIComponent(kp.id)+'&student='+encodeURIComponent(cur.dbId)+'#matrix"><strong>'+esc(kp.name)+'</strong><span>'+esc(item.note||'待补充错因')+'</span><b>去回评 ↗</b></a>';
     });
     else h+='<div class="hw-hist-empty" style="min-height:140px"><b>暂无提升项</b><span>知识矩阵中标记为“待提升”的内容会显示在这里</span></div>';
     h+='</div>';
@@ -1015,7 +1216,7 @@ async function saveStudentNote(form){
   try{await classDbPut('notes',record)}catch(error){console.warn('学生记录保存失败',error);toast('保存失败，请刷新后重试');return}
   CLASS_NOTES.unshift(record);cur.last=0;
   FEED.unshift({id:record.id,t:category,time:noteTime(timestamp),txt:body,sub:'相关学生：'+cur.name,c:category==='提醒'?'red':category==='通知'?'blue':category==='沟通'?'purple':category==='表扬'?'amber':'green'});
-  renderFeed('all');renderBlind();renderTab(0);toast('已保存到 '+cur.name+' 的个人档案');
+  renderFeed('all');refreshPanel();renderTab(0);toast('已保存到 '+cur.name+' 的个人档案');
 }
 async function saveStudentTask(form){
   if(!CLASS_DB||!cur)return;
@@ -1026,14 +1227,14 @@ async function saveStudentTask(form){
   var timestamp=Date.now(),record={id:classUid('task'),classId:CLASS_ACTIVE_ID,type:'manual',title:title,status:'pending',
     dueDate:dueDate,list:'班级管理',source:'学生档案',studentIds:[cur.dbId],studentNames:[cur.name],createdAt:timestamp,updatedAt:timestamp};
   try{await classDbPut('followupTasks',record)}catch(error){console.warn('任务创建失败',error);toast('创建失败，请刷新后重试');return}
-  CLASS_FOLLOWUP_TASKS.unshift(record);renderTab(0);toast('已为 '+cur.name+' 创建任务');
+  CLASS_FOLLOWUP_TASKS.unshift(record);refreshPanel();renderTab(0);toast('已为 '+cur.name+' 创建任务');
 }
 function goStudentLearning(){
   var kp=studentTargetKp();
-  if(!kp){location.href='v07/index.html?focus=kps#class';return}
-  location.href='v07/index.html?student='+encodeURIComponent(cur.dbId)+'&kp='+encodeURIComponent(kp.id)+'&unit='+encodeURIComponent(kp.unitName||'')+'#matrix';
+  if(!kp){$('#addLessons').click();return}
+  viewLife.navigate('v07/index.html?student='+encodeURIComponent(cur.dbId)+'&kp='+encodeURIComponent(kp.id)+'&unit='+encodeURIComponent(kp.unitName||'')+'#matrix');
 }
-function close(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+function close(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');if(history.state?.returnAfterStudent)history.back()}
 
 /* 当前页面学生检索 */
 $('#q').addEventListener('input',function(){

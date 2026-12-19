@@ -8,7 +8,7 @@ workspaceApi('/mode').then(({ personal }) => {
   login.href = './account.html';
   login.textContent = '登录个人工作台';
   const demo = document.querySelector('.hero-actions a');
-  demo.href = './today.html?experience=1';
+  demo.href = './class.html?experience=1';
   demo.className = 'button button-ghost';
   demo.before(login);
   document.querySelector('.hero-note span:last-child').textContent = '个人账号可跨设备同步，体验版使用虚拟班级。';

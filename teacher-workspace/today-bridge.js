@@ -1,3 +1,4 @@
+import { draftFor, keepInput, mentions } from './studio.js';
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
 export function mount(viewLife) {
@@ -118,6 +119,7 @@ function renderPending() {
     const latest = latestJudgement(use.studentId, set.kpId);
     return !latest || latest.judgedAt <= use.usedAt;
   }).length;
+  [pendingHomework,missingNotes,pendingUses].forEach((n,i)=>rows[i].classList.toggle('zero',!n));
   setAction(rows[0], '待跟进作业', pendingHomework, 'tasks.html');
   setAction(rows[1], '待补充错因', missingNotes, 'v07/index.html#matrix');
   setAction(rows[2], '题组使用后待回评', pendingUses, 'v07/index.html#library');
@@ -137,7 +139,8 @@ function renderLearningTable() {
   }).sort((a, b) => (
     b.supportStudents.length - a.supportStudents.length
     || b.unassessedStudents.length - a.unassessedStudents.length
-  )).slice(0, 3);
+  )).filter(row=>row.supportStudents.length>0).slice(0, 3);
+  if(!stats.length){tbody.innerHTML='<tr><td colspan="4" style="padding:20px;text-align:center">暂无待提升记录　<a href="v07/index.html#matrix" data-studio-link class="golink">查看知识矩阵 →</a></td></tr>';return}
   tbody.innerHTML = stats.map(({ kp, supportStudents, unassessedStudents }) => {
     const involved = supportStudents.length ? supportStudents : unassessedStudents;
     const label = supportStudents.length ? '待提升' : '未判断';
@@ -152,7 +155,7 @@ function renderLearningTable() {
 }
 
 function taskTime(task) {
-  return task.dueTime || '今天';
+  return task.dueDate < localDate() ? '逾期' : task.dueTime || '今天';
 }
 
 function renderPlan() {
@@ -160,7 +163,7 @@ function renderPlan() {
   if (!plan) return;
   const today = localDate();
   const tasks = state.tasks
-    .filter((task) => (task.dueDate || task.homeworkDate || today) <= today)
+    .filter(task=>!task.fragment && task.status!=='completed' && task.dueDate <= today)
     .sort((a, b) => String(a.dueTime || '').localeCompare(String(b.dueTime || '')));
   if (!tasks.length) {
     plan.innerHTML = `<div style="padding:28px 12px;text-align:center;color:var(--text-3)">${state.classId ? '当前班级今天还没有计划' : '创建班级后，这里会显示今天的计划'}</div>`;
@@ -397,16 +400,15 @@ async function saveComposerNote() {
   const input = $('#inp');
   const body = input?.value.trim();
   if (!body) return;
-  const mentioned = [...body.matchAll(/@([^\s@，。,.、]{1,12})/g)].map((match) => match[1]);
-  const students = state.students.filter((student) => state.selectedNoteStudentIds.has(student.id)
-    || mentioned.some((name) => student.name.replace(/\s/g, '').includes(name.replace(/\s/g, ''))));
+  const parsed = mentions(body, state.students);
+  const students = state.students.filter(student => state.selectedNoteStudentIds.has(student.id) || parsed.related.includes(student));
   const timestamp = Date.now();
   const note = {
     id: uid('note'),
     classId: state.classId,
     type: students.length ? 'student_note' : 'class_note',
     category: $('#noteCategory')?.value || '活动',
-    body: body.replace(/@[^\s@，。,.、]{1,12}/g, '').replace(/\s+/g, ' ').trim() || body.replace(/@/g, ''),
+    body: parsed.body,
     studentIds: students.map((student) => student.id),
     studentNames: students.map((student) => student.name),
     createdAt: timestamp,
@@ -539,7 +541,7 @@ function bindEvents() {
     if (pending) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      location.href = pending.dataset.realLink;
+      viewLife.navigate(pending.dataset.realLink);
       return;
     }
     const planTask = event.target.closest('[data-plan-task]');
@@ -552,7 +554,7 @@ function bindEvents() {
     if (event.target.closest('.more')) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      location.href = 'class.html';
+      viewLife.navigate('class.html');
     }
   }, true);
   viewLife.on(document, 'keydown', (event) => {
@@ -622,8 +624,12 @@ async function init() {
   });
   mountAdminAi();
   simplifyComposer();
-  renderStudentPicker();
   bindEvents();
+  keepInput(viewLife,draftFor(db,state.classId,'today'),$('#inp'),$('#noteCategory'),{
+    save:()=>[...state.selectedNoteStudentIds],
+    restore:ids=>{ state.selectedNoteStudentIds=new Set(ids); },
+  });
+  renderStudentPicker();
   renderPending();
   renderLearningTable();
   renderPlan();

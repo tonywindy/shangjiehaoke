@@ -1,3 +1,4 @@
+import { studioTest } from './studio.browser.mjs';
 // Run after npm run build. Uses disposable local browser contexts only.
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -64,6 +65,14 @@ async function experience() {
   await page.setViewportSize({ width: 390, height: 844 });
   await visit(page, 'class');
   await visit(page, 'today');
+  await page.keyboard.press('Control+k');
+  await page.fill('#kq','林');
+  await page.locator('[data-real-search-result]').first().click();
+  await ready(page,'class');
+  await page.waitForSelector('#sheet.on');
+  assert.equal(new URL(page.url()).searchParams.get('experience'),'1');
+  await page.click('#shX');
+  await ready(page,'today');
   await page.goto(base + 'v07/?experience=1#matrix');
   await ready(page, 'v07/');
   await page.evaluate(() => {
@@ -137,6 +146,7 @@ async function sessionTest(trusted) {
   console.log('PASS session and revocation. Trusted =', trusted);
 }
 try {
+  await studioTest({browser,base,watch,ready,visit});
   await experience();
   await sessionTest(false);
   await sessionTest(true);

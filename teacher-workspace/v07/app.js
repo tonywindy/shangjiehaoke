@@ -248,9 +248,19 @@ function renderUnits() {
   $('#unitPickerWrap').classList.toggle('hidden', state.activeView !== 'matrix' || !units.length);
 }
 
+let scopeUnit, lastEntry;
 function renderMatrix() {
-  const kps = state.kps.filter((kp) => !kp.archivedAt && kp.unitName === state.activeUnit);
+  const unitKps = state.kps.filter((kp) => !kp.archivedAt && kp.unitName === state.activeUnit);
+  const scope = $('#matrixScope');
+  const selected = scopeUnit===null ? new URLSearchParams(location.search).get('kp') : scopeUnit===state.activeUnit ? scope.value : (matchMedia('(max-width:720px)').matches ? (state.selectedKpId||unitKps[0]?.id) : '');
+  scopeUnit=state.activeUnit;
+  scope.innerHTML='<option value="">全部知识点</option>'+unitKps.map(k=>'<option value="'+escapeHTML(k.id)+'">'+escapeHTML(k.name)+'</option>').join('');
+  scope.value=unitKps.some(k=>k.id===selected)?selected:'';
+  const kps=unitKps.filter(k=>!scope.value||k.id===scope.value);
   const hasData = state.students.length > 0 && kps.length > 0;
+  const observed=state.students.filter(st=>kps.some(k=>currentStatus(st.id,k.id)!=='unassessed')).length;
+  $('#matrixCoverage').textContent=kps.length+' 个知识点 · 已观察 '+observed+' / '+state.students.length+' 人';
+
   $('#matrixScroll').classList.toggle('hidden', !hasData);
   $('#matrixEmpty').classList.toggle('hidden', hasData);
   $('#matrixTitle').textContent = state.activeUnit || '本单元知识判断';
@@ -289,8 +299,8 @@ function renderMatrix() {
             data-cycle-status
             data-student-id="${student.id}"
             data-kp-id="${kp.id}"
-            aria-label="${escapeHTML(student.name)}，${escapeHTML(kp.name)}，当前${statusLabel(status)}，点击切换状态"
-            title="点击切换：未判断 → 已掌握 → 待提升"
+            aria-label="${escapeHTML(student.name)}，${escapeHTML(kp.name)}，当前${statusLabel(status)}，按当前模式操作"
+            title="按当前模式查看或录入"
           >${symbol}</button>
           ${status === 'needs_support' ? `<button class="detail-trigger" data-open-detail data-student-id="${student.id}" data-kp-id="${kp.id}" aria-label="查看${escapeHTML(student.name)}在${escapeHTML(kp.name)}的错因与补差出题">${note ? '✎' : '…'}</button>` : ''}
         </span>
@@ -316,8 +326,11 @@ function renderDetail() {
   const student = state.students.find((item) => item.id === state.selectedStudentId);
   const kp = state.kps.find((item) => item.id === state.selectedKpId);
   const visible = Boolean(student && kp);
+  $('#detailPanel').hidden=!visible;
   $('#detailEmpty').classList.toggle('hidden', visible);
   $('#detailContent').classList.toggle('hidden', !visible);
+  $$('#matrixBody [data-cycle-status]').forEach(button=>button.classList.toggle('selected',
+    visible && button.dataset.studentId===student.id && button.dataset.kpId===kp.id));
   if (!visible) return;
 
   const status = currentStatus(student.id, kp.id);
@@ -386,9 +399,11 @@ async function appendJudgement(studentId, kpId, displayStatus, note = '') {
   };
   await dbPut('judgements', record);
   state.judgements.push(record);
+  return record;
 }
 
 async function changeStatus(studentId, kpId, status, { focusNote = false } = {}) {
+  lastEntry=null;$('#undoEntry').hidden=true;
   const previousNote = currentNote(studentId, kpId);
   await appendJudgement(studentId, kpId, status, status === 'needs_support' ? previousNote : '');
   selectCell(studentId, kpId, focusNote || (status === 'needs_support' && !previousNote));
@@ -399,11 +414,15 @@ async function changeStatus(studentId, kpId, status, { focusNote = false } = {})
 }
 
 async function cycleStatus(button) {
-  const { studentId, kpId } = button.dataset;
-  const sequence = ['unassessed', 'mastered', 'needs_support'];
-  const current = currentStatus(studentId, kpId);
-  const next = sequence[(sequence.indexOf(current) + 1) % sequence.length];
-  await changeStatus(studentId, kpId, next, { focusNote: next === 'needs_support' });
+  const {studentId,kpId}=button.dataset;
+  const next=$('#entryMode').value;
+  if(!next){ selectCell(studentId,kpId); return; }
+  const status=currentStatus(studentId,kpId);
+  if(status===next)return;
+  const note=currentNote(studentId,kpId);
+  lastEntry=await appendJudgement(studentId,kpId,next,next==='needs_support'?note:'');
+  $('#undoEntry').hidden=false;
+  renderMatrix();renderDataStats();
 }
 
 let noteSaveTimer;
@@ -428,6 +447,7 @@ async function writeNote() {
     return;
   }
   const status = currentStatus(student.id, kp.id);
+  lastEntry=null;$('#undoEntry').hidden=true;
   await appendJudgement(student.id, kp.id, status === 'unassessed' ? 'needs_support' : status, note);
   await saveReasonTemplate(kp.unitName, note);
   $('#noteSaved').textContent = '已自动保存';
@@ -1437,7 +1457,7 @@ async function generateLearningInsights() {
 
 function bindEvents() {
   $('.sub-nav').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-view]');
+    const button = event.target.closest('.sub-nav-item[data-view]');
     if (button) switchView(button.dataset.view);
   });
   viewLife.on(window, 'hashchange', () => {
@@ -1469,19 +1489,40 @@ function bindEvents() {
     if (remove) deleteKnowledgePoint(remove.dataset.deleteKp);
   });
 
+  $('#matrixScope').onchange=async()=>{await viewLife.beforeLeave();clearSelection();renderMatrix()};
+  $('#entryMode').onchange=async()=>{
+    await viewLife.beforeLeave();
+    $('#entryMode').classList.toggle('recording',!!$('#entryMode').value);
+    clearSelection();renderMatrix();
+  };
+  $('#undoEntry').onclick=async()=>{
+    if(!lastEntry)return;
+    const entry=lastEntry;
+    if(latestJudgement(entry.studentId,entry.kpId)!==entry)return;
+    await dbDelete('judgements',entry.id);
+    state.judgements=state.judgements.filter(row=>row.id!==entry.id);
+    if(lastEntry===entry){lastEntry=null;$('#undoEntry').hidden=true}
+    renderMatrix();renderDataStats();renderDetail();
+
+  };
   $('#matrixBody').addEventListener('click', async (event) => {
+    await viewLife.beforeLeave();
     const cycle = event.target.closest('[data-cycle-status]');
     if (cycle) {
       await cycleStatus(cycle);
       return;
     }
     const detail = event.target.closest('[data-open-detail]');
-    if (detail) selectCell(detail.dataset.studentId, detail.dataset.kpId, !currentNote(detail.dataset.studentId, detail.dataset.kpId));
+    if (detail) {
+      $('#entryMode').value='';$('#entryMode').classList.remove('recording');
+      selectCell(detail.dataset.studentId, detail.dataset.kpId, !currentNote(detail.dataset.studentId, detail.dataset.kpId));
+    }
   });
 
   $('.status-control').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-status]');
     if (!button || !state.selectedStudentId || !state.selectedKpId) return;
+    await viewLife.beforeLeave();
     await changeStatus(state.selectedStudentId, state.selectedKpId, button.dataset.status, { focusNote: button.dataset.status === 'needs_support' });
   });
 
@@ -1557,7 +1598,7 @@ function bindEvents() {
 
   $('#toggleSeatEdit').addEventListener('click', () => {
     if (state.activeView === 'class' && state.seatEdit) {
-      location.href = '../class.html';
+      viewLife.navigate('../class.html');
       return;
     }
     state.seatEdit = true;
@@ -1765,7 +1806,7 @@ async function init() {
     if (requestedUnit && getUnits().includes(requestedUnit)) state.activeUnit = requestedUnit;
     const requestedKpId = params.get('kp');
     const requestedKp = state.kps.find((item) => item.id === requestedKpId);
-    if (requestedKp) state.activeUnit = requestedKp.unitName;
+    if (requestedKp) {state.activeUnit = requestedKp.unitName;scopeUnit=null;}
     renderAll();
     const requestedView = params.get('view') || location.hash.slice(1) || 'matrix';
     switchView(requestedView, location.hash !== `#${requestedView}`);
@@ -1792,7 +1833,7 @@ async function init() {
     if (requestedView === 'matrix' && requestedKp && state.students.some((item) => item.id === requestedStudentId)) {
       selectCell(requestedStudentId, requestedKp.id, !currentNote(requestedStudentId, requestedKp.id));
     }
-    if (!(await isInitialized())) $('#setupDialog').showModal();
+    if (!state.students.length && !(await isInitialized())) $('#setupDialog').showModal();
   } catch (error) {
     console.error(error);
     throw error;
