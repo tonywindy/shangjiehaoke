@@ -276,3 +276,37 @@
 .mobile .words-page .short-phonics .letter-tile,
 .mobile .words-page .short-phonics .phoneme-pill { min-width:28px;padding-inline:4px; }
 .mobile .words-page .deck-arrow { width:32px;height:32px; }
+
+.mobile .reading-page .reading-stage { padding:0 14px 7px; border-radius:0 0 16px 16px; }
+.mobile .reading-page .reading-kicker,.mobile .reading-page .reading-sub { display:none; }
+.mobile .reading-page .reading-top-row { justify-content:flex-end; margin-top:-39px; height:39px; }
+.mobile .reading-page .reading-title { font-size:17px; margin:4px 2px 6px; }
+.mobile .reading-page .section-tabs { margin:0; gap:4px; padding:3px; border-radius:14px; }
+.mobile .reading-page .sec-tab { padding:7px 3px; }
+.mobile .reading-page .sec-tab-sub { display:none; }
+.mobile .reading-page .reading-content { padding-top:0; }
+.mobile .reading-page .toolbar { padding:8px 0; margin-bottom:2px; }
+.mobile .reading-page .story-seek { margin:6px auto 3px; }
+.mobile .reading-page .story-en { font-size:22px; margin:12px 3px 6px; }
+.mobile .story-book .story-scene { max-height:clamp(122px,calc(100dvh - 610px),239px); }
+.mobile .story-status { margin:12px 0 2px; }
+.mobile .story-book .story-actions .story-toggle { min-width:58px; padding:0 5px; }
+.mobile .quiz-progress .tag { font-size:14px; padding:6px 10px; background:#dfedff; color:#235992; }
+.mobile .quiz-card .quiz-ipa { font-size:14px; }
+.mobile .quiz-card .quiz-note { font-size:14px; }
+@media(max-width:360px) {
+ .mobile .reading-page .story-skip { width:39px; }
+ .mobile .reading-page .story-play { width:46px; height:46px; }
+}
+
+@media(max-height:730px) {
+ .mobile .phone-shell:has(main[data-route="reading"]) .phone-header { position:static; padding-block:4px; }
+ .mobile .reading-page .toolbar { top:0; gap:5px; padding:5px 0; }
+ .mobile .reading-page .story-head { margin-bottom:4px; font-size:13px; }
+ .mobile .reading-page .story-en { font-size:19px; margin:6px 0 2px; }
+ .mobile .reading-page .story-zh { font-size:14px; }
+ .mobile .reading-page .story-seek { margin:2px auto; }
+ .mobile .reading-page .story-book { scroll-margin-top:107px; }
+ .mobile .reading-page .story-status { margin-top:6px; font-size:12px; }
+ .mobile .reading-page .story-scene { max-height:clamp(95px,calc(100dvh - 550px),172px); }
+}
