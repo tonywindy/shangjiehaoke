@@ -15,7 +15,7 @@
 
   --ink-primary: #163326;
   --ink-secondary: #557465;
-  --ink-muted: #6B8779;
+  --ink-muted: #577468;
 
   --brand-pine: #158F5C;
   --brand-pine-dark: #0E6942;
@@ -29,7 +29,7 @@
   --radius-lg: 17px;
   --radius-pill: 499.5px;
 
-  --shadow-card: 0 6px 15px -11px rgba(16, 86, 54, 0.16);
+  --shadow-card: 0 3px 8px -4px rgba(16, 86, 54, 0.12);
   --shadow-btn: 0 3px 0 #0E6942;
   --shadow-gold: 0 3.5px 0 #D49A0E, 0 6px 11px -6px rgba(212, 154, 14, 0.44);
   --shadow-float: 0 8px 18px -9px rgba(16, 86, 54, 0.18);
@@ -58,6 +58,12 @@ button {
 
 button::after {
   border: none;
+}
+
+.sheet-panel .sheet-close {
+  position: absolute; right: 10px; top: 8px; margin:0; padding:0;
+  height: 40px; width: 40px; line-height: 40px; font-size: 23px;
+  color: var(--ink-secondary); border-radius: 50%;
 }
 
 /* 页面容器 */
@@ -278,7 +284,7 @@ button::after {
   border: 1px solid #D2E9DC;
 }
 
-/* 课本与词卡共用的听写入口 */
+/* 词卡听写入口 */
 .dictation-entry {
   display: flex;
   align-items: center;

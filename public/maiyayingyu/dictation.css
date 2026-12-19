@@ -13,7 +13,7 @@ body.is-dictation {
 }
 .is-dictation > header, .is-dictation .phone-header { flex: none; }
 .is-dictation .phone-tabs { display: none; }
-.is-dictation .workspace-shell { flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0; }
+.is-dictation .workspace-shell { display:flex; flex-direction:column; flex: 1; min-height: 0; max-width: none; width: 100%; padding: 0; }
 .is-dictation main[data-route="dictation"] {
   flex: 1;
   width: 100%;
@@ -197,7 +197,7 @@ body.is-dictation {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: clamp(16px, 3vh, 32px) clamp(14px, 4vw, 44px);
 }
 
@@ -206,6 +206,12 @@ body.is-dictation {
 .dict-empty p { margin: 0 0 18px; color: #547062; font-size: 14px; }
 
 /* 做题态 */
+.dict-scene-box:has(img[hidden]), .dict-reveal-card-frame:has(img[hidden]) { display:none; }
+.dict-stage > * { flex-shrink:0; }
+.dict-slot,.dict-grammar-group,.dict-grammar-words { max-width:100%; }
+.dict-grammar-words { flex-wrap:wrap; }
+.dictation-page:has(.dict-overlay) .dict-stage { overflow:hidden; position:static; }
+.dict-overlay { overflow:auto; }
 .dict-asking {
   width: 100%;
   max-width: 900px;
@@ -240,6 +246,33 @@ body.is-dictation {
   object-position: center 88%;
   transform: translateY(-34%);
   display: block;
+}
+/* 专属 16:9 句子情境插画：完整展示横幅画面，不裁剪 */
+.dict-scene-box.is-wide {
+  width: clamp(240px, 44vw, 380px);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+.dict-scene-box.is-wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+
+/* 横图与答题区共享笔记本屏幕高度，较长的题目仍可在舞台内滚动。 */
+@container (min-width:721px) {
+  .dict-asking:has(.is-wide) {
+    max-width:1100px;
+    gap:clamp(10px, 1.5dvh, 18px);
+  }
+  .dict-asking .dict-scene-box.is-wide { width:clamp(240px, 39dvh, 380px); }
+  .dict-asking:has(.is-wide) .dict-slot { gap:3px; }
+  .dict-asking:has(.is-wide) .dict-slot-input,
+  .dict-asking:has(.is-wide) .dict-punct { font-size:clamp(26px, 3.9dvh, 38px); }
+  .dict-asking:has(.is-wide) .dict-zh-prompt { font-size:clamp(23px, 3.4dvh, 32px); }
 }
 
 .dict-prompt-head {
@@ -884,11 +917,56 @@ body.is-dictation {
 }
 .reading-dictation-entry:hover { background: #19a066; color: #ffffff; }
 
-@media (max-width: 720px) {
-  .is-dictation main[data-route="dictation"] { padding: 6px; }
-  .dictation-page { border-radius: 16px; }
-  .dict-topbar { padding: 10px 12px; gap: 8px; }
-  .dict-top-actions { display: none; }
-  .dict-subbar { padding: 8px 12px; gap: 8px; }
-  .dict-shortcuts .is-hint { display: none; }
+/* 手机壳也可能在宽屏内打开，触控按钮不需要键盘提示。 */
+@media (max-width:720px) {
+  .is-dictation main[data-route="dictation"] { padding:6px; }
 }
+.is-dictation.mobile main[data-route="dictation"] { padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+.is-dictation.mobile .phone-header,.is-dictation.mobile .phone-shell::after { display:none; }
+.is-dictation.mobile .phone-shell { padding-top:env(safe-area-inset-top); }
+.is-dictation main { container-type:inline-size; }
+@container (max-width:720px) {
+  .dictation-page { border-radius:16px; }
+  .dict-topbar { padding:10px; gap:10px; }
+  .dict-book-name { display:none; }
+  .dict-top-left { flex-basis:100%; gap:8px; }
+  .dict-back-btn { flex:none; min-height:36px; }
+  .dict-kind-tab { padding:6px 9px; font-size:13px; }
+  .dict-top-actions { gap:4px; }
+  .dict-tool-chip { min-height:36px; padding:4px 7px; }
+  .dict-tool-chip:last-child { display:none; }
+  .dict-subbar { padding:8px; gap:5px; justify-content:space-between; }
+  .dict-timer { padding:4px; font-size:12px; }
+  .dict-switch-pill,.dict-replay-mini { min-height:36px; padding:4px 7px; gap:4px; font-size:12px; }
+  .dict-replay-mini { margin:0; }
+  .dict-switch-track { width:26px; }
+  .dict-switch-pill.is-on .dict-switch-thumb { transform:translateX(8px); }
+  .dict-scene-box { width:158px; height:100px; }
+  .dict-stage { padding:14px 10px; }
+  .dict-asking { gap:14px; }
+  .dict-zh-prompt { font-size:20px; }
+  .dict-typing-line { gap:10px 7px; }
+  .dict-slot { gap:3px; }
+  .dict-slot-input { min-width:38px; font-size:22px; padding:4px 3px; }
+  .dict-punct { font-size:22px; }
+  .dict-slot-ipa { font-size:13px; }
+  .dict-footer { padding:0 6px 8px; }
+  .dict-progress-track { margin:0 -6px 8px; }
+  .dict-shortcuts { gap:4px; }
+  .dict-shortcuts .is-hint,.dict-shortcuts .is-audio,.dict-shortcuts strong { display:none; }
+  .dict-kbd-btn { flex:auto; padding:6px 2px; min-height:40px; font-size:13px; }
+  .dict-shortcuts .is-primary { order:1; }
+}
+@container (max-width:355px) {
+  .dict-top-actions button:first-child,.dict-timer { display:none; }
+  .dict-kbd-btn { font-size:12px; }
+}
+
+.reading-page .reading-dictation-entry { justify-content:center; min-height:40px; border-radius:13px; }
+@media(max-width:420px) {
+  .reading-page .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .reading-page .tool-group { grid-column:1/-1; grid-row:2; height:44px; }
+  .reading-page .tool-play,.reading-page .reading-dictation-entry { height:40px; font-size:14px; }
+  .reading-page .tool-label { font-size:13px; }
+}
+.mobile .reading-page .toolbar { gap:8px; }
