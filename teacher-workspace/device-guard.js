@@ -3,7 +3,7 @@
 
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const base = (local ? '' : 'https://api.shangjiehaoke.com') + '/api/workspace/auth/';
-  const recoveryUrl = new URL('account.html?recover=1', document.currentScript.src);
+  const recoveryUrl = new URL(location.pathname.includes('/v07/') ? '../account.html?recover=1' : './account.html?recover=1', location.href);
   const offlineKey = 'sjhk-offline-device-v1';
   const activeKey = 'sjhk-device-activity';
   let device;

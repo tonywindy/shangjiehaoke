@@ -28,7 +28,7 @@ function boot(cached, localFirst = true) {
     createElement: () => ({}), querySelector: () => null,
   });
   const location = {
-    hostname: 'example.org', pathname: '/class', search: '',
+    href: 'https://example.org/class', hostname: 'example.org', pathname: '/class', search: '',
     replace(path) { this.redirect = path; },
   };
   const opened = [];

@@ -1,5 +1,6 @@
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
+export function mount(viewLife) {
 const state = {
   db: null,
   classId: '',
@@ -12,8 +13,8 @@ const state = {
   aiParsedInput: '',
 };
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = viewLife.root) => root.querySelector(selector);
+const $$ = (selector, root = viewLife.root) => [...root.querySelectorAll(selector)];
 const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
 })[char]);
@@ -70,7 +71,7 @@ function notify(message) {
   toast.textContent = message;
   toast.classList.add('on');
   clearTimeout(notify.timer);
-  notify.timer = setTimeout(() => toast.classList.remove('on'), 2200);
+  notify.timer = viewLife.delay(() => toast.classList.remove('on'), 2200);
 }
 
 function isHomeworkTask(task) {
@@ -402,7 +403,7 @@ function bindEvents() {
     renderQuickInputState();
     input.focus();
   });
-  document.addEventListener('click', (event) => {
+  viewLife.on(document, 'click', (event) => {
     const view = event.target.closest('.vi[data-v]');
     if (view) {
       event.preventDefault();
@@ -447,14 +448,14 @@ function bindEvents() {
       closeSheet();
     }
   }, true);
-  document.addEventListener('keydown', (event) => {
+  viewLife.on(document, 'keydown', (event) => {
     if (event.target.id === 'qi' && event.key === 'Enter') {
       event.preventDefault();
       event.stopImmediatePropagation();
       addTaskFromQuickInput().catch(() => notify('任务保存失败'));
     }
   }, true);
-  document.addEventListener('submit', (event) => {
+  viewLife.on(document, 'submit', (event) => {
     if (event.target.id !== 'persistTaskForm') return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -482,7 +483,7 @@ async function init() {
   state.students = students.filter(scoped).sort((a, b) => a.sortOrder - b.sortOrder);
   state.tasks = tasks.filter(scoped).map(normalizeTask);
   const showAi = () => $('#qai')?.classList.toggle('on', isAdminAiUser());
-  window.addEventListener('workspace-connected', showAi);
+  viewLife.on(window, 'workspace-connected', showAi);
   showAi();
   bindEvents();
   renderTasks();
@@ -494,14 +495,5 @@ async function init() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => init().catch((error) => {
-    console.error(error);
-    notify('任务数据暂时无法读取');
-  }), { once: true });
-} else {
-  init().catch((error) => {
-    console.error(error);
-    notify('任务数据暂时无法读取');
-  });
+return init();
 }

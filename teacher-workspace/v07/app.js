@@ -5,6 +5,7 @@ import { checklistHeaders, extractKnowledgePointRows, groupKnowledgePointRows, p
 import checklistUrl from '../assets/四年级上册知识点过关表.xlsx?url&inline';
 import { isAdminAiUser, runAdminAi } from '../ai-client.js';
 
+export function mount(viewLife) {
 const STORES = [
   'meta',
   'classes',
@@ -47,8 +48,8 @@ const state = {
   editingQuestionSetId: null,
 };
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = viewLife.root) => root.querySelector(selector);
+const $$ = (selector, root = viewLife.root) => [...root.querySelectorAll(selector)];
 
 const templateDownload = $('#downloadKpTemplate');
 if (templateDownload) templateDownload.href = checklistUrl;
@@ -216,7 +217,7 @@ function toast(message) {
   element.textContent = message;
   element.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => element.classList.remove('show'), 2200);
+  toastTimer = viewLife.delay(() => element.classList.remove('show'), 2200);
 }
 
 async function setInitialized(value = true) {
@@ -406,7 +407,18 @@ async function cycleStatus(button) {
 }
 
 let noteSaveTimer;
-async function saveCurrentNote() {
+let pendingNote;
+function saveCurrentNote() {
+  clearTimeout(noteSaveTimer);
+  noteSaveTimer = null;
+  pendingNote = writeNote();
+  return pendingNote;
+}
+viewLife.beforeLeave = async () => {
+  if (noteSaveTimer) await saveCurrentNote();
+  else await pendingNote;
+};
+async function writeNote() {
   const student = state.students.find((item) => item.id === state.selectedStudentId);
   const kp = state.kps.find((item) => item.id === state.selectedKpId);
   if (!student || !kp) return;
@@ -419,7 +431,7 @@ async function saveCurrentNote() {
   await appendJudgement(student.id, kp.id, status === 'unassessed' ? 'needs_support' : status, note);
   await saveReasonTemplate(kp.unitName, note);
   $('#noteSaved').textContent = '已自动保存';
-  setTimeout(() => { $('#noteSaved').textContent = ''; }, 1600);
+  viewLife.delay(() => { $('#noteSaved').textContent = ''; }, 1600);
   renderMatrix();
   renderReasonChips(kp.unitName);
   renderDataStats();
@@ -1353,7 +1365,7 @@ function switchView(view, updateHash = true) {
   document.body.classList.toggle('class-mode', view === 'class');
   $$('[data-main-view]').forEach((link) => {
     const active = view === 'class' ? link.dataset.mainView === 'class' : link.dataset.mainView === 'learning';
-    link.classList.toggle('active', active);
+    link.classList.toggle(link.classList.contains('main-link') ? 'active' : 'on', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -1428,7 +1440,9 @@ function bindEvents() {
     const button = event.target.closest('[data-view]');
     if (button) switchView(button.dataset.view);
   });
-  window.addEventListener('hashchange', () => switchView(location.hash.slice(1) || 'matrix', false));
+  viewLife.on(window, 'hashchange', () => {
+    if (location.pathname.includes('/v07/')) switchView(location.hash.slice(1) || 'matrix', false);
+  });
 
   $('#unitSelect').addEventListener('change', (event) => {
     state.activeUnit = event.target.value;
@@ -1482,7 +1496,7 @@ function bindEvents() {
   $('#noteInput').addEventListener('input', () => {
     $('#noteSaved').textContent = '自动保存中…';
     clearTimeout(noteSaveTimer);
-    noteSaveTimer = setTimeout(saveCurrentNote, 800);
+    noteSaveTimer = viewLife.delay(saveCurrentNote, 800);
   });
   $('#noteInput').addEventListener('blur', () => {
     clearTimeout(noteSaveTimer);
@@ -1614,7 +1628,7 @@ function bindEvents() {
       };
     });
   });
-  document.addEventListener('pointermove', (event) => {
+  viewLife.on(document, 'pointermove', (event) => {
     if (!pointerSeatDrag) return;
     const distance = Math.hypot(event.clientX - pointerSeatDrag.startX, event.clientY - pointerSeatDrag.startY);
     if (!pointerSeatDrag.active && distance < 7) return;
@@ -1649,8 +1663,8 @@ function bindEvents() {
     ignoreSeatClickUntil = Date.now() + 400;
     if (target) moveStudentToSeat(drag.studentId, target.dataset.seatKey);
   };
-  document.addEventListener('pointerup', finishPointerSeatDrag);
-  document.addEventListener('pointercancel', finishPointerSeatDrag);
+  viewLife.on(document, 'pointerup', finishPointerSeatDrag);
+  viewLife.on(document, 'pointercancel', finishPointerSeatDrag);
   $('#seatBoard').addEventListener('dragover', (event) => {
     const seat = event.target.closest('[data-seat-key]');
     if (!seat) return;
@@ -1723,7 +1737,7 @@ function bindEvents() {
     switchView('class');
   });
 
-  document.addEventListener('keydown', async (event) => {
+  viewLife.on(document, 'keydown', async (event) => {
     if (!state.selectedStudentId || !state.selectedKpId) return;
     if (event.target.matches('input, textarea, select')) return;
     const shortcuts = { '0': 'unassessed', '1': 'mastered', '2': 'needs_support' };
@@ -1736,7 +1750,7 @@ async function init() {
   try {
     await window.TeacherWorkspaceAccess?.ready;
     const showAi = () => $('#aiLearningInsights')?.classList.toggle('on', isAdminAiUser());
-    window.addEventListener('workspace-connected', showAi);
+    viewLife.on(window, 'workspace-connected', showAi);
     showAi();
     const context = await window.TeacherClassManager.ready;
     state.db = context.db;
@@ -1781,8 +1795,9 @@ async function init() {
     if (!(await isInitialized())) $('#setupDialog').showModal();
   } catch (error) {
     console.error(error);
-    document.body.innerHTML = '<main class="empty-state"><h1>无法打开本机数据库</h1><p>请确认浏览器允许此页面保存本地数据，然后刷新重试。</p></main>';
+    throw error;
   }
 }
 
-init();
+return init();
+}

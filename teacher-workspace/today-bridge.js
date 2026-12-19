@@ -1,5 +1,6 @@
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
+export function mount(viewLife) {
 const state = {
   db: null,
   classId: '',
@@ -15,8 +16,8 @@ const state = {
   aiDraft: null,
 };
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = viewLife.root) => root.querySelector(selector);
+const $$ = (selector, root = viewLife.root) => [...root.querySelectorAll(selector)];
 const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
 })[char]);
@@ -58,7 +59,7 @@ function notify(message) {
   toast.textContent = message;
   toast.classList.add('on');
   clearTimeout(notify.timer);
-  notify.timer = setTimeout(() => toast.classList.remove('on'), 2200);
+  notify.timer = viewLife.delay(() => toast.classList.remove('on'), 2200);
 }
 
 function latestJudgement(studentId, kpId) {
@@ -450,7 +451,7 @@ function setStudentPicker(open) {
   trigger.setAttribute('aria-expanded', String(open));
   if (open) {
     renderStudentPicker();
-    setTimeout(() => $('#studentSearch')?.focus(), 20);
+    viewLife.delay(() => $('#studentSearch')?.focus(), 20);
   }
 }
 
@@ -479,7 +480,7 @@ function bindEvents() {
     if (state.aiDraft) closeAiDraft();
   });
   $('#studentSearch')?.addEventListener('input', renderStudentPicker);
-  document.addEventListener('click', (event) => {
+  viewLife.on(document, 'click', (event) => {
     if (event.target.closest('#saveNoteBtn')) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -554,7 +555,7 @@ function bindEvents() {
       location.href = 'class.html';
     }
   }, true);
-  document.addEventListener('keydown', (event) => {
+  viewLife.on(document, 'keydown', (event) => {
     if (event.target.id === 'inp' && event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -588,7 +589,7 @@ function updateTeacherGreeting() {
     || (username ? (username.endsWith('老师') ? username : `${username}老师`) : (window.TeacherWorkspaceAccess?.isExperience ? '甘老师' : '老师'));
   const hour = new Date().getHours();
   const greeting = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
-  const greetingNode = document.getElementById('hi');
+  const greetingNode = viewLife.root.getElementById('hi');
   if (greetingNode) greetingNode.textContent = `${greeting}，${teacherName}`;
 }
 
@@ -615,7 +616,7 @@ async function init() {
     source: task.source || (task.type === 'homework_followup' ? '作业登记' : '任务'),
   }));
   state.notes = notes.filter(scoped).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  window.addEventListener('workspace-connected', () => {
+  viewLife.on(window, 'workspace-connected', () => {
     updateTeacherGreeting();
     mountAdminAi();
   });
@@ -630,14 +631,5 @@ async function init() {
   renderSummary();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => init().catch((error) => {
-    console.error(error);
-    notify('首页数据暂时无法读取');
-  }), { once: true });
-} else {
-  init().catch((error) => {
-    console.error(error);
-    notify('首页数据暂时无法读取');
-  });
+return init();
 }

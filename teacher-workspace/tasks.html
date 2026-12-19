@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>任务 · 上节好课教师工作台</title>
-<style>
+<style data-page-style>
 :root{
   --green:#1a8050; --green-d:#146a41; --green-l:#eaf4ee; --green-l2:#f4faf6;
   --cream:#faf8f2; --page:#fbfaf7; --card:#fff;
@@ -184,7 +184,6 @@ svg{display:block}
 <link rel="stylesheet" href="workspace-shell.css">
 <script src="access-control.js?v=20261219b" data-local-first></script>
 <script type="module" src="workspace-shell.js"></script>
-<script type="module" src="tasks-bridge.js"></script>
 </head>
 <body>
 <div class="app">
@@ -327,47 +326,5 @@ svg{display:block}
 </aside>
 <div class="toast" id="toast"></div>
 
-<style>
-.navmini{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:9px;color:#8b9199;font-size:13.3px;
-  text-decoration:none;transition:.18s cubic-bezier(.32,.72,0,1)}
-.navmini:hover{background:#f1eee4;color:#4c545c}
-.kbtn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border-radius:9px;color:#8b9199;
-  font-size:13.3px;transition:.18s cubic-bezier(.32,.72,0,1);margin-bottom:8px}
-.kbtn:hover{background:#f1eee4;color:#4c545c}
-.kbtn .kk{margin-left:auto;font-size:11px;border:1px solid #e0ddd2;border-radius:5px;padding:0 5px;color:#a8ada4}
-.kscrim{position:fixed;inset:0;background:rgba(28,30,32,.34);backdrop-filter:blur(3px);opacity:0;pointer-events:none;
-  transition:.24s cubic-bezier(.32,.72,0,1);z-index:80}
-.kscrim.on{opacity:1;pointer-events:auto}
-.kbar{position:fixed;left:50%;top:96px;transform:translate(-50%,-14px) scale(.98);width:min(620px,calc(100vw - 40px));
-  background:#fff;border-radius:16px;box-shadow:0 18px 60px -12px rgba(35,38,42,.34);z-index:81;opacity:0;pointer-events:none;
-  transition:.26s cubic-bezier(.32,.72,0,1);overflow:hidden}
-.kbar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1)}
-.kbar .kin{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #f3f2ec}
-.kbar .kin input{flex:1;border:none;outline:none;background:none;font-size:16.5px}
-.kbar .kin input::placeholder{color:#b2b7bc}
-.kbar .kres{max-height:min(52vh,420px);overflow:auto;padding:8px}
-.kbar .kres::-webkit-scrollbar{width:7px}
-.kbar .kres::-webkit-scrollbar-thumb{background:#e6e4dc;border-radius:4px}
-.kbar .kg{font-size:11.5px;font-weight:600;letter-spacing:.08em;color:#9aa0a7;padding:10px 12px 5px}
-.kbar .kr{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;cursor:pointer;transition:background .14s}
-.kbar .kr:hover,.kbar .kr.sel{background:#f7f6f1}
-.kbar .kr .ki{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700}
-.kbar .kr .kb{flex:1;min-width:0}
-.kbar .kr .kb b{display:block;font-size:14.3px;font-weight:560}
-.kbar .kr .kb i{display:block;font-style:normal;font-size:12.3px;color:#9aa0a7;margin-top:1px}
-.kbar .kr .kt{font-size:11.5px;color:#9aa0a7;flex:none}
-.kbar .kf{padding:9px 16px;border-top:1px solid #f3f2ec;font-size:12px;color:#9aa0a7;display:flex;gap:14px}
-.kbar .kf kbd{border:1px solid #e6e4dc;border-radius:4px;padding:0 4px;font:inherit;font-size:11px}
-.kempty{padding:26px 0;text-align:center;color:#9aa0a7;font-size:13.5px}
-</style>
-<div class="kscrim" id="kscrim"></div>
-<div class="kbar" id="kbar">
-  <div class="kin">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa0a7" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-    <input id="kq" placeholder="搜学生、班级事务、知识点、任务、补差记录…">
-  </div>
-  <div class="kres" id="kres"></div>
-  <div class="kf"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>⏎</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span><span style="margin-left:auto">跨模块检索</span></div>
-</div>
 </body>
 </html>

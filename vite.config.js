@@ -9,8 +9,24 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const basePath = process.env.VITE_BASE_PATH || '/';
 
 function copyStaticGameScripts() {
+  const lazyAssets = new Set();
   return {
     name: 'copy-static-game-scripts',
+    generateBundle(_, bundle) {
+      // The learning view is lazy-loaded. Include its entire import graph in
+      // the same offline release even when it has never been opened.
+      function include(file) {
+        if (lazyAssets.has(file)) return;
+        lazyAssets.add(file);
+        const chunk = bundle[file];
+        if (chunk?.type === 'chunk') chunk.imports.forEach(include);
+      }
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type === 'chunk' && chunk.facadeModuleId?.replaceAll('\\', '/').endsWith('/teacher-workspace/v07/app.js')) {
+          include(chunk.fileName);
+        }
+      }
+    },
     closeBundle() {
       [
         ['caiqi/script.js', 'dist/caiqi/script.js'],
@@ -28,9 +44,28 @@ function copyStaticGameScripts() {
         resolve(projectRoot, 'dist/404.html'),
       );
       const pages = ['today', 'class', 'tasks', 'review-export', 'profile', 'learning', 'v07/index'];
-      const resources = new Set(['device-guard.js', 'access-control.js']);
+      const folder = resolve(projectRoot, 'dist/teacher-workspace');
+      const resources = new Set([basePath + 'favicon.svg', ...[...lazyAssets].map(file => basePath + file)]);
+      const scripts = new Map();
+      const assetDir = resolve(projectRoot, 'dist/assets/teacher-runtime');
+      mkdirSync(assetDir, { recursive: true });
+      for (const name of ['device-guard', 'access-control']) {
+        const source = readFileSync(resolve(folder, name + '.js'));
+        const file = name + '-' + createHash('sha256').update(source).digest('hex').slice(0, 16) + '.js';
+        writeFileSync(resolve(assetDir, file), source);
+        scripts.set(name, basePath + 'assets/teacher-runtime/' + file);
+      }
       for (const page of pages) {
-        const html = readFileSync(resolve(projectRoot, 'dist/teacher-workspace', page + '.html'), 'utf8');
+        const path = resolve(folder, page + '.html');
+        let html = readFileSync(path, 'utf8').replace('<head>',
+          '<head>\n  <link rel="icon" type="image/svg+xml" href="' + basePath + 'favicon.svg">').replace(
+          /src="(?:\.\.?\/)?(device-guard|access-control)\.js(?:\?[^"]*)?"/g,
+          (_, name) => 'src="' + scripts.get(name) + '"');
+        if (basePath === '/') {
+          html = html.replace(/href="((?:\.\.\/)?(?:tasks|class|today|profile|review-export|v07\/index))\.html(?=["?#])/g,
+            (_, path) => 'href="' + path.replace(/v07\/index$/, 'v07/'));
+        }
+        writeFileSync(path, html);
         resources.add(page + '.html');
         for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
           if (url.startsWith(basePath + 'assets/')) resources.add(url);
@@ -42,6 +77,11 @@ function copyStaticGameScripts() {
         if (!resource.startsWith('/')) digest.update(readFileSync(resolve(projectRoot, 'dist/teacher-workspace', resource)));
       }
       const version = digest.digest('hex').slice(0, 14);
+      for (const page of pages) {
+        const path = resolve(folder, page + '.html');
+        writeFileSync(path, readFileSync(path, 'utf8').replace('</head>',
+          '<meta name="workspace-build" content="' + version + '"></head>'));
+      }
       writeFileSync(resolve(projectRoot, 'dist/teacher-workspace/offline-worker.js'),
         worker.replace('__CACHE_VERSION__', version).replace('/* offline assets */', JSON.stringify([...resources])));
     },

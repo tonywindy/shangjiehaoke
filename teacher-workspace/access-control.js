@@ -268,7 +268,9 @@
   }
 
   function injectStyles() {
+    if (document.querySelector("#workspaceAccessStyles")) return;
     var style = document.createElement('style');
+    style.id = 'workspaceAccessStyles';
     style.textContent = '.workspace-access-badge{height:28px;padding:0 10px;border:1px solid #ebc984;border-radius:999px;background:#fff8e8;color:#a36a0c;font:600 12px/26px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer;white-space:nowrap}' +
       '.workspace-access-badge.authorized{border-color:#b9ddc7;background:#edf8f1;color:#177f48}' +
       '.workspace-access-backdrop{position:fixed;z-index:1000;inset:0;padding:20px;display:grid;place-items:center;background:rgba(26,31,28,.5);backdrop-filter:blur(4px)}' +
@@ -318,7 +320,7 @@
   function mountStatus() {
     injectStyles();
     var header = document.querySelector('.top,.topbar');
-    if (header) {
+    if (header && !header.querySelector('.workspace-access-badge')) {
       var title = header.querySelector('.title,.shell-title,h1');
       var badge = document.createElement('button');
       badge.type = 'button';
@@ -395,6 +397,7 @@
     limits: limits,
     session: accountSession,
     ready: Promise.resolve(),
+    mountStatus,
     can: can,
     requireFeature: requireFeature,
     showLocked: showLocked,

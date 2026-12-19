@@ -661,7 +661,7 @@ async function loadRestoreFile(file) {
   }
 }
 
-async function initializeBackupPanel() {
+async function initializeBackupPanel(viewLife) {
   await window.TeacherWorkspaceAccess?.ready;
   BACKUP_DB_NAME = window.TeacherWorkspaceAccess?.databaseName || BACKUP_DB_NAME;
   await window.TeacherClassManager?.ready;
@@ -675,7 +675,7 @@ async function initializeBackupPanel() {
       renderRestoreDialog();
     },
   };
-  window.addEventListener('teacher-workspace-preview-backup', (event) => {
+  viewLife.on(window, 'teacher-workspace-preview-backup', (event) => {
     window.TeacherWorkspaceBackup.preview(event.detail).catch((error) => notify(error.message));
   });
 
@@ -901,7 +901,7 @@ async function generateAiStudentReview(student, records) {
   }
 }
 
-async function initializeRealReports() {
+async function initializeRealReports(viewLife) {
   const workspace = await readWorkspace();
   const classRecord = workspace.classes.find((item) => item.id === workspace.activeClassId);
   const records = recordsForClass(workspace.records, workspace.activeClassId);
@@ -938,15 +938,21 @@ async function initializeRealReports() {
       generateAiStudentReview(student, records);
     };
   }
-  window.addEventListener('workspace-connected', showAi);
+  viewLife.on(window, 'workspace-connected', showAi);
   showAi();
 }
 
-if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  initializeBackupPanel()
+export function mount(viewLife) {
+  backupScope = 'current';
+  pendingRestore = null;
+  viewLife.signal.addEventListener('abort', () => {
+    delete window.TeacherWorkspaceBackup;
+    pendingRestore = null;
+  });
+  return initializeBackupPanel(viewLife)
     .then(() => {
       hidePrototypeOnlySections();
-      return initializeRealReports();
+      return initializeRealReports(viewLife);
     })
     .catch((error) => {
       console.error(error);

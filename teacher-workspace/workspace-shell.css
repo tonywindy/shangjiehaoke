@@ -24,6 +24,12 @@
 }
 
 html{background:var(--page)}
+@keyframes workspace-loading{from{transform:scaleX(.08)}to{transform:scaleX(.92)}}
+:is(.app,.app-shell)[aria-busy="true"] > .main::before{
+  content:"";position:fixed;inset:0 0 auto;height:2px;z-index:190;
+  pointer-events:none;background:var(--green);transform:scaleX(0);transform-origin:left;
+  animation:workspace-loading 1.4s ease-out .15s forwards;
+}
 body{
   background:var(--page);
   color:var(--text);

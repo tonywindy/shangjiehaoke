@@ -1,3 +1,4 @@
+import { startNavigation } from './navigation.js';
 import { readSheet } from 'read-excel-file/browser';
 import { calculateSchoolWeek, createSchoolWeekSetting } from './school-week.js';
 import { checkpointBeforeChange, startEncryptedAutoSync } from './encrypted-sync.js';
@@ -596,7 +597,7 @@ function openClassOnboarding() {
       classModal.querySelector('[data-onboarding-error]').textContent = 'Excel 读取失败，请确认文件格式。';
     }
   });
-  setTimeout(() => classModal.querySelector('input[name="className"]')?.focus(), 20);
+  setTimeout(() => classModal?.querySelector('input[name="className"]')?.focus(), 20);
 }
 
 function closeClassModal() {
@@ -687,27 +688,32 @@ async function toggleArchive(classId, button) {
   openClassManager();
 }
 
-async function initializeClassShell() {
+function mountHeader() {
   updateShellDate();
-  classContext = await managerReady;
-  if (import.meta.env.PROD && ACCESS_CONTROL?.session?.device?.trusted && 'serviceWorker' in navigator) {
-    const root = location.pathname.includes('/v07/') ? '../' : './';
-    navigator.serviceWorker.register(root + 'offline-worker.js', { scope: root, updateViaCache: 'none' })
-      .catch(error => console.warn('离线页面准备失败', error));
-  }
   ensureSchoolWeekControl();
   updatePickerLabels();
   document.querySelectorAll('.kbtn,.shell-kbtn').forEach((button) => {
     button.dataset.kopen = 'true';
   });
-  bindGlobalSearch();
+  ensureGlobalSearchUi();
 
   document.querySelectorAll('.shell-search input,.top .search input:not(#q)').forEach((input) => {
     input.addEventListener('focus', () => {
       openGlobalSearch(input.value);
     });
   });
+}
 
+async function initializeClassShell() {
+  const ready = managerReady.then(context => { classContext = context; });
+  startNavigation({ ready, mountHeader, closeGlobalSearch, closeClassPopover, closeClassModal, openClassOnboarding });
+  await ready;
+  if (import.meta.env.PROD && ACCESS_CONTROL?.session?.device?.trusted && 'serviceWorker' in navigator) {
+    const root = location.pathname.includes('/v07/') ? '../' : './';
+    navigator.serviceWorker.register(root + 'offline-worker.js', { scope: root, updateViaCache: 'none' })
+      .catch(error => console.warn('离线页面准备失败', error));
+  }
+  bindGlobalSearch();
   document.addEventListener('click', async (event) => {
     const picker = event.target.closest('[data-class-picker]');
     if (picker) {
@@ -758,10 +764,6 @@ async function initializeClassShell() {
     event.preventDefault();
     await saveClassEditor(form);
   });
-  const params = new URLSearchParams(location.search);
-  if (params.get('onboarding') === 'students' || params.get('action') === 'import') {
-    openClassOnboarding();
-  }
   startEncryptedAutoSync().catch((error) => {
     console.warn('加密云同步暂时不可用', error);
   });

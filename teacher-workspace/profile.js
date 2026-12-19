@@ -7,45 +7,46 @@ import {
   validateRecoveryCode,
 } from './encrypted-sync.js';
 
-const guestCard = document.getElementById('guestCard');
-const profileContent = document.getElementById('profileContent');
-const form = document.getElementById('profileForm');
-const input = document.getElementById('displayNameInput');
-const toast = document.getElementById('profileToast');
-const onboardingCard = document.getElementById('onboardingCard');
+export function mount(viewLife) {
+const guestCard = viewLife.root.getElementById('guestCard');
+const profileContent = viewLife.root.getElementById('profileContent');
+const form = viewLife.root.getElementById('profileForm');
+const input = viewLife.root.getElementById('displayNameInput');
+const toast = viewLife.root.getElementById('profileToast');
+const onboardingCard = viewLife.root.getElementById('onboardingCard');
 let currentSession = null;
 const syncManager = encryptedSyncManager();
-const historyButton = document.getElementById('historyButton');
-const archiveButton = document.getElementById('archiveButton');
-const historyDialog = document.getElementById('historyDialog');
-const historyVersion = document.getElementById('historyVersion');
-const historySummary = document.getElementById('historySummary');
-const previewHistory = document.getElementById('previewHistory');
-const restoreHistory = document.getElementById('restoreHistory');
-const oldCode = document.getElementById('oldCode');
-const verifyPassword = document.getElementById('verifyPassword');
-const syncError = document.getElementById('syncError');
+const historyButton = viewLife.root.getElementById('historyButton');
+const archiveButton = viewLife.root.getElementById('archiveButton');
+const historyDialog = viewLife.root.getElementById('historyDialog');
+const historyVersion = viewLife.root.getElementById('historyVersion');
+const historySummary = viewLife.root.getElementById('historySummary');
+const previewHistory = viewLife.root.getElementById('previewHistory');
+const restoreHistory = viewLife.root.getElementById('restoreHistory');
+const oldCode = viewLife.root.getElementById('oldCode');
+const verifyPassword = viewLife.root.getElementById('verifyPassword');
+const syncError = viewLife.root.getElementById('syncError');
 let selectedPreview;
-const syncStatus = document.getElementById('syncStatus');
-const syncDeviceState = document.getElementById('syncDeviceState');
-const syncCloudState = document.getElementById('syncCloudState');
-const syncLastTime = document.getElementById('syncLastTime');
-const syncMessage = document.getElementById('syncMessage');
-const syncConflict = document.getElementById('syncConflict');
-const enableCloudSync = document.getElementById('enableCloudSync');
-const enterRecoveryCode = document.getElementById('enterRecoveryCode');
-const syncNowButton = document.getElementById('syncNow');
-const showRecoveryCode = document.getElementById('showRecoveryCode');
-const rotateRecoveryCode = document.getElementById('rotateRecoveryCode');
-const syncDialog = document.getElementById('syncDialog');
-const recoveryInputWrap = document.getElementById('recoveryInputWrap');
-const recoveryCodeInput = document.getElementById('recoveryCodeInput');
-const recoveryOutput = document.getElementById('recoveryOutput');
-const recoveryCodeOutput = document.getElementById('recoveryCodeOutput');
-const recoveryConfirmWrap = document.getElementById('recoveryConfirmWrap');
-const recoverySavedConfirm = document.getElementById('recoverySavedConfirm');
-const syncDialogSummary = document.getElementById('syncDialogSummary');
-const syncDialogPrimary = document.getElementById('syncDialogPrimary');
+const syncStatus = viewLife.root.getElementById('syncStatus');
+const syncDeviceState = viewLife.root.getElementById('syncDeviceState');
+const syncCloudState = viewLife.root.getElementById('syncCloudState');
+const syncLastTime = viewLife.root.getElementById('syncLastTime');
+const syncMessage = viewLife.root.getElementById('syncMessage');
+const syncConflict = viewLife.root.getElementById('syncConflict');
+const enableCloudSync = viewLife.root.getElementById('enableCloudSync');
+const enterRecoveryCode = viewLife.root.getElementById('enterRecoveryCode');
+const syncNowButton = viewLife.root.getElementById('syncNow');
+const showRecoveryCode = viewLife.root.getElementById('showRecoveryCode');
+const rotateRecoveryCode = viewLife.root.getElementById('rotateRecoveryCode');
+const syncDialog = viewLife.root.getElementById('syncDialog');
+const recoveryInputWrap = viewLife.root.getElementById('recoveryInputWrap');
+const recoveryCodeInput = viewLife.root.getElementById('recoveryCodeInput');
+const recoveryOutput = viewLife.root.getElementById('recoveryOutput');
+const recoveryCodeOutput = viewLife.root.getElementById('recoveryCodeOutput');
+const recoveryConfirmWrap = viewLife.root.getElementById('recoveryConfirmWrap');
+const recoverySavedConfirm = viewLife.root.getElementById('recoverySavedConfirm');
+const syncDialogSummary = viewLife.root.getElementById('syncDialogSummary');
+const syncDialogPrimary = viewLife.root.getElementById('syncDialogPrimary');
 let syncDialogMode = '';
 let rotating = false;
 let generatedRecoveryCode = '';
@@ -56,7 +57,7 @@ function notify(message) {
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(notify.timer);
-  notify.timer = setTimeout(() => toast.classList.remove('show'), 2400);
+  notify.timer = viewLife.delay(() => toast.classList.remove('show'), 2400);
 }
 
 function teacherName(session, draft = null) {
@@ -143,7 +144,7 @@ function resetSyncDialog() {
   generatedRecoveryCode = '';
   recoveryCodeOutput.textContent = '';
   verifyPassword.value = '';
-  document.getElementById('verifyWrap').hidden = true;
+  viewLife.root.getElementById('verifyWrap').hidden = true;
   syncError.hidden = true;
   recoveryCodeInput.value = '';
   recoveryInputWrap.hidden = true;
@@ -159,9 +160,9 @@ function resetSyncDialog() {
 function openSyncDialog(mode) {
   resetSyncDialog();
   syncDialogMode = mode;
-  const title = document.getElementById('syncDialogTitle');
-  const copy = document.getElementById('syncDialogCopy');
-  const kicker = document.getElementById('syncDialogKicker');
+  const title = viewLife.root.getElementById('syncDialogTitle');
+  const copy = viewLife.root.getElementById('syncDialogCopy');
+  const kicker = viewLife.root.getElementById('syncDialogKicker');
   if (mode === 'enable') {
     kicker.textContent = '首次开启';
     title.textContent = '生成恢复码并开启同步';
@@ -173,17 +174,17 @@ function openSyncDialog(mode) {
     copy.textContent = '解密成功后，云端数据会恢复到这台电脑，并在以后自动同步。当前本机班级数据会被云端版本替换。';
     recoveryInputWrap.hidden = false;
     syncDialogPrimary.textContent = '恢复并开始同步';
-    setTimeout(() => recoveryCodeInput.focus(), 80);
+    viewLife.delay(() => recoveryCodeInput.focus(), 80);
   } else if (mode === 'show') {
     kicker.textContent = '请妥善保管';
     title.textContent = '当前账号的恢复码';
     copy.textContent = '验证当前登录密码后，可查看本设备保存的数据恢复码。';
-    document.getElementById('verifyWrap').hidden = false;
+    viewLife.root.getElementById('verifyWrap').hidden = false;
     syncDialogPrimary.textContent = '验证并查看';
   } else if (mode === 'rotate') {
     kicker.textContent = '安全操作';
     title.textContent = '更换恢复码';
-    document.getElementById('verifyWrap').hidden = false;
+    viewLife.root.getElementById('verifyWrap').hidden = false;
     copy.textContent = '请先保存旧恢复码，历史版本仍需要它解密。新版本将使用新码，其他设备需重新输入。';
     syncDialogPrimary.textContent = '确认更换';
   }
@@ -194,8 +195,8 @@ function showGeneratedCode() {
   rotating = syncDialogMode === 'rotate';
   syncDialogMode = 'generated';
   generatedRecoveryCode = generateRecoveryCode();
-  document.getElementById('syncDialogTitle').textContent = '先保存数据恢复码';
-  document.getElementById('syncDialogCopy').textContent = '请将新码保存到密码管理器。确认后才会用它加密并上传当前所有班级。';
+  viewLife.root.getElementById('syncDialogTitle').textContent = '先保存数据恢复码';
+  viewLife.root.getElementById('syncDialogCopy').textContent = '请将新码保存到密码管理器。确认后才会用它加密并上传当前所有班级。';
   recoveryOutput.hidden = false;
   recoveryCodeOutput.textContent = generatedRecoveryCode;
   recoveryConfirmWrap.hidden = false;
@@ -245,7 +246,7 @@ async function handleSyncDialogPrimary() {
       generatedRecoveryCode = code;
       recoveryCodeOutput.textContent = generatedRecoveryCode;
       recoveryOutput.hidden = false;
-      document.getElementById('verifyWrap').hidden = true;
+      viewLife.root.getElementById('verifyWrap').hidden = true;
       syncDialogMode = 'revealed';
       syncDialogPrimary.dataset.label = '完成';
     } else if (syncDialogMode === 'enable') {
@@ -255,8 +256,8 @@ async function handleSyncDialogPrimary() {
       const result = await syncManager.exclusive(() => syncManager.restore(recoveryCodeInput.value));
       syncDialogMode = 'restored';
       recoveryInputWrap.hidden = true;
-      document.getElementById('syncDialogTitle').textContent = '数据已经安全恢复';
-      document.getElementById('syncDialogCopy').textContent = '这台电脑将自动同步，主动退出账号后需再次输入恢复码。';
+      viewLife.root.getElementById('syncDialogTitle').textContent = '数据已经安全恢复';
+      viewLife.root.getElementById('syncDialogCopy').textContent = '这台电脑将自动同步，主动退出账号后需再次输入恢复码。';
       syncDialogSummary.hidden = false;
       syncDialogSummary.textContent = `已恢复：${result.summary.classes} 个班级、${result.summary.students} 名学生、${result.summary.homeworks} 次作业和 ${result.summary.judgements} 条学情判断。`;
       syncDialogPrimary.dataset.label = '完成并刷新';
@@ -265,13 +266,13 @@ async function handleSyncDialogPrimary() {
     } else if (syncDialogMode === 'restored') {
       location.reload();
     } else if (syncDialogMode === 'rotate') {
-      document.getElementById('verifyWrap').hidden = true;
+      viewLife.root.getElementById('verifyWrap').hidden = true;
       showGeneratedCode();
     }
   } catch (error) {
     syncError.hidden = false;
     syncError.textContent = error.message || '操作没有完成。';
-    if (syncDialogMode === 'rotate') document.getElementById('verifyWrap').hidden = false;
+    if (syncDialogMode === 'rotate') viewLife.root.getElementById('verifyWrap').hidden = false;
     syncDialogPrimary.disabled = false;
   } finally {
     if (!['generated', 'restored'].includes(syncDialogMode)) {
@@ -283,7 +284,7 @@ async function handleSyncDialogPrimary() {
 function updatePreview(value = input.value) {
   const hour = new Date().getHours();
   const greeting = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
-  document.getElementById('greetingPreview').textContent = `${greeting}，${teacherName(currentSession, value)}`;
+  viewLife.root.getElementById('greetingPreview').textContent = `${greeting}，${teacherName(currentSession, value)}`;
 }
 
 function cacheTeacherName(session) {
@@ -330,7 +331,7 @@ async function renderOnboarding() {
   const kpsComplete = classComplete && scopedKps.length > 0;
   const completed = [classComplete, seatsComplete, kpsComplete].filter(Boolean).length;
   onboardingCard.hidden = completed === 3;
-  document.getElementById('onboardingProgress').textContent = `${completed}/3`;
+  viewLife.root.getElementById('onboardingProgress').textContent = `${completed}/3`;
   setOnboardingStep('class', classComplete);
   setOnboardingStep('seats', seatsComplete, !classComplete);
   setOnboardingStep('kps', kpsComplete, !classComplete);
@@ -343,20 +344,20 @@ function render(session) {
   profileContent.hidden = !authenticated;
   if (!authenticated) return;
   if (session.personal) {
-    document.querySelector('.profile-meta').firstElementChild.hidden = true;
-    document.getElementById('profileStatus').parentElement.hidden = true;
-    document.getElementById('profileExpiry').parentElement.hidden = true;
-    document.querySelector('.identity-head p').textContent = '个人工作台';
+    viewLife.root.querySelector('.profile-meta').firstElementChild.hidden = true;
+    viewLife.root.getElementById('profileStatus').parentElement.hidden = true;
+    viewLife.root.getElementById('profileExpiry').parentElement.hidden = true;
+    viewLife.root.querySelector('.identity-head p').textContent = '个人工作台';
   }
   cacheTeacherName(session);
   const name = teacherName(session);
-  document.getElementById('profileAvatar').textContent = name.slice(0, 1).toUpperCase();
-  document.getElementById('profileDisplayHeading').textContent = name;
-  document.getElementById('profileUsername').textContent = `登录账号：${session.user.username}`;
-  document.getElementById('profilePlan').textContent = planLabels[session.plan] || '会员账号';
-  document.getElementById('profileStatus').textContent = session.user.mustChangePassword ? '需要修改密码' : session.authorized || session.user.role === 'admin' ? '使用中' : '需要续费';
-  document.getElementById('profileExpiry').textContent = session.expiresAt ? formatDate(session.expiresAt) : '长期有效';
-  document.getElementById('profileLastLogin').textContent = formatDate(session.user.lastLoginAt, '首次使用');
+  viewLife.root.getElementById('profileAvatar').textContent = name.slice(0, 1).toUpperCase();
+  viewLife.root.getElementById('profileDisplayHeading').textContent = name;
+  viewLife.root.getElementById('profileUsername').textContent = `登录账号：${session.user.username}`;
+  viewLife.root.getElementById('profilePlan').textContent = planLabels[session.plan] || '会员账号';
+  viewLife.root.getElementById('profileStatus').textContent = session.user.mustChangePassword ? '需要修改密码' : session.authorized || session.user.role === 'admin' ? '使用中' : '需要续费';
+  viewLife.root.getElementById('profileExpiry').textContent = session.expiresAt ? formatDate(session.expiresAt) : '长期有效';
+  viewLife.root.getElementById('profileLastLogin').textContent = formatDate(session.user.lastLoginAt, '首次使用');
   input.value = session.user.displayName || '';
   updatePreview();
 }
@@ -383,15 +384,16 @@ function resetPreview() {
   selectedPreview = null;
   restoreHistory.disabled = true;
   oldCode.value = '';
-  document.getElementById('oldCodeWrap').hidden = true;
+  viewLife.root.getElementById('oldCodeWrap').hidden = true;
   historySummary.textContent = '预览会在本机解密。恢复时会先备份当前记录，再同步到其他设备。';
 }
 
 syncDialog.addEventListener('close', resetSyncDialog);
-window.addEventListener('pagehide', resetSyncDialog);
+viewLife.on(window, 'pagehide', resetSyncDialog);
+viewLife.signal.addEventListener('abort', resetSyncDialog, { once: true });
 historyDialog.addEventListener('close', resetPreview);
 historyVersion.onchange = resetPreview;
-document.getElementById('closeHistory').onclick = () => historyDialog.close();
+viewLife.root.getElementById('closeHistory').onclick = () => historyDialog.close();
 historyButton.onclick = async () => {
   try {
     const { versions } = await api('/sync/history');
@@ -418,7 +420,7 @@ previewHistory.onclick = async () => {
       + selectedPreview.snapshot.stores.notes.length + ' 条随记。';
     restoreHistory.disabled = false;
   } catch (error) {
-    document.getElementById('oldCodeWrap').hidden = false;
+    viewLife.root.getElementById('oldCodeWrap').hidden = false;
     historySummary.textContent = error.message;
   } finally {
     previewHistory.disabled = historyVersion.disabled = false;
@@ -460,7 +462,7 @@ recoverySavedConfirm.addEventListener('change', () => {
 recoveryCodeInput.addEventListener('input', () => {
   recoveryCodeInput.value = formatRecoveryCode(recoveryCodeInput.value).slice(0, 39);
 });
-document.getElementById('copyRecoveryCode').addEventListener('click', async () => {
+viewLife.root.getElementById('copyRecoveryCode').addEventListener('click', async () => {
   if (!generatedRecoveryCode) return;
   try {
     await navigator.clipboard.writeText(generatedRecoveryCode);
@@ -487,7 +489,7 @@ syncNowButton.addEventListener('click', async () => {
     setSyncButtonBusy(syncNowButton, false, '');
   }
 });
-document.getElementById('keepCloudVersion').addEventListener('click', async () => {
+viewLife.root.getElementById('keepCloudVersion').addEventListener('click', async () => {
   if (!confirm('确定用云端版本覆盖这台电脑的班级数据吗？')) return;
   try {
     await syncManager.exclusive(() => syncManager.useCloudVersion());
@@ -496,7 +498,7 @@ document.getElementById('keepCloudVersion').addEventListener('click', async () =
     notify(error.message || '云端版本恢复失败。');
   }
 });
-document.getElementById('keepLocalVersion').addEventListener('click', async () => {
+viewLife.root.getElementById('keepLocalVersion').addEventListener('click', async () => {
   if (!confirm('确定用这台电脑的数据覆盖云端版本吗？其他电脑下次会收到这个版本。')) return;
   try {
     await syncManager.exclusive(() => syncManager.upload({ force: true }));
@@ -506,10 +508,10 @@ document.getElementById('keepLocalVersion').addEventListener('click', async () =
     notify(error.message || '本机版本上传失败。');
   }
 });
-window.addEventListener('teacher-workspace-sync-state', () => {
+viewLife.on(window, 'teacher-workspace-sync-state', () => {
   refreshSyncStatus().catch(() => undefined);
 });
-document.getElementById('profileLogout').addEventListener('click', async () => {
+viewLife.root.getElementById('profileLogout').addEventListener('click', async () => {
   try {
     if (await signOut()) location.replace('./account.html');
   } catch (error) {
@@ -517,12 +519,12 @@ document.getElementById('profileLogout').addEventListener('click', async () => {
   }
 });
 
-const deviceForm = document.getElementById('deviceForm');
-const deviceName = document.getElementById('deviceName');
-const trustedDevice = document.getElementById('trustedDevice');
-const devicePassword = document.getElementById('devicePassword');
-const deviceInfo = document.getElementById('deviceInfo');
-const deviceList = document.getElementById('deviceList');
+const deviceForm = viewLife.root.getElementById('deviceForm');
+const deviceName = viewLife.root.getElementById('deviceName');
+const trustedDevice = viewLife.root.getElementById('trustedDevice');
+const devicePassword = viewLife.root.getElementById('devicePassword');
+const deviceInfo = viewLife.root.getElementById('deviceInfo');
+const deviceList = viewLife.root.getElementById('deviceList');
 let currentDevice;
 
 async function loadDevices() {
@@ -592,9 +594,9 @@ async function initializeProfile() {
   if (session.offline) {
     deviceForm.hidden = true;
     deviceInfo.textContent = '离线使用中。联网后可管理设备。';
-    document.getElementById('cloudSyncCard').hidden = true;
-    document.getElementById('profileForm').hidden = true;
-    window.addEventListener('workspace-connected', () => location.reload(), { once: true });
+    viewLife.root.getElementById('cloudSyncCard').hidden = true;
+    viewLife.root.getElementById('profileForm').hidden = true;
+    viewLife.on(window, 'workspace-connected', () => location.reload(), { once: true });
   } else {
     refreshSyncStatus();
     loadDevices().catch(error => { deviceInfo.textContent = error.message; });
@@ -602,4 +604,5 @@ async function initializeProfile() {
   await renderOnboarding();
 }
 
-initializeProfile().catch(() => notify('暂时无法读取个人设置。'));
+return initializeProfile().catch(() => notify('暂时无法读取个人设置。'));
+}
