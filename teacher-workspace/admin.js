@@ -1,3 +1,4 @@
+import { signOut } from './encrypted-sync.js';
 import { workspaceApi as api } from './api-client.js';
 
 const adminLogin = document.getElementById('adminLogin');
@@ -55,6 +56,7 @@ async function loadUsers() {
 
 async function activateAdmin(session) {
   if (!session.authenticated || session.user.role !== 'admin') { adminLogin.hidden = false; adminShell.hidden = true; return; }
+  await window.WorkspaceDevice.observe(session);
   if (session.user.mustChangePassword) { location.href = './account.html?change=1'; return; }
   adminLogin.hidden = true; adminShell.hidden = false;
   document.getElementById('adminUsername').textContent = session.user.username;
@@ -145,6 +147,19 @@ document.getElementById('resetPasswordForm').addEventListener('submit', async (e
   document.getElementById(id).addEventListener('click', () => document.getElementById('resetPasswordDialog').close());
 });
 
-document.getElementById('adminLogout').addEventListener('click', async () => { await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => null); location.reload(); });
+document.getElementById('adminLogout').addEventListener('click', async () => {
+  try {
+    if (await signOut()) location.reload();
+  } catch (error) {
+    notify('退出未完成，请重试。' + error.message);
+  }
+});
+
+window.addEventListener('storage', event => {
+  if (event.key === 'sjhk-session-ended') location.replace('./account.html');
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
 
 api('/auth/session').then(activateAdmin).catch(() => { adminLogin.hidden = false; adminShell.hidden = true; document.getElementById('loginMessage').textContent = '暂时无法连接授权服务。'; });

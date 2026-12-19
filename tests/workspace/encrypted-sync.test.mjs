@@ -1,5 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { expiredVersions } from '../../worker/src/workspace-history.ts';
+
+test('加密历史按北京时间保留最近版本、日周月代表、操作前备份和长期归档', () => {
+  const now = Date.parse('2026-12-19T00:30:00+08:00');
+  const versions = [];
+  function add(daysAgo, purpose = 'auto') {
+    const version = {
+      revision: 100 - versions.length,
+      updated_at: new Date(now - daysAgo * 86400000).toISOString(),
+      purpose,
+    };
+    versions.push(version);
+    return version;
+  }
+  for (let i = 0; i < 20; i++) add(0);
+  const redundant = add(0);
+  add(1 / 24);
+  add(6);
+  add(14);
+  add(60);
+  const old = add(410);
+  add(411, 'archive');
+  for (let i = 0; i < 30; i++) add(412, 'checkpoint');
+  const oldest = add(413, 'checkpoint');
+  assert.deepEqual(expiredVersions(versions, now), [redundant, old, oldest]);
+});
 
 import {
   decryptWorkspaceSnapshot,

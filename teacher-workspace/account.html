@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="./device-guard.js?v=20261219"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
@@ -30,7 +31,7 @@
       </div>
       <div class="privacy-card">
         <span class="privacy-icon">✓</span>
-        <div><strong>可选端到端加密云同步</strong><p>每台新电脑输入一次恢复码，之后即可自动同步；恢复码不会上传，平台无法查看学生姓名和教学记录。</p></div>
+        <div><strong>可选端到端加密云同步</strong><p>新设备或主动退出后需输入数据恢复码。请将它和用于重设登录密码的账号找回码分别保存。</p></div>
       </div>
     </section>
 
@@ -45,8 +46,18 @@
         <form class="auth-form" id="loginForm">
           <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required placeholder="请输入用户名"></label>
           <label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password" maxlength="72" required placeholder="请输入密码"></label>
+          <label class="agreement-field"><input name="trusted" type="checkbox"><span>信任此私人设备，允许离线记录，闲置 15 分钟自动锁定。其他设备 5 分钟自动锁定。</span></label>
           <button class="button button-primary" type="submit">登录并进入工作台</button>
-          <p class="auth-footnote">账号仅用于授权验证，不等于云端班级账号。</p>
+          <button type="button" id="forgotPassword" class="button button-secondary">忘记密码</button>
+        </form>
+        <form class="auth-form" id="recoverForm" hidden>
+          <p>请输入提前保存的 LOGIN- 账号找回码。重设密码后，所有设备将退出登录。教学数据恢复码仍由你保管。</p>
+          <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required></label>
+          <label class="field"><span>一次性账号找回码</span><input name="code" type="password" autocomplete="off" placeholder="LOGIN-…" maxlength="38" required></label>
+          <label class="field"><span>新密码</span><input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="8至72位，包含字母和数字"></label>
+          <label class="field"><span>确认新密码</span><input name="confirmPassword" type="password" autocomplete="new-password" maxlength="72" required></label>
+          <button class="button button-primary" type="submit">重设密码</button>
+          <button class="button button-secondary" id="backToLogin" type="button">返回登录</button>
         </form>
         <form class="auth-form" id="registerForm" hidden>
           <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required placeholder="3至24位中文、字母或数字"><small>建议使用容易记住、但不包含学生信息的名称。</small></label>
@@ -62,6 +73,11 @@
       <div class="account-state" id="signedInView" hidden>
         <div class="account-avatar" id="accountAvatar">师</div>
         <h2 id="accountName">已登录</h2>
+        <form id="unlockForm" class="auth-form" hidden>
+          <p>本机记录已加密锁定。请输入退出时使用的32位数据恢复码，恢复本机尚未同步的记录。</p>
+          <label class="field"><span>数据恢复码</span><input type="password" name="dataCode" autocomplete="off" required></label>
+          <button type="submit" class="button button-primary">解锁并进入工作台</button>
+        </form>
         <p>你的使用资格已经连接到这台浏览器。</p>
         <div class="account-meta">
           <div><span>账号类型</span><strong id="accountRole">授权用户</strong></div>
@@ -69,7 +85,7 @@
           <div><span>授权期限</span><strong id="accountExpiry">长期有效</strong></div>
         </div>
         <div class="account-actions">
-          <a class="button button-primary" href="./today.html">进入教师工作台</a>
+          <a class="button button-primary" id="enterWorkspace" href="./today.html">进入教师工作台</a>
           <a class="button button-secondary" id="adminEntry" href="./admin.html" hidden>授权管理后台</a>
           <button class="button button-secondary" id="logoutButton" type="button">退出账号</button>
         </div>
@@ -80,6 +96,19 @@
             <label class="field"><span>新授权码</span><input class="license-input" name="licenseCode" autocomplete="off" maxlength="29" required placeholder="SJHK-XXXX-XXXX-XXXX-XXXX"></label>
             <button class="button button-primary" type="submit">兑换并续费</button>
           </form>
+        </details>
+        <details class="account-tool" id="accountRecovery" hidden>
+          <summary>生成账号找回码</summary>
+          <form id="issueCodeForm">
+            <p>忘记密码时可使用一次。重新生成会立即作废旧码。请单独保存账号找回码和教学数据恢复码。</p>
+            <label class="field"><span>当前密码</span><input name="currentPassword" type="password" autocomplete="current-password" maxlength="72" required></label>
+            <button type="submit" class="button button-primary">生成新找回码</button>
+          </form>
+          <div id="issuedCode" class="code-result" hidden>
+            <p>仅显示这一次，请存入密码管理器。</p>
+            <code class="code-list" style="display:block;overflow-wrap:anywhere"></code>
+            <button type="button" class="button button-secondary" id="hideCode">已保存，隐藏找回码</button>
+          </div>
         </details>
         <details class="account-tool" id="passwordSection" hidden>
           <summary>修改登录密码</summary>

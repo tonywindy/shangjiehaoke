@@ -1,4 +1,11 @@
 import { workspaceApi as api } from './api-client.js';
+import { lockedWorkspace, unlockWorkspace, signOut } from './encrypted-sync.js';
+
+const recoverForm = document.getElementById('recoverForm');
+const unlockForm = document.getElementById('unlockForm');
+const issuedCode = document.getElementById('issuedCode');
+const recoveryPanel = document.getElementById('accountRecovery');
+let accountId;
 
 const signedOutView = document.getElementById('signedOutView');
 const signedInView = document.getElementById('signedInView');
@@ -15,7 +22,8 @@ function showAlert(message, type = 'error') {
 function setTab(tab) {
   const register = tab === 'register';
   document.querySelectorAll('.auth-tab').forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
-  loginForm.hidden = register;
+  loginForm.hidden = tab !== 'login';
+  recoverForm.hidden = tab !== 'recover';
   registerForm.hidden = !register;
   showAlert('');
   history.replaceState(null, '', `${location.pathname}${register ? '?tab=register' : ''}`);
@@ -29,6 +37,10 @@ function setSubmitting(form, submitting, text) {
 }
 
 function showAccount(session) {
+  accountId = session.user.id;
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) sessionStorage.setItem('sjhk-local-auth', '1');
+  recoveryPanel.hidden = session.user.mustChangePassword;
+  recoveryPanel.open = location.hash === '#accountRecovery';
   signedOutView.hidden = true;
   signedInView.hidden = false;
   document.getElementById('accountAvatar').textContent = session.user.username.slice(0, 1).toUpperCase();
@@ -40,7 +52,11 @@ function showAccount(session) {
     : session.authorized ? '已授权' : '授权已失效';
   status.classList.toggle('authorized', session.authorized);
   document.getElementById('accountExpiry').textContent = session.expiresAt ? new Date(session.expiresAt).toLocaleDateString('zh-CN') : '长期有效';
-  document.getElementById('adminEntry').hidden = session.user.role !== 'admin';
+  document.getElementById('adminEntry').hidden = session.personal || session.user.role !== 'admin';
+  if (session.personal) {
+    document.getElementById('accountRole').textContent = '个人账号';
+    document.getElementById('accountExpiry').parentElement.hidden = true;
+  }
   document.getElementById('renewalSection').hidden = session.user.role === 'admin';
   document.getElementById('passwordSection').hidden = false;
   const passwordNotice = document.getElementById('passwordNotice');
@@ -66,6 +82,10 @@ loginForm.addEventListener('submit', async (event) => {
         : '登录成功，但授权已失效。你可以在下方输入新授权码续费。');
       return;
     }
+    loginForm.reset();
+    await window.WorkspaceDevice.observe(session);
+    showAccount(session);
+    if (await requireUnlock(session)) return;
     showAlert('登录成功，正在进入工作台…', 'success');
     setTimeout(() => { location.href = './today.html'; }, 500);
   } catch (error) {
@@ -91,6 +111,7 @@ registerForm.addEventListener('submit', async (event) => {
         termsVersion: '2026-08-27',
       }),
     });
+    showAccount(session);
     showAlert(session.message || '注册成功，正在进入工作台…', 'success');
     setTimeout(() => { location.href = './today.html'; }, 650);
   } catch (error) {
@@ -101,8 +122,91 @@ registerForm.addEventListener('submit', async (event) => {
 });
 
 document.getElementById('logoutButton').addEventListener('click', async () => {
-  await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => null);
-  location.reload();
+  try {
+    if (await signOut()) location.replace('./account.html');
+  } catch (error) {
+    showAlert('退出未完成，请重试。' + error.message);
+  }
+});
+
+async function requireUnlock(session) {
+  if (!session.authorized) return false;
+  const locked = await lockedWorkspace(session.user.id);
+  if (!locked) return false;
+  if (!locked.needsCode) {
+    await unlockWorkspace(session.user.id);
+    return false;
+  }
+  unlockForm.hidden = false;
+  document.getElementById('enterWorkspace').hidden = true;
+  return true;
+}
+
+unlockForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  setSubmitting(unlockForm, true, '正在解锁…');
+  try {
+    const session = await api('/auth/session');
+    if (!session.authorized || session.user.id !== accountId) throw new Error('请重新登录。');
+    await unlockWorkspace(accountId, new FormData(unlockForm).get('dataCode'));
+    location.replace('./today.html');
+  } catch (error) {
+    showAlert(error.message);
+  } finally {
+    unlockForm.reset();
+    setSubmitting(unlockForm, false, '');
+  }
+});
+
+document.getElementById('forgotPassword').onclick = () => setTab('recover');
+document.getElementById('backToLogin').onclick = () => setTab('login');
+recoverForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const { username, code, newPassword, confirmPassword } = Object.fromEntries(new FormData(recoverForm));
+  if (newPassword !== confirmPassword) return showAlert('两次输入的新密码不一致。');
+  if (!code.trim().startsWith('LOGIN-')) return showAlert('请使用 LOGIN- 开头的账号找回码。');
+  setSubmitting(recoverForm, true, '正在重设…');
+  try {
+    const result = await api('/auth/recover', {
+      method: 'POST', body: JSON.stringify({ username, code, newPassword }),
+    });
+    window.WorkspaceDevice.forget();
+    recoverForm.reset();
+    setTab('login');
+    showAlert(result.message, 'success');
+  } catch (error) {
+    showAlert(error.message);
+  } finally {
+    setSubmitting(recoverForm, false, '');
+  }
+});
+
+function hideIssuedCode() {
+  issuedCode.hidden = true;
+  issuedCode.querySelector('code').textContent = '';
+}
+document.getElementById('hideCode').onclick = hideIssuedCode;
+window.addEventListener('pagehide', hideIssuedCode);
+recoveryPanel.addEventListener('toggle', () => {
+  if (!recoveryPanel.open) hideIssuedCode();
+});
+document.getElementById('issueCodeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  setSubmitting(form, true, '正在生成…');
+  try {
+    const result = await api('/auth/recovery-code', {
+      method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    showAlert('');
+    issuedCode.querySelector('code').textContent = result.code;
+    issuedCode.hidden = false;
+  } catch (error) {
+    showAlert(error.message);
+  } finally {
+    form.reset();
+    setSubmitting(form, false, '');
+  }
 });
 
 document.getElementById('renewalForm').addEventListener('submit', async (event) => {
@@ -150,13 +254,37 @@ document.getElementById('passwordForm').addEventListener('submit', async (event)
 });
 
 async function initialize() {
-  if (new URLSearchParams(location.search).get('tab') === 'register') setTab('register');
+  const mode = await api('/mode').catch(() => ({}));
+  if (mode.personal) {
+    document.querySelector('.auth-tabs').remove();
+    document.querySelector('.official-account-card').remove();
+    document.querySelector('.header-links a').remove();
+    document.querySelector('.auth-intro h1').textContent = '个人教学工作台';
+    document.querySelector('.auth-intro h1 + p').textContent = '用已有账号登录，在电脑与手机之间同步课堂记录。';
+    document.querySelector('.auth-card-head p').textContent = '请使用你的个人账号登录。';
+    if (new URLSearchParams(location.search).get('tab') === 'register') setTab('login');
+  } else if (new URLSearchParams(location.search).get('tab') === 'register') setTab('register');
+  if (new URLSearchParams(location.search).has('recover')) return setTab('recover');
   try {
     const session = await api('/auth/session');
-    if (session.authenticated) showAccount(session);
-  } catch {
-    showAlert('暂时无法连接授权服务。你仍可以进入体验版，稍后再试。');
+    if (session.authenticated) {
+      await window.WorkspaceDevice.observe(session);
+      showAccount(session);
+      const locked = await requireUnlock(session);
+      if (!locked && session.authorized && new URLSearchParams(location.search).has('unlock')) {
+        location.replace('./today.html');
+      }
+    }
+  } catch (error) {
+    showAlert(error.message || '暂时无法连接授权服务。你仍可以进入体验版，稍后再试。');
   }
 }
+
+window.addEventListener('storage', event => {
+  if (event.key === 'sjhk-session-ended') location.replace('./account.html');
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
 
 initialize();

@@ -16,7 +16,8 @@
 	"vars": {
 		"TEACHER_USERNAME": "ganlaoshi",
 		"TEACHER_DISPLAY_NAME": "甘老师",
-		"WORKSPACE_ADMIN_USERNAME": "raymond"
+		"WORKSPACE_ADMIN_USERNAME": "raymond",
+		"WORKSPACE_PERSONAL_MODE": "true"
 	},
 	"d1_databases": [
 		{

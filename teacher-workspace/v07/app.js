@@ -1,3 +1,4 @@
+import { checkpointBeforeChange } from '../encrypted-sync.js';
 import { readSheet } from 'read-excel-file/browser';
 import { pinyin } from 'pinyin-pro';
 import { BNUP_G4S1_KPS, BNUP_G4S1_TEMPLATE_META } from './bnup-grade4-sem1-kps.js';
@@ -858,6 +859,7 @@ async function importStudents() {
     return;
   }
   if (state.students.length && !confirm('重新导入会替换当前在册名单。同名学生会保留原有学情、作业和任务；移出名单的学生历史记录仍保留在备份中。继续吗？')) return;
+  if (state.students.length) await checkpointBeforeChange();
   const students = reconcileStudents(parsedStudents);
   await dbReplaceForActiveClass('students', students);
   const activeIds = new Set(students.map((student) => student.id));
@@ -889,6 +891,7 @@ async function importKps() {
   const unresolved = parsedKps.filter((kp) => kp.unitName === '未分单元').length;
   if (unresolved && !confirm(`还有 ${unresolved} 个知识点没有分配单元。\n\n建议取消后填写“默认单元”，或在文本中增加单元标题；仍要按“未分单元”导入吗？`)) return;
   if (state.kps.some((kp) => !kp.archivedAt) && !confirm('重新导入会替换当前知识清单。同名单元和知识点会保留原有判断与题组；清单中不再出现的知识点会归档，历史记录不会删除。继续吗？')) return;
+  if (state.kps.length) await checkpointBeforeChange();
   const kps = reconcileKps(parsedKps);
   await dbReplaceForActiveClass('kps', kps);
   await setInitialized(true);
@@ -1376,6 +1379,7 @@ async function clearAllData() {
     return;
   }
   if (!confirm('确定清空当前班级的全部数据吗？其他班级不会受影响，请先导出备份。')) return;
+  await checkpointBeforeChange();
   await Promise.all(CLASS_SCOPED_STORES.map((store) => dbClearForActiveClass(store)));
   await Promise.all([
     dbPut('meta', { id: `seat-config:${state.activeClassId}`, value: { rows: 6, desks: 3, seatsPerDesk: 2, podiumPosition: 'top' } }),
@@ -1763,12 +1767,12 @@ function bindEvents() {
   });
 
   $('#applyBnupTemplate').addEventListener('click', applyBnupTemplate);
-  $('#importStudents').addEventListener('click', importStudents);
+  $('#importStudents').addEventListener('click', () => importStudents().catch(error => toast(error.message)));
   $('#studentExcelFile').addEventListener('change', (event) => {
     const [file] = event.target.files;
     if (file) readStudentExcel(file);
   });
-  $('#importKps').addEventListener('click', importKps);
+  $('#importKps').addEventListener('click', () => importKps().catch(error => toast(error.message)));
   $('#kpPaste').addEventListener('input', refreshKpImportPreview);
   $('#kpDefaultUnit').addEventListener('input', refreshKpImportPreview);
   $('#kpFile').addEventListener('change', async (event) => {
@@ -1778,7 +1782,7 @@ function bindEvents() {
 
   $('#exportBackup').addEventListener('click', exportBackup);
   $('#exportQuick').addEventListener('click', exportBackup);
-  $('#clearAll').addEventListener('click', clearAllData);
+  $('#clearAll').addEventListener('click', () => clearAllData().catch(error => toast(error.message)));
 
   $('#startImport').addEventListener('click', async (event) => {
     event.preventDefault();

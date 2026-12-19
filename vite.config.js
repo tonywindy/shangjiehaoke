@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { copyFileSync, mkdirSync } from 'fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'url';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
@@ -14,6 +15,7 @@ function copyStaticGameScripts() {
       [
         ['caiqi/script.js', 'dist/caiqi/script.js'],
         ['miwen/script.js', 'dist/miwen/script.js'],
+        ['teacher-workspace/device-guard.js', 'dist/teacher-workspace/device-guard.js'],
         ['teacher-workspace/access-control.js', 'dist/teacher-workspace/access-control.js'],
       ].forEach(([from, to]) => {
         mkdirSync(resolve(projectRoot, to, '..'), { recursive: true });
@@ -25,6 +27,23 @@ function copyStaticGameScripts() {
         resolve(projectRoot, 'dist/index.html'),
         resolve(projectRoot, 'dist/404.html'),
       );
+      const pages = ['today', 'class', 'tasks', 'review-export', 'profile', 'learning', 'v07/index'];
+      const resources = new Set(['device-guard.js', 'access-control.js']);
+      for (const page of pages) {
+        const html = readFileSync(resolve(projectRoot, 'dist/teacher-workspace', page + '.html'), 'utf8');
+        resources.add(page + '.html');
+        for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+          if (url.startsWith(basePath + 'assets/')) resources.add(url);
+        }
+      }
+      const worker = readFileSync(resolve(projectRoot, 'teacher-workspace/offline-worker.js'), 'utf8');
+      const digest = createHash('sha256').update(worker);
+      for (const resource of resources) {
+        if (!resource.startsWith('/')) digest.update(readFileSync(resolve(projectRoot, 'dist/teacher-workspace', resource)));
+      }
+      const version = digest.digest('hex').slice(0, 14);
+      writeFileSync(resolve(projectRoot, 'dist/teacher-workspace/offline-worker.js'),
+        worker.replace('__CACHE_VERSION__', version).replace('/* offline assets */', JSON.stringify([...resources])));
     },
   };
 }

@@ -1,6 +1,6 @@
 import { readSheet } from 'read-excel-file/browser';
 import { calculateSchoolWeek, createSchoolWeekSetting } from './school-week.js';
-import { startEncryptedAutoSync } from './encrypted-sync.js';
+import { checkpointBeforeChange, startEncryptedAutoSync } from './encrypted-sync.js';
 
 const ACCESS_CONTROL = window.TeacherWorkspaceAccess;
 let CLASS_DB_NAME = 'shangjiehaoke-teacher-workspace-v07';
@@ -515,6 +515,15 @@ async function saveClassOnboarding(form) {
   const current = activeClass();
   const classId = current?.id || `class-${crypto.randomUUID?.() || Date.now()}`;
   const existing = (await storeAll(classContext.db, 'students')).filter((item) => (item.classId || DEFAULT_CLASS_ID) === classId);
+  if (existing.length) {
+    if (!confirm('将替换当前班级名单并重新编排座位，确定继续吗？')) return;
+    try {
+      await checkpointBeforeChange();
+    } catch (error) {
+      form.querySelector('[data-onboarding-error]').textContent = error.message;
+      return;
+    }
+  }
   const available = new Set(existing.map((item) => item.id));
   const timestamp = Date.now();
   const students = imported.map((item, index) => {
@@ -672,6 +681,11 @@ async function toggleArchive(classId, button) {
 async function initializeClassShell() {
   updateShellDate();
   classContext = await managerReady;
+  if (import.meta.env.PROD && ACCESS_CONTROL?.session?.device?.trusted && 'serviceWorker' in navigator) {
+    const root = location.pathname.includes('/v07/') ? '../' : './';
+    navigator.serviceWorker.register(root + 'offline-worker.js', { scope: root, updateViaCache: 'none' })
+      .catch(error => console.warn('离线页面准备失败', error));
+  }
   classContext.classes = await storeAll(classContext.db, 'classes');
   ensureSchoolWeekControl();
   updatePickerLabels();

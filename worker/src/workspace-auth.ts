@@ -1,4 +1,5 @@
 import { hashPepperedPassword, verifyPassword, verifyPepperedPassword } from './auth';
+import { expiredVersions } from './workspace-history';
 import { generateStoryImage, ZhipuImageError } from './ai/zhipu-image';
 import { generateMathStory, ZhipuStoryError } from './ai/zhipu-story';
 import {
@@ -23,6 +24,7 @@ export type WorkspaceAuthEnv = {
   GLM_API_KEY?: string;
   MIMO_API_KEY?: string;
   WORKSPACE_ADMIN_USERNAME?: string;
+  WORKSPACE_PERSONAL_MODE?: string;
   WORKSPACE_ADMIN_PASSWORD_HASH?: string;
   WORKSPACE_SESSION_SECRET?: string;
   WORKSPACE_LICENSE_PEPPER?: string;
@@ -30,6 +32,7 @@ export type WorkspaceAuthEnv = {
 };
 
 type UserRow = {
+  local_unlock_key?: string;
   id: string;
   username: string;
   display_name: string | null;
@@ -45,6 +48,9 @@ type UserRow = {
 type SessionUser = UserRow & {
   session_id: string;
   session_expires_at: string;
+  device_name: string;
+  trusted: number;
+  activity_at: string;
 };
 
 type LicenseRow = {
@@ -61,6 +67,7 @@ type LicenseRow = {
 };
 
 type SyncSnapshotRow = {
+  purpose?: string;
   user_id: string;
   revision: number;
   cipher_version: number;
@@ -347,22 +354,33 @@ async function authorization(env: WorkspaceAuthEnv, user: UserRow) {
   return { authorized: false, plan: latest?.plan || null, expiresAt: latest?.expires_at || null };
 }
 
-async function createSession(request: Request, env: WorkspaceAuthEnv, userId: string): Promise<string> {
+function deviceLabel(request: Request) {
+  const agent = request.headers.get('User-Agent') || '';
+  const platform = ['iPhone', 'iPad', 'Android', 'Windows', 'Macintosh', 'Linux'].find(p => agent.includes(p));
+  const browser = ['Edg', 'Firefox', 'Chrome', 'Safari'].find(b => agent.includes(b + '/'));
+  return [platform || '浏览器', browser === 'Edg' ? 'Edge' : browser].filter(Boolean).join(' · ');
+}
+
+async function createSession(env: WorkspaceAuthEnv, userId: string, passwordHash: string, request: Request, trusted = false) {
   const token = randomToken();
   const timestamp = nowIso();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
-  await env.AUTH_DB.prepare(`
-    INSERT INTO sessions (id, token_hash, user_id, created_at, last_seen_at, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?)
+  const created = await env.AUTH_DB.prepare(`
+    INSERT INTO sessions (id, token_hash, user_id, created_at, last_seen_at, expires_at, device_name, trusted, activity_at)
+    SELECT ?, ?, id, ?, ?, ?, ?, ?, ? FROM users WHERE id = ? AND password_hash = ? AND status = 'active'
   `).bind(
     crypto.randomUUID(),
     await hmac(token, env.WORKSPACE_SESSION_SECRET || ''),
-    userId,
     timestamp,
     timestamp,
     expiresAt,
+    deviceLabel(request),
+    trusted ? 1 : 0,
+    timestamp,
+    userId,
+    passwordHash,
   ).run();
-  return token;
+  return created.meta.changes ? token : null;
 }
 
 async function resolveSession(request: Request, env: WorkspaceAuthEnv): Promise<SessionUser | null> {
@@ -373,6 +391,7 @@ async function resolveSession(request: Request, env: WorkspaceAuthEnv): Promise<
     SELECT
       users.*,
       sessions.id AS session_id,
+      sessions.device_name, sessions.trusted, sessions.activity_at,
       sessions.expires_at AS session_expires_at
     FROM sessions
     JOIN users ON users.id = sessions.user_id
@@ -387,10 +406,21 @@ async function resolveSession(request: Request, env: WorkspaceAuthEnv): Promise<
   return user;
 }
 
+function deviceState(user: SessionUser) {
+  const idleMinutes = user.trusted ? 15 : 5;
+  const lockAt = Date.parse(user.activity_at) + idleMinutes * 60000;
+  return {
+    id: user.session_id, name: user.device_name, trusted: Boolean(user.trusted),
+    idleMinutes, lockAt, locked: Date.now() >= lockAt, expiresAt: user.session_expires_at,
+  };
+}
+
 async function sessionPayload(env: WorkspaceAuthEnv, user: SessionUser | UserRow) {
   return {
     ok: true,
     authenticated: true,
+    personal: env.WORKSPACE_PERSONAL_MODE === 'true' && user.role === 'admin',
+    device: 'session_id' in user ? deviceState(user) : undefined,
     ...(await authorization(env, user)),
     user: publicUser(user),
   };
@@ -424,12 +454,13 @@ async function auditStatement(
 
 async function requireSession(request: Request, env: WorkspaceAuthEnv): Promise<SessionUser | Response> {
   const user = await resolveSession(request, env);
+  if (user && deviceState(user).locked) return failure(request, 423, '请先解锁设备。', 'DEVICE_LOCKED');
   return user || failure(request, 401, '请先登录。', 'AUTH_REQUIRED');
 }
 
 async function requireAdmin(request: Request, env: WorkspaceAuthEnv): Promise<SessionUser | Response> {
-  const user = await resolveSession(request, env);
-  if (!user) return failure(request, 401, '请先登录管理员账号。', 'AUTH_REQUIRED');
+  const user = await requireSession(request, env);
+  if (isResponse(user)) return user;
   if (user.role !== 'admin') return failure(request, 403, '没有管理员权限。', 'ADMIN_REQUIRED');
   if (user.must_change_password) {
     return failure(request, 403, '首次登录请先修改管理员初始密码。', 'PASSWORD_CHANGE_REQUIRED');
@@ -455,6 +486,7 @@ function isResponse(value: SessionUser | Response): value is Response {
 }
 
 async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<Response> {
+  if (env.WORKSPACE_PERSONAL_MODE === 'true') return failure(request, 403, '个人工作台已关闭公开注册。', 'PERSONAL_MODE');
   if (!(await checkRateLimit(request, env, 'register', 8, 15 * 60_000))) {
     return failure(request, 429, '注册尝试过于频繁，请15分钟后再试。', 'RATE_LIMITED');
   }
@@ -527,7 +559,8 @@ async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<
   }
   const user = await env.AUTH_DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<UserRow>();
   if (!user) return failure(request, 409, '授权码刚刚已被使用，请联系管理员。', 'LICENSE_ALREADY_USED');
-  const token = await createSession(request, env, userId);
+  const token = await createSession(env, userId, passwordHash, request);
+  if (!token) return failure(request, 409, '账号状态已变化，请重新登录。', 'SESSION_CHANGED');
   return json(request, {
     ...(await sessionPayload(env, user)),
     message: '注册成功，已为你开通授权版。',
@@ -538,7 +571,7 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   if (!(await checkRateLimit(request, env, 'login', 12, 15 * 60_000))) {
     return failure(request, 429, '登录尝试过于频繁，请15分钟后再试。', 'RATE_LIMITED');
   }
-  let input: { username?: string; password?: string };
+  let input: { username?: string; password?: string; trusted?: string };
   try {
     input = await bodyJson(request);
   } catch {
@@ -561,12 +594,13 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   let passwordHash = user.password_hash;
   if (passwordHashNeedsUpgrade(passwordHash)) {
     passwordHash = await hashWorkspacePassword(password, env);
-    statements.push(env.AUTH_DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
-      .bind(passwordHash, timestamp, user.id));
+    statements.push(env.AUTH_DB.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ? AND password_hash = ?')
+      .bind(passwordHash, timestamp, user.id, user.password_hash));
   }
   await env.AUTH_DB.batch(statements);
   const loggedIn = { ...user, password_hash: passwordHash, last_login_at: timestamp };
-  const token = await createSession(request, env, user.id);
+  const token = await createSession(env, user.id, passwordHash, request, input.trusted === 'on');
+  if (!token) return failure(request, 409, '账号状态已变化，请重新登录。', 'SESSION_CHANGED');
   return json(request, await sessionPayload(env, loggedIn), 200, {
     'Set-Cookie': sessionCookie(request, token),
   });
@@ -594,14 +628,122 @@ async function handleChangePassword(request: Request, env: WorkspaceAuthEnv): Pr
   }
   const passwordHash = await hashWorkspacePassword(newPassword, env);
   const timestamp = nowIso();
-  await env.AUTH_DB.batch([
+  const [change] = await env.AUTH_DB.batch([
     env.AUTH_DB.prepare(`
-      UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?
-    `).bind(passwordHash, timestamp, user.id),
+      UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ? AND password_hash = ?
+    `).bind(passwordHash, timestamp, user.id, user.password_hash),
     env.AUTH_DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id <> ?').bind(user.id, user.session_id),
     await auditStatement(request, env, user.id, 'user.password_changed', 'user', user.id),
   ]);
+  if (!change.meta.changes) return failure(request, 409, '请重新登录。', 'SESSION_CHANGED');
   return json(request, { ok: true, message: '密码已修改，其他设备上的登录已经退出。' });
+}
+
+// Outer protection for the device key cache and local-only records on sign-out.
+// This credential never encrypts a cloud snapshot.
+async function localUnlockKey(request: Request, env: WorkspaceAuthEnv) {
+  const user = await requireSession(request, env);
+  if (isResponse(user)) return user;
+  if (user.must_change_password) return failure(request, 403, '请先修改初始密码。', 'CHANGE_REQUIRED');
+  if (user.local_unlock_key) return json(request, { ok: true, userId: user.id, key: user.local_unlock_key });
+  const row = await env.AUTH_DB.prepare(`
+    UPDATE users SET local_unlock_key = COALESCE(local_unlock_key, ?)
+    WHERE id = ? RETURNING local_unlock_key
+  `).bind(randomToken(), user.id).first<{ local_unlock_key: string }>();
+  return json(request, { ok: true, userId: user.id, key: row?.local_unlock_key });
+}
+
+async function confirmPassword(request: Request, env: WorkspaceAuthEnv, issueCode: boolean) {
+  const user = await resolveSession(request, env);
+  if (!user) return failure(request, 401, '请重新登录。', 'AUTH_REQUIRED');
+  if (user.must_change_password && issueCode) return failure(request, 403, '请先修改初始密码。', 'CHANGE_REQUIRED');
+  if (!(await checkRateLimit(request, env, 'verify:' + user.id, 8, 15 * 60_000))) {
+    return failure(request, 429, '请在15分钟后重试。', 'RATE_LIMITED');
+  }
+  const input = await bodyJson<{ currentPassword?: string }>(request).catch(() => null);
+  const password = String(input?.currentPassword || '');
+  if (!password || password.length > 72 || !(await verifyWorkspacePassword(password, user.password_hash, env))) {
+    return failure(request, 401, '当前密码不正确。', 'CURRENT_PASSWORD_INVALID');
+  }
+  if (!issueCode) {
+    await env.AUTH_DB.prepare('UPDATE sessions SET activity_at = ? WHERE id = ?').bind(nowIso(), user.session_id).run();
+    return json(request, { ok: true, userId: user.id });
+  }
+  const code = 'LOGIN-' + randomToken(24);
+  const hash = await hmac('login-recovery:' + user.id + ':' + code, env.WORKSPACE_PASSWORD_PEPPER!);
+  const updated = await env.AUTH_DB.prepare(
+    'UPDATE users SET recovery_hash = ? WHERE id = ? AND password_hash = ? AND status = ?'
+  ).bind(hash, user.id, user.password_hash, 'active').run();
+  if (!updated.meta.changes) return failure(request, 409, '请重新登录。', 'SESSION_CHANGED');
+  return json(request, { ok: true, code });
+}
+
+async function handleDevices(request: Request, env: WorkspaceAuthEnv, path: string) {
+  const user = await requireSession(request, env);
+  if (isResponse(user)) return user;
+  if (path === '/auth/activity' && request.method === 'POST') {
+    const active = nowIso();
+    await env.AUTH_DB.prepare('UPDATE sessions SET activity_at = ? WHERE id = ?')
+      .bind(active, user.session_id).run();
+    return json(request, { ok: true, device: deviceState({ ...user, activity_at: active }) });
+  }
+  if (path === '/auth/devices' && request.method === 'GET') {
+    const devices = await env.AUTH_DB.prepare(`
+      SELECT id, device_name AS name, trusted, last_seen_at AS lastSeen, expires_at AS expiresAt
+      FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC
+    `).bind(user.id, nowIso()).all();
+    return json(request, { ok: true, current: user.session_id, devices: devices.results });
+  }
+  if (path !== '/auth/devices' || request.method !== 'POST') return failure(request, 404, '接口不存在。', 'NOT_FOUND');
+  const data = await bodyJson<{ action: string; id: string; name?: string; trusted?: boolean; password?: string }>(request).catch(() => null);
+  if (!data?.id) return failure(request, 400, '请选择设备。', 'INVALID_DEVICE');
+  if (data.action === 'revoke' && data.id !== user.session_id) {
+    await env.AUTH_DB.prepare('DELETE FROM sessions WHERE id = ? AND user_id = ?').bind(data.id, user.id).run();
+    return json(request, { ok: true });
+  }
+  if (data.action !== 'update' || data.id !== user.session_id || typeof data.trusted !== 'boolean') {
+    return failure(request, 400, '仅可修改本机设置。', 'INVALID_DEVICE');
+  }
+  if (data.trusted && !user.trusted) {
+    if (!await checkRateLimit(request, env, 'verify:' + user.id, 8, 15 * 60_000)) {
+      return failure(request, 429, '请在15分钟后重试。', 'RATE_LIMITED');
+    }
+    if (!data.password || !await verifyWorkspacePassword(data.password, user.password_hash, env)) {
+      return failure(request, 401, '密码不正确。', 'CURRENT_PASSWORD_INVALID');
+    }
+  }
+  const name = String(data.name || '').trim().slice(0, 36) || deviceLabel(request);
+  await env.AUTH_DB.prepare('UPDATE sessions SET trusted = ?, device_name = ?, activity_at = ? WHERE id = ?')
+    .bind(data.trusted ? 1 : 0, name, nowIso(), user.session_id).run();
+  return json(request, { ok: true });
+}
+
+async function recoverAccount(request: Request, env: WorkspaceAuthEnv) {
+  if (!(await checkRateLimit(request, env, 'account-recovery', 8, 15 * 60_000))) {
+    return failure(request, 429, '请在15分钟后重试。', 'RATE_LIMITED');
+  }
+  const input = await bodyJson<{ username?: string; code?: string; newPassword?: string }>(request).catch(() => null);
+  const username = normalizeUsername(input?.username);
+  const password = String(input?.newPassword || '');
+  const code = String(input?.code || '').trim();
+  if (!validPassword(password)) return failure(request, 400, '新密码需为8至72位，包含文字或字母和数字。', 'INVALID_PASSWORD');
+  const invalid = () => failure(request, 400, '账号或找回码无效，请检查是否已使用或更换。', 'INVALID_RECOVERY');
+  if (!validUsername(username) || !/^LOGIN-[A-Za-z0-9_-]{32}$/.test(code)) return invalid();
+  const user = await env.AUTH_DB.prepare('SELECT id FROM users WHERE username = ? AND status = ?')
+    .bind(username, 'active').first<{ id: string }>();
+  const userId = user?.id || '';
+  const hash = await hmac('login-recovery:' + userId + ':' + code, env.WORKSPACE_PASSWORD_PEPPER!);
+  const passwordHash = await hashWorkspacePassword(password, env);
+  // Consume once and invalidate sessions in the same transaction, including concurrent retries.
+  const [result] = await env.AUTH_DB.batch([
+    env.AUTH_DB.prepare(`UPDATE users SET password_hash = ?, recovery_hash = NULL,
+      must_change_password = 0, updated_at = ? WHERE id = ? AND recovery_hash = ? AND status = 'active'`)
+      .bind(passwordHash, nowIso(), userId, hash),
+    env.AUTH_DB.prepare(`DELETE FROM sessions WHERE user_id = ? AND EXISTS
+      (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)`).bind(userId, userId, passwordHash),
+  ]);
+  if (!result.meta.changes) return invalid();
+  return json(request, { ok: true, message: '密码已重设。请重新登录并生成新的账号找回码。' });
 }
 
 async function handleUpdateProfile(request: Request, env: WorkspaceAuthEnv): Promise<Response> {
@@ -927,7 +1069,7 @@ async function handleAdminResetPassword(
   if (user.role === 'admin') return failure(request, 400, '管理员密码请在账号页自行修改。', 'ADMIN_PROTECTED');
   await env.AUTH_DB.batch([
     env.AUTH_DB.prepare(`
-      UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = ? WHERE id = ?
+      UPDATE users SET password_hash = ?, recovery_hash = NULL, must_change_password = 1, updated_at = ? WHERE id = ?
     `).bind(await hashWorkspacePassword(newPassword, env), nowIso(), user.id),
     env.AUTH_DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     await auditStatement(request, env, admin.id, 'user.password_reset', 'user', user.id),
@@ -1132,7 +1274,10 @@ async function handleSyncDownload(request: Request, env: WorkspaceAuthEnv): Prom
   if (!env.WORKSPACE_SYNC) {
     return failure(request, 503, '加密云同步存储尚未配置。', 'SYNC_NOT_CONFIGURED');
   }
-  const row = await syncRow(env, user.id);
+  const revision = new URL(request.url).searchParams.get('revision');
+  const row = revision === null ? await syncRow(env, user.id)
+    : await env.AUTH_DB.prepare('SELECT * FROM workspace_sync_history WHERE user_id = ? AND revision = ?')
+      .bind(user.id, revision).first<SyncSnapshotRow>();
   if (!row) return failure(request, 404, '当前账号还没有云端加密数据。', 'SYNC_NOT_FOUND');
   const object = await env.WORKSPACE_SYNC.get(row.payload_key);
   if (!object) return failure(request, 503, '云端密文暂时无法读取，请稍后重试。', 'SYNC_PAYLOAD_MISSING');
@@ -1153,6 +1298,29 @@ async function handleSyncDownload(request: Request, env: WorkspaceAuthEnv): Prom
   });
 }
 
+async function handleSyncHistory(request: Request, env: WorkspaceAuthEnv) {
+  const user = await requireAuthorizedSession(request, env);
+  if (isResponse(user)) return user;
+  const { results } = await env.AUTH_DB.prepare(`
+    SELECT revision, updated_at AS updatedAt, payload_size AS size, purpose
+    FROM workspace_sync_history WHERE user_id = ? ORDER BY revision DESC
+  `).bind(user.id).all();
+  return json(request, { ok: true, versions: results });
+}
+
+async function pruneHistory(env: WorkspaceAuthEnv, userId: string) {
+  const { results } = await env.AUTH_DB.prepare(`
+    SELECT revision, updated_at, payload_key, purpose FROM workspace_sync_history
+    WHERE user_id = ? ORDER BY revision DESC
+  `).bind(userId).all<{ revision: number; updated_at: string; payload_key: string; purpose: string }>();
+  const expired = expiredVersions(results).slice(0, 30);
+  if (!expired.length) return;
+  await env.WORKSPACE_SYNC!.delete(expired.map(item => item.payload_key));
+  await env.AUTH_DB.batch(expired.map(item => env.AUTH_DB.prepare(
+    'DELETE FROM workspace_sync_history WHERE user_id = ? AND revision = ?'
+  ).bind(userId, item.revision)));
+}
+
 async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promise<Response> {
   const user = await requireAuthorizedSession(request, env);
   if (isResponse(user)) return user;
@@ -1168,6 +1336,8 @@ async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promis
   }
   let input: {
     baseRevision?: number;
+    userId?: string;
+    purpose?: string;
     deviceId?: string;
     encrypted?: {
       cipherVersion?: number;
@@ -1182,6 +1352,8 @@ async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promis
     return failure(request, 400, '同步数据格式不正确。', 'SYNC_INVALID_REQUEST');
   }
   const baseRevision = Number(input.baseRevision);
+  if (input.userId && input.userId !== user.id) return failure(request, 409, '账号已切换，请刷新。', 'SESSION_CHANGED');
+  const purpose = input.purpose === 'checkpoint' || input.purpose === 'archive' ? input.purpose : 'auto';
   const encrypted = input.encrypted;
   const iv = String(encrypted?.iv || '');
   const ciphertext = String(encrypted?.ciphertext || '');
@@ -1222,22 +1394,22 @@ async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promis
       writeResult = await env.AUTH_DB.prepare(`
         UPDATE workspace_sync_snapshots SET
           revision = ?, cipher_version = 1, algorithm = 'AES-GCM', payload_key = ?,
-          payload_size = ?, payload_sha256 = ?, updated_at = ?, updated_by = ?
-        WHERE user_id = ? AND revision = ?
+          payload_size = ?, payload_sha256 = ?, updated_at = ?, updated_by = ?, purpose = ?
+        WHERE user_id = ? AND revision = ? RETURNING revision
       `).bind(
-        nextRevision, payloadKey, payload.length, checksum, timestamp, deviceId,
+        nextRevision, payloadKey, payload.length, checksum, timestamp, deviceId, purpose,
         user.id, currentRevision,
-      ).run();
+      ).first();
     } else {
       writeResult = await env.AUTH_DB.prepare(`
         INSERT INTO workspace_sync_snapshots (
           user_id, revision, cipher_version, algorithm, payload_key,
-          payload_size, payload_sha256, updated_at, updated_by
-        ) VALUES (?, ?, 1, 'AES-GCM', ?, ?, ?, ?, ?)
-        ON CONFLICT(user_id) DO NOTHING
-      `).bind(user.id, nextRevision, payloadKey, payload.length, checksum, timestamp, deviceId).run();
+          payload_size, payload_sha256, updated_at, updated_by, purpose
+        ) VALUES (?, ?, 1, 'AES-GCM', ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO NOTHING RETURNING revision
+      `).bind(user.id, nextRevision, payloadKey, payload.length, checksum, timestamp, deviceId, purpose).first();
     }
-    if ((writeResult.meta.changes || 0) !== 1) {
+    if (!writeResult) {
       await env.WORKSPACE_SYNC.delete(payloadKey);
       const latest = await syncRow(env, user.id);
       return json(request, {
@@ -1248,12 +1420,15 @@ async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promis
       }, 409);
     }
   } catch (error) {
-    await env.WORKSPACE_SYNC.delete(payloadKey);
-    throw error;
+    // A lost database response may follow a committed write. Never delete a referenced snapshot.
+    const saved = await env.AUTH_DB.prepare('SELECT payload_key FROM workspace_sync_history WHERE user_id = ? AND revision = ?')
+      .bind(user.id, nextRevision).first<{ payload_key: string }>();
+    if (saved?.payload_key !== payloadKey) {
+      await env.WORKSPACE_SYNC.delete(payloadKey);
+      throw error;
+    }
   }
-  if (current?.payload_key && current.payload_key !== payloadKey) {
-    await env.WORKSPACE_SYNC.delete(current.payload_key).catch(() => undefined);
-  }
+  await pruneHistory(env, user.id).catch(error => console.error('History cleanup failed', error));
   try {
     await (await auditStatement(request, env, user.id, 'sync.encrypted_snapshot_uploaded', 'user', user.id, {
       revision: nextRevision,
@@ -1263,8 +1438,10 @@ async function handleSyncUpload(request: Request, env: WorkspaceAuthEnv): Promis
     // 审计失败不能让已经成功保存的密文快照被误报为失败。
     console.error('Encrypted sync audit failed', error);
   }
-  const row = await syncRow(env, user.id);
-  return json(request, { ok: true, ...(publicSyncState(row)) });
+  return json(request, {
+    ok: true, enabled: true, revision: nextRevision, updatedAt: timestamp,
+    cipherVersion, algorithm, size: payload.length, checksum,
+  });
 }
 
 export async function handleWorkspaceRequest(
@@ -1288,6 +1465,12 @@ export async function handleWorkspaceRequest(
   }
 
   try {
+    if (url.pathname === `${API_PREFIX}/mode` && request.method === 'GET') {
+      return json(request, { personal: env.WORKSPACE_PERSONAL_MODE === 'true' });
+    }
+    if ([`${API_PREFIX}/auth/devices`, `${API_PREFIX}/auth/activity`].includes(url.pathname)) {
+      return handleDevices(request, env, url.pathname.slice(API_PREFIX.length));
+    }
     if (url.pathname === `${API_PREFIX}/auth/session` && request.method === 'GET') {
       const user = await resolveSession(request, env);
       return user
@@ -1296,6 +1479,10 @@ export async function handleWorkspaceRequest(
     }
     if (url.pathname === `${API_PREFIX}/auth/register` && request.method === 'POST') return handleRegister(request, env);
     if (url.pathname === `${API_PREFIX}/auth/login` && request.method === 'POST') return handleLogin(request, env);
+    if (url.pathname === `${API_PREFIX}/auth/verify-password` && request.method === 'POST') return confirmPassword(request, env, false);
+    if (url.pathname === `${API_PREFIX}/auth/local-unlock` && request.method === 'POST') return localUnlockKey(request, env);
+    if (url.pathname === `${API_PREFIX}/auth/recovery-code` && request.method === 'POST') return confirmPassword(request, env, true);
+    if (url.pathname === `${API_PREFIX}/auth/recover` && request.method === 'POST') return recoverAccount(request, env);
     if (url.pathname === `${API_PREFIX}/auth/change-password` && request.method === 'POST') return handleChangePassword(request, env);
     if (url.pathname === `${API_PREFIX}/auth/profile` && request.method === 'POST') return handleUpdateProfile(request, env);
     if (url.pathname === `${API_PREFIX}/auth/renew` && request.method === 'POST') return handleRenew(request, env);
@@ -1310,6 +1497,7 @@ export async function handleWorkspaceRequest(
       return json(request, { ok: true }, 200, { 'Set-Cookie': clearSessionCookie(request) });
     }
     if (url.pathname === `${API_PREFIX}/sync/status` && request.method === 'GET') return handleSyncStatus(request, env);
+    if (url.pathname === `${API_PREFIX}/sync/history` && request.method === 'GET') return handleSyncHistory(request, env);
     if (url.pathname === `${API_PREFIX}/sync/snapshot` && request.method === 'GET') return handleSyncDownload(request, env);
     if (url.pathname === `${API_PREFIX}/sync/snapshot` && request.method === 'PUT') return handleSyncUpload(request, env);
     if (url.pathname === `${API_PREFIX}/admin/overview` && request.method === 'GET') return handleAdminOverview(request, env);

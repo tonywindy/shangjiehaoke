@@ -1,7 +1,9 @@
 import { workspaceApi as api } from './api-client.js';
 import {
   encryptedSyncManager,
+  signOut,
   formatRecoveryCode,
+  generateRecoveryCode,
   validateRecoveryCode,
 } from './encrypted-sync.js';
 
@@ -13,6 +15,17 @@ const toast = document.getElementById('profileToast');
 const onboardingCard = document.getElementById('onboardingCard');
 let currentSession = null;
 const syncManager = encryptedSyncManager();
+const historyButton = document.getElementById('historyButton');
+const archiveButton = document.getElementById('archiveButton');
+const historyDialog = document.getElementById('historyDialog');
+const historyVersion = document.getElementById('historyVersion');
+const historySummary = document.getElementById('historySummary');
+const previewHistory = document.getElementById('previewHistory');
+const restoreHistory = document.getElementById('restoreHistory');
+const oldCode = document.getElementById('oldCode');
+const verifyPassword = document.getElementById('verifyPassword');
+const syncError = document.getElementById('syncError');
+let selectedPreview;
 const syncStatus = document.getElementById('syncStatus');
 const syncDeviceState = document.getElementById('syncDeviceState');
 const syncCloudState = document.getElementById('syncCloudState');
@@ -34,6 +47,7 @@ const recoverySavedConfirm = document.getElementById('recoverySavedConfirm');
 const syncDialogSummary = document.getElementById('syncDialogSummary');
 const syncDialogPrimary = document.getElementById('syncDialogPrimary');
 let syncDialogMode = '';
+let rotating = false;
 let generatedRecoveryCode = '';
 
 const planLabels = { authorized: '旧版会员', yearly: '一年会员', permanent: '长期会员', admin: '管理员' };
@@ -88,6 +102,8 @@ function renderSyncStatus(status) {
   enterRecoveryCode.hidden = !status.enabled || (status.deviceReady && !recoveryIssue);
   enterRecoveryCode.textContent = status.deviceReady ? '更新恢复码' : '输入恢复码';
   syncNowButton.hidden = !status.enabled || !status.deviceReady;
+  historyButton.hidden = syncNowButton.hidden;
+  archiveButton.hidden = syncNowButton.hidden;
   showRecoveryCode.hidden = !status.enabled || !status.deviceReady;
   rotateRecoveryCode.hidden = !status.enabled || !status.deviceReady;
   syncCloudState.textContent = status.enabled ? `已有加密数据 · 版本 ${status.revision}` : '尚未开启';
@@ -107,7 +123,7 @@ function renderSyncStatus(status) {
     syncMessage.textContent = local.error || '同步暂时失败，本机数据不受影响。';
   } else {
     setSyncStatus('已加密同步', 'ready');
-    syncMessage.textContent = '这台设备已经获得解密授权。之后联网时会自动上传和接收加密数据。';
+    syncMessage.textContent = '这台设备已获得解密授权，联网后将自动同步。';
   }
 }
 
@@ -125,6 +141,10 @@ async function refreshSyncStatus() {
 
 function resetSyncDialog() {
   generatedRecoveryCode = '';
+  recoveryCodeOutput.textContent = '';
+  verifyPassword.value = '';
+  document.getElementById('verifyWrap').hidden = true;
+  syncError.hidden = true;
   recoveryCodeInput.value = '';
   recoveryInputWrap.hidden = true;
   recoveryOutput.hidden = true;
@@ -146,7 +166,7 @@ function openSyncDialog(mode) {
     kicker.textContent = '首次开启';
     title.textContent = '生成恢复码并开启同步';
     copy.textContent = '系统会用新恢复码加密当前电脑里的全部班级数据。恢复码不会上传，请务必自行保存。';
-    syncDialogPrimary.textContent = '生成并开启';
+    syncDialogPrimary.textContent = '生成恢复码';
   } else if (mode === 'restore') {
     kicker.textContent = '新设备恢复';
     title.textContent = '输入原来的恢复码';
@@ -157,60 +177,86 @@ function openSyncDialog(mode) {
   } else if (mode === 'show') {
     kicker.textContent = '请妥善保管';
     title.textContent = '当前账号的恢复码';
-    copy.textContent = '它可以在新电脑上解密你的云端数据，请不要发送给无关人员。';
-    recoveryOutput.hidden = false;
-    syncDialogPrimary.textContent = '完成';
-    syncManager.getRecoveryCode().then((code) => {
-      generatedRecoveryCode = code;
-      recoveryCodeOutput.textContent = code;
-    });
+    copy.textContent = '验证当前登录密码后，可查看本设备保存的数据恢复码。';
+    document.getElementById('verifyWrap').hidden = false;
+    syncDialogPrimary.textContent = '验证并查看';
   } else if (mode === 'rotate') {
     kicker.textContent = '安全操作';
     title.textContent = '更换恢复码';
-    copy.textContent = '云端数据会立即改用新恢复码加密。其他电脑下次同步时，需要输入新的恢复码。';
+    document.getElementById('verifyWrap').hidden = false;
+    copy.textContent = '请先保存旧恢复码，历史版本仍需要它解密。新版本将使用新码，其他设备需重新输入。';
     syncDialogPrimary.textContent = '确认更换';
   }
   syncDialog.showModal();
 }
 
-function showGeneratedCode(result, title = '恢复码已经生成') {
+function showGeneratedCode() {
+  rotating = syncDialogMode === 'rotate';
   syncDialogMode = 'generated';
-  generatedRecoveryCode = result.recoveryCode;
-  document.getElementById('syncDialogKicker').textContent = '只显示给你';
-  document.getElementById('syncDialogTitle').textContent = title;
-  document.getElementById('syncDialogCopy').textContent = '请复制到密码管理器、私人笔记或打印保存。平台无法替你找回这组恢复码。';
-  recoveryInputWrap.hidden = true;
+  generatedRecoveryCode = generateRecoveryCode();
+  document.getElementById('syncDialogTitle').textContent = '先保存数据恢复码';
+  document.getElementById('syncDialogCopy').textContent = '请将新码保存到密码管理器。确认后才会用它加密并上传当前所有班级。';
   recoveryOutput.hidden = false;
-  recoveryCodeOutput.textContent = result.recoveryCode;
+  recoveryCodeOutput.textContent = generatedRecoveryCode;
   recoveryConfirmWrap.hidden = false;
-  syncDialogSummary.hidden = false;
-  syncDialogSummary.textContent = `已加密：${result.summary.classes} 个班级、${result.summary.students} 名学生、${result.summary.homeworks} 次作业和 ${result.summary.judgements} 条学情判断。`;
-  syncDialogPrimary.textContent = '我已保存，完成';
+  syncDialogPrimary.textContent = rotating ? '已保存，确认更换' : '已保存，开启同步';
+  syncDialogPrimary.dataset.label = syncDialogPrimary.textContent;
   syncDialogPrimary.disabled = true;
 }
 
 async function handleSyncDialogPrimary() {
-  if (syncDialogMode === 'show') {
+  if (syncDialogMode === 'revealed') {
     syncDialog.close();
     return;
   }
   if (syncDialogMode === 'generated') {
     if (!recoverySavedConfirm.checked) return;
-    syncDialog.close();
-    await refreshSyncStatus();
+    const code = generatedRecoveryCode;
+    const rotate = rotating;
+    setSyncButtonBusy(syncDialogPrimary, true, '正在加密…');
+    recoverySavedConfirm.disabled = true;
+    try {
+      await syncManager.exclusive(() => rotate ? syncManager.rotateRecoveryCode(code) : syncManager.enable(code));
+      syncDialog.close();
+      await refreshSyncStatus();
+      notify(rotate ? '新恢复码已生效。' : '已开启加密同步。');
+    } catch (error) {
+      syncError.hidden = false;
+      syncError.textContent = error.message;
+    } finally {
+      recoverySavedConfirm.disabled = false;
+      setSyncButtonBusy(syncDialogPrimary, false, '');
+    }
     return;
   }
   setSyncButtonBusy(syncDialogPrimary, true, syncDialogMode === 'restore' ? '正在解密…' : '正在加密…');
   try {
-    if (syncDialogMode === 'enable') {
-      showGeneratedCode(await syncManager.enable());
+    syncError.hidden = true;
+    if (['show', 'rotate'].includes(syncDialogMode)) {
+      const verified = await api('/auth/verify-password', {
+        method: 'POST', body: JSON.stringify({ currentPassword: verifyPassword.value }),
+      });
+      if (verified.userId !== currentSession.user.id || !syncDialog.open) throw new Error('请重新验证。');
+      verifyPassword.value = '';
+    }
+    if (syncDialogMode === 'show') {
+      const code = await syncManager.getRecoveryCode();
+      if (!syncDialog.open || syncDialogMode !== 'show') return;
+      generatedRecoveryCode = code;
+      recoveryCodeOutput.textContent = generatedRecoveryCode;
+      recoveryOutput.hidden = false;
+      document.getElementById('verifyWrap').hidden = true;
+      syncDialogMode = 'revealed';
+      syncDialogPrimary.dataset.label = '完成';
+    } else if (syncDialogMode === 'enable') {
+      showGeneratedCode();
     } else if (syncDialogMode === 'restore') {
       if (!validateRecoveryCode(recoveryCodeInput.value)) throw new Error('请输入完整的32位恢复码。');
-      const result = await syncManager.restore(recoveryCodeInput.value);
+      const result = await syncManager.exclusive(() => syncManager.restore(recoveryCodeInput.value));
       syncDialogMode = 'restored';
       recoveryInputWrap.hidden = true;
       document.getElementById('syncDialogTitle').textContent = '数据已经安全恢复';
-      document.getElementById('syncDialogCopy').textContent = '这台电脑以后会自动加密同步，不需要再次输入恢复码。';
+      document.getElementById('syncDialogCopy').textContent = '这台电脑将自动同步，主动退出账号后需再次输入恢复码。';
       syncDialogSummary.hidden = false;
       syncDialogSummary.textContent = `已恢复：${result.summary.classes} 个班级、${result.summary.students} 名学生、${result.summary.homeworks} 次作业和 ${result.summary.judgements} 条学情判断。`;
       syncDialogPrimary.dataset.label = '完成并刷新';
@@ -219,10 +265,13 @@ async function handleSyncDialogPrimary() {
     } else if (syncDialogMode === 'restored') {
       location.reload();
     } else if (syncDialogMode === 'rotate') {
-      showGeneratedCode(await syncManager.rotateRecoveryCode(), '新的恢复码已经生效');
+      document.getElementById('verifyWrap').hidden = true;
+      showGeneratedCode();
     }
   } catch (error) {
-    notify(error.message || '操作没有完成。');
+    syncError.hidden = false;
+    syncError.textContent = error.message || '操作没有完成。';
+    if (syncDialogMode === 'rotate') document.getElementById('verifyWrap').hidden = false;
     syncDialogPrimary.disabled = false;
   } finally {
     if (!['generated', 'restored'].includes(syncDialogMode)) {
@@ -293,6 +342,12 @@ function render(session) {
   guestCard.hidden = authenticated;
   profileContent.hidden = !authenticated;
   if (!authenticated) return;
+  if (session.personal) {
+    document.querySelector('.profile-meta').firstElementChild.hidden = true;
+    document.getElementById('profileStatus').parentElement.hidden = true;
+    document.getElementById('profileExpiry').parentElement.hidden = true;
+    document.querySelector('.identity-head p').textContent = '个人工作台';
+  }
   cacheTeacherName(session);
   const name = teacherName(session);
   document.getElementById('profileAvatar').textContent = name.slice(0, 1).toUpperCase();
@@ -323,6 +378,75 @@ form.addEventListener('submit', async (event) => {
     button.textContent = '保存个人信息';
   }
 });
+
+function resetPreview() {
+  selectedPreview = null;
+  restoreHistory.disabled = true;
+  oldCode.value = '';
+  document.getElementById('oldCodeWrap').hidden = true;
+  historySummary.textContent = '预览会在本机解密。恢复时会先备份当前记录，再同步到其他设备。';
+}
+
+syncDialog.addEventListener('close', resetSyncDialog);
+window.addEventListener('pagehide', resetSyncDialog);
+historyDialog.addEventListener('close', resetPreview);
+historyVersion.onchange = resetPreview;
+document.getElementById('closeHistory').onclick = () => historyDialog.close();
+historyButton.onclick = async () => {
+  try {
+    const { versions } = await api('/sync/history');
+    const labels = { archive: '学期归档', checkpoint: '操作前备份', auto: '自动同步' };
+    historyVersion.replaceChildren();
+    for (const item of versions) {
+      const date = new Date(item.updatedAt).toLocaleString('zh-CN', { hour12: false });
+      historyVersion.add(new Option(date + ' · ' + labels[item.purpose] + ' · v' + item.revision, item.revision));
+    }
+    resetPreview();
+    historyDialog.showModal();
+  } catch (error) {
+    notify(error.message);
+  }
+};
+previewHistory.onclick = async () => {
+  previewHistory.disabled = historyVersion.disabled = restoreHistory.disabled = true;
+  historySummary.textContent = '正在解密…';
+  try {
+    selectedPreview = await syncManager.previewVersion(historyVersion.value, oldCode.value);
+    const summary = selectedPreview.summary;
+    historySummary.textContent = summary.classes + ' 个班级，' + summary.students + ' 名学生，'
+      + summary.homeworks + ' 次作业，' + summary.judgements + ' 条学情判断，'
+      + selectedPreview.snapshot.stores.notes.length + ' 条随记。';
+    restoreHistory.disabled = false;
+  } catch (error) {
+    document.getElementById('oldCodeWrap').hidden = false;
+    historySummary.textContent = error.message;
+  } finally {
+    previewHistory.disabled = historyVersion.disabled = false;
+  }
+};
+restoreHistory.onclick = async () => {
+  if (!selectedPreview || !confirm('将当前所有班级恢复至所选版本，并同步到其他设备？恢复前会自动备份当前数据。')) return;
+  restoreHistory.disabled = previewHistory.disabled = historyVersion.disabled = true;
+  historySummary.textContent = '正在备份当前数据并恢复…';
+  try {
+    await syncManager.exclusive(() => syncManager.restoreVersion(selectedPreview));
+    location.reload();
+  } catch (error) {
+    restoreHistory.disabled = previewHistory.disabled = historyVersion.disabled = false;
+    historySummary.textContent = error.message;
+  }
+};
+archiveButton.onclick = async () => {
+  archiveButton.disabled = true;
+  try {
+    await syncManager.exclusive(() => syncManager.upload({ purpose: 'archive' }));
+    notify('已加密归档，可在历史版本中查看。');
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    archiveButton.disabled = false;
+  }
+};
 
 input.addEventListener('input', () => updatePreview());
 enableCloudSync.addEventListener('click', () => openSyncDialog('enable'));
@@ -366,7 +490,7 @@ syncNowButton.addEventListener('click', async () => {
 document.getElementById('keepCloudVersion').addEventListener('click', async () => {
   if (!confirm('确定用云端版本覆盖这台电脑的班级数据吗？')) return;
   try {
-    await syncManager.useCloudVersion();
+    await syncManager.exclusive(() => syncManager.useCloudVersion());
     location.reload();
   } catch (error) {
     notify(error.message || '云端版本恢复失败。');
@@ -375,7 +499,7 @@ document.getElementById('keepCloudVersion').addEventListener('click', async () =
 document.getElementById('keepLocalVersion').addEventListener('click', async () => {
   if (!confirm('确定用这台电脑的数据覆盖云端版本吗？其他电脑下次会收到这个版本。')) return;
   try {
-    await syncManager.upload({ force: true });
+    await syncManager.exclusive(() => syncManager.upload({ force: true }));
     notify('已保留本机版本并更新云端。');
     await refreshSyncStatus();
   } catch (error) {
@@ -386,19 +510,96 @@ window.addEventListener('teacher-workspace-sync-state', () => {
   refreshSyncStatus().catch(() => undefined);
 });
 document.getElementById('profileLogout').addEventListener('click', async () => {
-  await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => null);
-  location.href = './account.html';
+  try {
+    if (await signOut()) location.replace('./account.html');
+  } catch (error) {
+    notify('退出未完成，请重试。' + error.message);
+  }
 });
 
-api('/auth/session').then((session) => {
+const deviceForm = document.getElementById('deviceForm');
+const deviceName = document.getElementById('deviceName');
+const trustedDevice = document.getElementById('trustedDevice');
+const devicePassword = document.getElementById('devicePassword');
+const deviceInfo = document.getElementById('deviceInfo');
+const deviceList = document.getElementById('deviceList');
+let currentDevice;
+
+async function loadDevices() {
+  const result = await api('/auth/devices');
+  currentDevice = result.devices.find(item => item.id === result.current);
+  if (!currentDevice) return;
+  deviceName.value = currentDevice.name;
+  trustedDevice.checked = Boolean(currentDevice.trusted);
+  devicePassword.hidden = true;
+  deviceInfo.textContent = currentDevice.trusted
+    ? '本机已信任。离线权限最长 24 小时，重新联网后核对设备状态。'
+    : '本机仅限联网使用。移除其他设备会结束其登录，离线设备重新联网后生效。';
+  deviceList.replaceChildren();
+  for (const item of result.devices) {
+    const row = document.createElement('div');
+    const label = document.createElement('span');
+    const current = currentDevice.id === item.id;
+    label.textContent = [item.name, current ? '本机' : '', item.trusted ? '可信' : '普通', formatSyncTime(item.lastSeen)].filter(Boolean).join(' · ');
+    row.append(label);
+    if (!current) {
+      const remove = document.createElement('button');
+      remove.className = 'profile-button quiet';
+      remove.textContent = '移除';
+      remove.onclick = async () => {
+        if (!confirm('结束这台设备的登录？重新联网后将停止同步，已保存在该设备的记录仍在本地。')) return;
+        try {
+          await api('/auth/devices', { method: 'POST', body: JSON.stringify({ action: 'revoke', id: item.id }) });
+          await loadDevices();
+        } catch (error) { notify(error.message); }
+      };
+      row.append(remove);
+    }
+    deviceList.append(row);
+  }
+}
+
+trustedDevice.onchange = () => {
+  devicePassword.hidden = !trustedDevice.checked || Boolean(currentDevice?.trusted);
+  devicePassword.required = !devicePassword.hidden;
+};
+
+deviceForm.onsubmit = async event => {
+  event.preventDefault();
+  const button = deviceForm.querySelector('button');
+  button.disabled = true;
+  try {
+    await api('/auth/devices', { method: 'POST', body: JSON.stringify({
+      action: 'update', id: currentDevice.id, trusted: trustedDevice.checked,
+      name: deviceName.value, password: devicePassword.value,
+    }) });
+    if (!trustedDevice.checked) window.WorkspaceDevice.forget();
+    location.reload();
+  } catch (error) {
+    deviceInfo.textContent = error.message;
+  } finally {
+    devicePassword.value = '';
+    button.disabled = false;
+  }
+};
+
+async function initializeProfile() {
+  await window.TeacherWorkspaceAccess.ready;
+  const session = window.TeacherWorkspaceAccess.isLocalPreview
+    ? await api('/auth/session') : window.TeacherWorkspaceAccess.session;
   render(session);
-  refreshSyncStatus();
-  renderOnboarding().catch((error) => {
-    console.error(error);
-    notify('首次使用向导暂时无法读取，请刷新后重试。');
-  });
-}).catch(() => {
-  guestCard.hidden = false;
-  profileContent.hidden = true;
-  notify('暂时无法连接账号服务，请稍后重试。');
-});
+  if (!session?.authenticated) return;
+  if (session.offline) {
+    deviceForm.hidden = true;
+    deviceInfo.textContent = '离线使用中。联网后可管理设备。';
+    document.getElementById('cloudSyncCard').hidden = true;
+    document.getElementById('profileForm').hidden = true;
+    window.addEventListener('workspace-connected', () => location.reload(), { once: true });
+  } else {
+    refreshSyncStatus();
+    loadDevices().catch(error => { deviceInfo.textContent = error.message; });
+  }
+  await renderOnboarding();
+}
+
+initializeProfile().catch(() => notify('暂时无法读取个人设置。'));

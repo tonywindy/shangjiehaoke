@@ -1,3 +1,4 @@
+import { checkpointBeforeChange } from './encrypted-sync.js';
 import { createStudentMask, isAdminAiUser, runAdminAi } from './ai-client.js';
 
 let BACKUP_DB_NAME = 'shangjiehaoke-teacher-workspace-v07';
@@ -625,6 +626,7 @@ async function confirmRestore() {
   button.disabled = true;
   button.textContent = '正在恢复…';
   try {
+    await checkpointBeforeChange();
     const workspace = await readWorkspace();
     const result = pendingRestore.scope === 'current-class'
       ? await restoreCurrentClassBackup(mode, workspace)
@@ -639,7 +641,7 @@ async function confirmRestore() {
     }, 450);
   } catch (error) {
     console.error(error);
-    notify('恢复未完成，原有数据已自动回滚');
+    notify(error.message || '恢复未完成，原有数据已自动回滚');
     button.disabled = false;
     button.textContent = '确认恢复';
   }

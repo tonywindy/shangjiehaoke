@@ -12,8 +12,8 @@
   ];
   var params = new URLSearchParams(location.search);
   var forceExperience = params.get('experience') === '1';
-  var isLocalPreview = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-
+  var isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var isLocalPreview = isLocalHost && !sessionStorage.getItem('sjhk-local-auth') && !forceExperience;
   var authorized = false;
   var mode = 'experience';
   var databaseName = EXPERIENCE_DATABASE;
@@ -196,7 +196,12 @@
         getRecord(legacy, 'meta', 'scoped-migration-owner-v1'),
         getRecord(target, 'meta', 'legacy-account-migration-v1'),
         getAllRecords(target, 'classes'),
+        getRecord(target, 'meta', 'signed-out-v1'),
       ]).then(function (values) {
+        if (values[3]) {
+          location.replace(accountUrl().replace('?tab=register', '?unlock=1'));
+          return new Promise(function () {});
+        }
         var owner = values[0];
         var migrated = values[1];
         var targetClasses = values[2];
@@ -214,7 +219,7 @@
   }
 
   function introUrl() {
-    return location.pathname.indexOf('/v07/') >= 0 ? '../index.html#plans' : 'index.html#plans';
+    return location.pathname.indexOf('/v07/') >= 0 ? '../index.html#features' : 'index.html#features';
   }
 
   function accountUrl() {
@@ -231,10 +236,10 @@
     backdrop.innerHTML = '<section class="workspace-access-dialog" role="dialog" aria-modal="true" aria-labelledby="workspaceAccessTitle">' +
       '<button type="button" class="workspace-access-close" aria-label="关闭">×</button>' +
       '<span class="workspace-access-icon">钥</span>' +
-      '<p>体验版功能提示</p><h2 id="workspaceAccessTitle">此功能获得授权后开放</h2>' +
+      '<p>体验版功能提示</p><h2 id="workspaceAccessTitle">登录后使用此功能</h2>' +
       '<div class="workspace-access-copy">体验版使用12名虚拟学生，供你完整了解主要操作。导入真实班级、更多记录以及备份恢复需要获得授权。</div>' +
-      '<div class="workspace-access-actions"><button type="button" class="workspace-access-later">继续体验</button><a href="' + accountUrl() + '">使用授权码注册</a></div>' +
-      '<a class="workspace-access-compare" href="' + introUrl() + '">查看体验版与授权版区别</a>' +
+      '<div class="workspace-access-actions"><button type="button" class="workspace-access-later">继续体验</button><a href="' + accountUrl() + '">登录工作台</a></div>' +
+      '<a class="workspace-access-compare" href="' + introUrl() + '">了解工作台</a>' +
       '</section>';
     document.body.appendChild(backdrop);
     backdrop.addEventListener('click', function (event) {
@@ -296,6 +301,19 @@
     if (clearButton) clearButton.textContent = '重置体验数据';
   }
 
+  function updateConnection() {
+    const badge = document.querySelector('.workspace-access-badge');
+    if (!badge || !authorized || isLocalPreview) return;
+    const state = JSON.parse(localStorage.getItem('sjhk-e2ee-sync-state:' + accountSession.user.id) || '{}');
+    badge.textContent = accountSession.offline ? '离线 · 本机保存'
+      : state.status === 'conflict' ? '同步冲突'
+      : state.status === 'error' ? '同步异常'
+      : state.status === 'recovery-required' ? '待解锁同步'
+      : state.status === 'synced' ? '已同步'
+      : accountSession.personal ? '个人工作台' : '本机保存';
+    badge.title = '查看同步与设备设置';
+  }
+
   function mountStatus() {
     injectStyles();
     var header = document.querySelector('.top,.topbar');
@@ -308,7 +326,7 @@
       badge.textContent = isLocalPreview ? '本地测试' : isAdmin ? '管理员' : authorized ? '已授权' : mode === 'experience' ? '体验版' : mode === 'expired' ? '授权待续费' : '连接异常';
       badge.addEventListener('click', function () {
         if (authorized) {
-          location.href = location.pathname.indexOf('/v07/') >= 0 ? '../account.html' : 'account.html';
+          location.href = location.pathname.indexOf('/v07/') >= 0 ? '../profile.html' : 'profile.html';
           return;
         }
         showLocked('');
@@ -316,6 +334,7 @@
       if (title && title.nextSibling) header.insertBefore(badge, title.nextSibling);
       else header.prepend(badge);
     }
+    updateConnection();
     markLockedAreas();
     showBlockingState();
   }
@@ -426,16 +445,33 @@
         },
       });
     }
-    return fetch(workspaceSessionUrl(), { credentials: 'include', headers: { Accept: 'application/json' } })
-      .then(function (response) {
-        if (!response.ok) throw new Error('授权服务暂时不可用');
-        return response.json();
-      })
-      .then(function (session) {
-        if (!session.authenticated) return { mode: 'experience', session: session };
-        if (session.authorized && !session.user.mustChangePassword) return { mode: 'authorized', session: session };
-        return { mode: 'expired', session: session };
+    return loadSession();
+  }
+
+  async function loadSession() {
+    var session;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+    try {
+      const response = await fetch(isLocalHost ? '/api/workspace/auth/session' : workspaceSessionUrl(), {
+        credentials: 'include', headers: { Accept: 'application/json' }, signal: controller.signal,
       });
+      if (response.status === 401 || response.status === 403) window.WorkspaceDevice.forget();
+      if (!response.ok) throw new Error('授权服务暂时不可用');
+      session = await response.json();
+    } catch (error) {
+      session = window.WorkspaceDevice.offlineSession();
+      if (!session) throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!session.authenticated) {
+      window.WorkspaceDevice.forget();
+      return { mode: 'experience', session };
+    }
+    await window.WorkspaceDevice.observe(session);
+    if (session.authorized && !session.user.mustChangePassword) return { mode: 'authorized', session };
+    return { mode: 'expired', session };
   }
 
   var ready = resolveAuthorization()
@@ -450,10 +486,24 @@
       applyAuthorizationState({ mode: 'unavailable', session: null });
     });
   accessControl.ready = ready;
+  let refreshing;
   accessControl.refreshSession = function () {
+    if (refreshing) return refreshing;
     accessControl.ready = resolveAuthorization().then(function (result) {
       var previousMode = mode;
+      var previousId = accountSession?.user?.id;
+      var wasOffline = accountSession?.offline;
       applyAuthorizationState(result);
+      if (previousMode === 'authorized' && previousId !== accountSession?.user?.id && mode !== 'unavailable') {
+        document.documentElement.hidden = true;
+        location.reload();
+        return;
+      }
+      if (previousMode === 'authorized' && mode === 'authorized') {
+        updateConnection();
+        if (wasOffline && !accountSession.offline) window.dispatchEvent(new Event('workspace-connected'));
+        return;
+      }
       if (previousMode !== mode) {
         if (previousMode === 'authorized' && mode !== 'authorized') showBlockingState();
         else location.reload();
@@ -467,7 +517,8 @@
       if (previousMode === 'authorized') showBlockingState();
       else if (document.readyState !== 'loading') showBlockingState();
     });
-    return accessControl.ready;
+    refreshing = accessControl.ready.finally(() => { refreshing = null; });
+    return refreshing;
   };
 
   ready.then(function () {
@@ -475,8 +526,24 @@
     else mountStatus();
   });
 
-  setInterval(function () { accessControl.refreshSession(); }, 2 * 60 * 1000);
+  window.addEventListener('teacher-workspace-sync-state', updateConnection);
+  window.addEventListener('offline', () => accessControl.refreshSession());
+  window.addEventListener('online', () => accessControl.refreshSession());
+  window.addEventListener('workspace-unlocked', () => accessControl.refreshSession());
+  setInterval(function () {
+    if (!document.querySelector('#deviceLock')) accessControl.refreshSession();
+  }, 2 * 60 * 1000);
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'sjhk-session-ended' || event.key === 'sjhk-workspace-replaced') {
+      document.documentElement.hidden = true;
+      if (event.key === 'sjhk-session-ended') location.replace(accountUrl().replace('?tab=register', ''));
+      else location.reload();
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) location.reload();
+  });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') accessControl.refreshSession();
+    if (document.visibilityState === 'visible' && !document.querySelector('#deviceLock')) accessControl.refreshSession();
   });
 })();

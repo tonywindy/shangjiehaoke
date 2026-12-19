@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <script src="./device-guard.js?v=20261219"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf8f2">
   <title>我的 · 上节好课教师工作台</title>
   <link rel="stylesheet" href="workspace-shell.css">
   <link rel="stylesheet" href="profile.css">
-  <script src="access-control.js?v=20260906"></script>
+  <script src="access-control.js?v=20261219"></script>
   <script type="module" src="workspace-shell.js"></script>
 </head>
 <body>
@@ -32,12 +33,12 @@
   <main class="main">
     <header class="top"><div class="title">上节好课 · 教师工作台</div><div class="grow"></div><a class="profile-back" href="today.html">返回今日</a></header>
     <div class="profile-wrap">
-      <section class="profile-intro"><p>MY PROFILE</p><h1>我的</h1><span>管理个人称呼、会员信息、账号安全和加密云同步。</span></section>
+      <section class="profile-intro"><p>MY PROFILE</p><h1>我的</h1><span>管理个人称呼、登录设备和加密云同步。</span></section>
 
       <section class="profile-card guest-card" id="guestCard" hidden>
         <div class="guest-icon">人</div><h2>还没有登录账号</h2>
         <p>体验版可以直接使用虚拟班级；登录会员账号后，可设置自己的主页称呼并查看会员状态。</p>
-        <a class="profile-button primary" href="account.html">登录或注册</a>
+        <a class="profile-button primary" href="account.html">登录账号</a>
       </section>
 
       <div class="profile-grid" id="profileContent" hidden>
@@ -49,7 +50,7 @@
             <div><span>有效期至</span><strong id="profileExpiry">—</strong></div>
             <div><span>最近登录</span><strong id="profileLastLogin">—</strong></div>
           </div>
-          <div class="profile-actions"><a class="profile-button secondary" href="account.html?change=1">修改登录密码</a><button class="profile-button quiet" id="profileLogout" type="button">退出账号</button></div>
+          <div class="profile-actions"><a class="profile-button secondary" href="account.html?change=1">修改登录密码</a><a class="profile-button secondary" href="account.html#accountRecovery">账号找回码</a><button class="profile-button quiet" id="profileLogout" type="button">退出账号</button></div>
         </section>
 
         <section class="profile-card edit-card">
@@ -60,6 +61,18 @@
             <button class="profile-button primary" type="submit">保存个人信息</button>
           </form>
           <div class="data-note"><b>数据说明</b><p>教学数据始终先保存在当前电脑。启用端到端加密云同步后，浏览器会在上传前完成加密，服务器只保存无法直接阅读的密文。</p></div>
+        </section>
+
+        <section class="profile-card sync-card" id="deviceCard">
+          <div class="card-heading"><h2>登录设备</h2><span>信任的私人设备可离线记录，闲置 15 分钟自动锁定。其他设备 5 分钟锁定，解锁需要联网。</span></div>
+          <form id="deviceForm">
+            <input aria-label="本机名称" maxlength="36" id="deviceName" placeholder="本机名称">
+            <label><input type="checkbox" id="trustedDevice"> 信任这台私人设备</label>
+            <input aria-label="验证登录密码" id="devicePassword" type="password" autocomplete="current-password" placeholder="验证登录密码" hidden>
+            <button type="submit" class="profile-button secondary">保存设备设置</button>
+          </form>
+          <p id="deviceInfo" class="sync-footnote" role="status"></p>
+          <div id="deviceList"></div>
         </section>
 
         <section class="profile-card sync-card" id="cloudSyncCard">
@@ -82,10 +95,12 @@
             <button class="profile-button primary" id="enableCloudSync" type="button">开启加密云同步</button>
             <button class="profile-button primary" id="enterRecoveryCode" type="button" hidden>输入恢复码</button>
             <button class="profile-button secondary" id="syncNow" type="button" hidden>立即同步</button>
+            <button class="profile-button secondary" id="historyButton" type="button" hidden>历史版本</button>
+            <button class="profile-button secondary" id="archiveButton" type="button" hidden>学期归档</button>
             <button class="profile-button secondary" id="showRecoveryCode" type="button" hidden>查看恢复码</button>
             <button class="profile-button quiet" id="rotateRecoveryCode" type="button" hidden>更换恢复码</button>
           </div>
-          <p class="sync-footnote">恢复码不会上传到服务器。丢失恢复码且所有已授权设备均不可用时，云端密文无法恢复。</p>
+          <p class="sync-footnote">数据恢复码仅保存在本机。请另存一份，退出后再次登录需要它解锁本机记录。更换前的历史版本需要原来的恢复码。</p>
         </section>
 
         <section class="profile-card onboarding-card" id="onboardingCard" hidden>
@@ -100,6 +115,20 @@
     </div>
   </main>
 </div>
+<dialog class="sync-dialog" id="historyDialog" aria-labelledby="historyTitle">
+  <div class="sync-dialog-card">
+    <button type="button" class="sync-dialog-close" id="closeHistory" aria-label="关闭">×</button>
+    <h2 id="historyTitle">历史版本</h2>
+    <p class="sync-dialog-copy">保留最近 20 版、7 天每日、4 周每周、12 个月每月的记录及最近 30 份操作前备份。学期归档长期保留。</p>
+    <label class="recovery-input"><span>选择版本</span><select id="historyVersion"></select></label>
+    <label class="recovery-input" hidden id="oldCodeWrap"><span>此版本使用的数据恢复码</span><input type="password" id="oldCode" autocomplete="off"></label>
+    <p class="sync-dialog-summary" id="historySummary" role="status"></p>
+    <div class="sync-dialog-actions">
+      <button class="profile-button secondary" id="previewHistory" type="button">预览版本</button>
+      <button class="profile-button primary" id="restoreHistory" type="button" disabled>恢复此版本</button>
+    </div>
+  </div>
+</dialog>
 <dialog class="sync-dialog" id="syncDialog">
   <form method="dialog" class="sync-dialog-card" id="syncDialogForm">
     <button class="sync-dialog-close" value="cancel" aria-label="关闭" type="submit">×</button>
@@ -107,6 +136,8 @@
     <p class="sync-dialog-kicker" id="syncDialogKicker">端到端加密</p>
     <h2 id="syncDialogTitle">输入恢复码</h2>
     <p class="sync-dialog-copy" id="syncDialogCopy"></p>
+    <label class="recovery-input" id="verifyWrap" hidden><span>当前登录密码</span><input type="password" id="verifyPassword" autocomplete="current-password" maxlength="72"></label>
+    <p class="sync-dialog-summary" role="alert" id="syncError" hidden></p>
     <label class="recovery-input" id="recoveryInputWrap"><span>恢复码</span><input id="recoveryCodeInput" autocomplete="off" spellcheck="false" maxlength="39" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
     <div class="recovery-output" id="recoveryOutput" hidden><small>你的恢复码</small><code id="recoveryCodeOutput"></code><button class="profile-button secondary" id="copyRecoveryCode" type="button">复制恢复码</button></div>
     <label class="recovery-confirm" id="recoveryConfirmWrap" hidden><input id="recoverySavedConfirm" type="checkbox"><span>我已经把恢复码保存在安全的位置</span></label>

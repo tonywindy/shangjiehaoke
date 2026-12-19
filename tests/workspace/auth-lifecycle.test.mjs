@@ -8,7 +8,7 @@ import test from 'node:test';
 import { hashPassword } from '../../worker/src/auth.ts';
 
 const workerDirectory = resolve('worker');
-const wrangler = resolve(workerDirectory, 'node_modules/.bin/wrangler');
+const wrangler = resolve(workerDirectory, 'node_modules/wrangler/bin/wrangler.js');
 const origin = 'http://127.0.0.1:5173';
 
 async function waitForWorker(url, process, output) {
@@ -32,16 +32,17 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
   let workerProcess;
   let workerOutput = '';
   try {
-    const migration = spawnSync(wrangler, [
+    const migration = spawnSync(process.execPath, [wrangler,
       'd1', 'migrations', 'apply', 'AUTH_DB', '--local', '--persist-to', persistDirectory,
     ], { cwd: workerDirectory, encoding: 'utf8' });
-    assert.equal(migration.status, 0, `${migration.stdout}\n${migration.stderr}`);
+    assert.equal(migration.status, 0, `${migration.error || ''}\n${migration.stdout}\n${migration.stderr}`);
 
     const initialAdminPassword = 'Admin2026';
     const changedAdminPassword = 'Admin2027';
     const adminHash = await hashPassword(initialAdminPassword);
     const variables = {
       WORKSPACE_ADMIN_USERNAME: 'workspaceadmin',
+      WORKSPACE_PERSONAL_MODE: 'false',
       WORKSPACE_ADMIN_PASSWORD_HASH: adminHash,
       WORKSPACE_SESSION_SECRET: 'test-session-secret-2026',
       WORKSPACE_LICENSE_PEPPER: 'test-license-pepper-2026',
@@ -49,7 +50,7 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     };
     const argumentsList = ['dev', '--local', '--port', String(port), '--persist-to', persistDirectory];
     Object.entries(variables).forEach(([key, value]) => argumentsList.push('--var', `${key}:${value}`));
-    workerProcess = spawn(wrangler, argumentsList, { cwd: workerDirectory, stdio: ['ignore', 'pipe', 'pipe'] });
+    workerProcess = spawn(process.execPath, [wrangler, ...argumentsList], { cwd: workerDirectory, stdio: ['ignore', 'pipe', 'pipe'] });
     workerProcess.stdout.on('data', (chunk) => { workerOutput += chunk; });
     workerProcess.stderr.on('data', (chunk) => { workerOutput += chunk; });
     await waitForWorker(baseUrl, workerProcess, () => workerOutput);
@@ -113,6 +114,30 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     const userId = result.payload.user.id;
     let userCookie = result.cookie;
 
+    const first = await request('/auth/session', { cookie: userCookie });
+    assert.equal(first.payload.device.idleMinutes, 5);
+    const other = await request('/auth/login', {
+      method: 'POST', body: { username: 'testteacher', password: 'Teacher2026', trusted: 'on' },
+    });
+    const second = await request('/auth/session', { cookie: other.cookie });
+    assert.equal(second.payload.device.idleMinutes, 15);
+    const devices = await request('/auth/devices', { cookie: userCookie });
+    assert.equal(devices.payload.devices.length, 2);
+    const change = { action: 'update', id: devices.payload.current, trusted: true, name: '私人电脑' };
+    assert.equal((await request('/auth/devices', { method: 'POST', cookie: userCookie, body: change })).response.status, 401);
+    const trusted = await request('/auth/devices', {
+      method: 'POST', cookie: userCookie, body: { ...change, password: 'Teacher2026' },
+    });
+    assert.equal(trusted.response.status, 200);
+    const activity = await request('/auth/activity', { method: 'POST', cookie: userCookie, body: {} });
+    assert.equal(activity.payload.device.trusted, true);
+    assert.equal(activity.payload.device.name, change.name);
+    const revoke = { action: 'revoke', id: second.payload.device.id };
+    await request('/auth/devices', { method: 'POST', cookie: adminCookie, body: revoke });
+    assert.equal((await request('/auth/session', { cookie: other.cookie })).payload.authenticated, true);
+    await request('/auth/devices', { method: 'POST', cookie: userCookie, body: revoke });
+    assert.equal((await request('/auth/session', { cookie: other.cookie })).payload.authenticated, false);
+
     result = await request('/sync/status', { cookie: userCookie });
     assert.equal(result.response.status, 200);
     assert.equal(result.payload.enabled, false);
@@ -140,6 +165,16 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     });
     assert.equal(result.response.status, 409);
     assert.equal(result.payload.code, 'SYNC_CONFLICT');
+    const updated = { ...encrypted, ciphertext: 'C'.repeat(32) };
+    result = await request('/sync/snapshot', {
+      method: 'PUT', cookie: userCookie,
+      body: { baseRevision: 1, purpose: 'archive', encrypted: updated },
+    });
+    assert.equal(result.payload.revision, 2);
+    const history = await request('/sync/history', { cookie: userCookie });
+    assert.deepEqual(history.payload.versions.map(row => row.purpose), ['archive', 'auto']);
+    assert.deepEqual((await request('/sync/snapshot?revision=1', { cookie: userCookie })).payload.encrypted, encrypted);
+    assert.equal((await request('/sync/snapshot?revision=1', { cookie: adminCookie })).response.status, 404);
 
     result = await request('/admin/ai/organize', {
       method: 'POST', cookie: userCookie,
@@ -179,11 +214,28 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     });
     assert.equal(result.response.status, 403);
     assert.equal(result.payload.code, 'ACCOUNT_DISABLED');
+
+    const issueCode = currentPassword => request('/auth/recovery-code', {
+      method: 'POST', cookie: adminCookie, body: { currentPassword },
+    });
+    assert.equal((await issueCode('wrong')).response.status, 401);
+    const old = await issueCode(changedAdminPassword);
+    const issued = await issueCode(changedAdminPassword);
+    const reset = code => request('/auth/recover', {
+      method: 'POST', body: { username: 'workspaceadmin', code, newPassword: 'NewAdmin2028' },
+    });
+    assert.equal((await reset(old.payload.code)).response.status, 400);
+    const attempts = await Promise.all([reset(issued.payload.code), reset(issued.payload.code)]);
+    assert.deepEqual(attempts.map(item => item.response.status).sort(), [200, 400]);
+    assert.equal((await request('/auth/session', { cookie: adminCookie })).payload.authenticated, false);
+    assert.equal((await request('/auth/login', {
+      method: 'POST', body: { username: 'workspaceadmin', password: 'NewAdmin2028' },
+    })).response.status, 200);
   } finally {
     if (workerProcess && workerProcess.exitCode == null) {
       workerProcess.kill('SIGTERM');
       await new Promise((resolvePromise) => workerProcess.once('exit', resolvePromise));
     }
-    await rm(persistDirectory, { recursive: true, force: true });
+    await rm(persistDirectory, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
   }
 });
