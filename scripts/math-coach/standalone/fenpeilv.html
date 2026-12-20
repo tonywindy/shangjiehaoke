@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乘法分配律 · 简便运算训练</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192e58;--muted:#536b92;--blue:#285ff2;--red:#f34739;--green:#009467;--line:#dce6f7;--num:'Arial Rounded MT Bold','Arial',sans-serif}
+body{margin:0;min-height:100vh;background-color:#edf4ff;background-image:linear-gradient(90deg,#cadaf551 1px,transparent 1px),linear-gradient(#cadaf551 1px,transparent 1px),linear-gradient(150deg,#f4f9ff,#e8f0ff 75%,#e7f6ff);background-size:32px 32px,32px 32px,cover;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;user-select:none;touch-action:manipulation;font-weight:700;transition:background .18s,box-shadow .18s,transform .18s,color .18s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:focus-visible,input:focus-visible{outline:4px solid #ffbd34;outline-offset:4px}
+button:disabled{cursor:default}
+.ico{height:1.25em;width:1.25em;flex-shrink:0;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,94%);margin:auto;padding:clamp(18px,4.4vh,54px) 0 28px}
+header,.bar,footer,.flex{display:flex;align-items:center;justify-content:space-between}
+header{display:grid;grid-template-columns:1fr auto 1fr;margin:0 4px clamp(19px,3.6vh,46px)}
+.brand,.tools,nav,.badge,.steps,.step,.left,.feedback{display:flex;align-items:center}
+.brand{gap:13px}
+.logo{width:54px;transform:rotate(-8deg);filter:drop-shadow(0 4px 0 #bfd4ff)}
+.brand b{font-size:clamp(22px,2.1vw,30px);font-weight:900;letter-spacing:1px}
+.brand small{display:block;font-size:13px;font-weight:bold;letter-spacing:3px;color:#5a7094;margin-top:2px}
+.tools{justify-content:flex-end;gap:14px}
+.round,nav{background:#ffffffed;border:1px solid #d8e3f7;box-shadow:0 3px 0 #dce7fc,0 4px 12px #3a5f9e09}
+.round{height:48px;width:48px;border-radius:16px;font-size:19px;color:#39557c}
+nav{padding:6px;border-radius:21px;gap:4px}
+nav button{color:#587094;font-size:18px;padding:0 clamp(16px,2vw,32px);height:48px;border-radius:15px}
+nav .on,.primary{background:linear-gradient(180deg,#3b77ff,#2259ed);color:white;box-shadow:0 3px 0 #1d4ecb,0 5px 10px #325ee229}
+main{position:relative;background:white;border-radius:34px;border:2px solid #d3e2fa;box-shadow:0 7px 0 #d2e1fb,0 16px 42px #30569e12;padding:0 clamp(22px,3.2vw,48px)}
+.bar{height:clamp(74px,11vh,106px);display:grid;grid-template-columns:1fr auto 1fr}
+.badge,.swap{font-size:17px;gap:8px;font-weight:bold}
+.badge{justify-self:start;color:#2e61d5;background:#edf4ff;padding:9px 15px;border-radius:14px}
+.swap{justify-self:end;color:#52698c;padding:10px 12px;border-radius:12px}
+.steps{justify-content:center;gap:14px}
+.step{gap:8px;font-size:16px;font-weight:bold;color:#7384a3}
+.step b{font:700 16px var(--num);display:grid;place-items:center;border-radius:50%;height:27px;width:27px;background:#edf1f8;color:#7186a9}
+.step.current{color:var(--blue)}
+.current b{color:white;background:var(--blue);box-shadow:0 0 0 4px #e4eeff}
+.past b{color:var(--blue);background:#e6efff}
+.steps i{height:3px;width:clamp(22px,3vw,45px);background:#e3eaf6;border-radius:4px}
+.steps i.past{background:#93b8ff}
+.stage{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:clamp(400px,60vh,650px);padding:16px 0 26px;position:relative}
+h1{font-size:clamp(31px,3.1vw,46px);margin:0;text-align:center;line-height:1.36;letter-spacing:1px;font-weight:900}
+em{color:var(--blue);position:relative;font-style:normal;display:inline-block;isolation:isolate}
+em:before{content:"";position:absolute;left:-3%;right:-4%;bottom:1px;height:22%;z-index:-1;background:#ffdf5f;border-radius:64% 29% 60% 27%;transform:rotate(-2deg)}
+.math{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700}
+.problem{position:relative;display:flex;align-items:center;justify-content:center;width:100%;font-size:min(10.1vw,15.6vh,142px);margin:clamp(52px,8vh,88px) auto clamp(36px,6vh,74px);isolation:isolate}
+.tile,.op{padding:0;position:relative;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
+.tile{color:var(--ink);width:1.62em;height:1.42em;background:linear-gradient(180deg,#fff,#f7faff);border:3px solid #cfdef5;border-radius:.23em;box-shadow:0 7px 0 #dce7fa,0 12px 18px #4665b312;letter-spacing:-.04em;padding-right:.04em}
+.tile.long{width:1.95em}
+.op{width:1.06em;font-size:.68em;color:#536e99}
+.tile span{position:relative;isolation:isolate;line-height:1;transition:color .25s}
+.tail .unit{color:var(--red);animation:pop .45s ease}
+.tail .unit:before{content:'';position:absolute;inset:8% -7% 4% 2%;border-radius:.1em;background:#fff0c2;z-index:-1;transform:rotate(-4deg)}
+.light .op{color:var(--red);animation:pulse .62s infinite alternate ease-in-out}
+.tile.hint{animation:glow .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.3);text-shadow:0 0 18px #f4493938}}
+@keyframes glow{to{border-color:#ffc02e;box-shadow:0 6px 0 #ffda78,0 0 0 7px #fff4cc}}
+@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.green{color:var(--green)}
+footer{min-height:clamp(96px,14vh,142px);border-top:2px dashed #dae5f6;gap:18px}
+.left{gap:12px;min-width:0}
+.mascot{width:clamp(76px,7.7vw,102px);flex:none;overflow:visible;transform:rotate(-5deg)}
+.feedback{color:#38527b;font-weight:bold;line-height:1.5;font-size:clamp(17px,1.53vw,21px)}
+.feedback.err{color:#c14a14}
+.feedback.ok{color:#00895e}
+.actions{display:flex;align-items:center;gap:13px}
+.btn{height:52px;border-radius:16px;font-size:18px;padding:0 22px}
+.soft{background:#f1f6ff;color:#3a5a95;border:1px solid #dce7fa;box-shadow:0 3px 0 #e0e9fa}
+.yellow{background:#fff4c8;color:#925300;border:1px solid #ffe183;box-shadow:0 3px 0 #f9df84}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.97)}.round:hover,.swap:hover,nav button:not(.on):hover{color:var(--blue);background:#ecf3ff}.tile:enabled:hover{border-color:#6196ff;transform:translateY(-5px)}}
+.work{display:flex;align-items:center;flex-direction:column;gap:clamp(18px,3vh,35px);width:100%}
+.lines{font:700 min(6.2vw,9.2vh,90px)/1.24 var(--num);display:flex;flex-direction:column;gap:.12em;animation:rise .28s}
+.line{display:flex;align-items:center;gap:.22em;white-space:nowrap;animation:rise .25s}
+.line:before{content:'=';width:.65em;display:inline-block;color:#62789c}
+.line:first-child:before{visibility:hidden}
+.line .blue{color:var(--blue)}
+.line.current{color:var(--green)}
+.answer{width:2.78em;border:3px dashed #588cfb;border-radius:.22em;text-align:center;font:inherit;line-height:1.15;background:#f2f7ff;padding:0;color:var(--blue)}
+.answer::placeholder{color:#a7bfef}
+.answer.bad{border-color:#ff7449;animation:shake .32s}
+.work .primary,.challenge .primary{min-width:155px}
+.challenge{text-align:center;width:100%;display:grid;gap:18px;justify-items:center}
+.challenge h1{font:700 min(8.5vw,11vh,106px) var(--num);letter-spacing:.04em}
+.clock{display:flex;align-items:center;gap:9px;font-size:22px;color:#526a92;font-variant-numeric:tabular-nums;font-weight:bold}
+.paper{width:100%;height:clamp(230px,38vh,430px);border-radius:20px;border:2px solid #dbe7fc;background:repeating-linear-gradient(transparent 0,transparent calc(33.333% - 1px),#ccdcf7 calc(33.333% - 1px),#ccdcf7 33.333%);position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.paper span{font-size:17px;position:absolute;top:14%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:#7387ab;white-space:nowrap}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;align-items:center}
+.compare .lines{font-size:min(3.2vw,6.4vh,54px);justify-self:center}
+.score{font:700 clamp(52px,8vw,116px) var(--num);color:var(--blue)}
+@media(max-width:900px){
+.wrap{width:96%}.brand{gap:8px}.logo{width:42px}.brand small{letter-spacing:2px;font-size:12px}
+nav button{padding:0 14px;font-size:16px;height:42px}
+.tools{gap:8px}.round{width:42px;height:42px;border-radius:14px;font-size:16px}
+.steps{gap:8px}.step{font-size:14px;gap:6px}.step b{width:23px;height:23px;font-size:14px}.steps i{width:17px}
+.badge,.swap{font-size:15px}.btn{font-size:16px;padding:0 16px;height:46px}
+}
+@media(max-width:720px){
+.wrap{padding:14px 0 22px;width:95%}
+header{grid-template-columns:1fr auto;margin:0 4px 16px;row-gap:16px}
+nav{grid-row:2;grid-column:1/-1;justify-self:center;width:min(100%,460px);padding:4px;border-radius:17px}
+nav button{flex:1;font-size:16px;padding:0 4px;gap:6px;border-radius:13px}
+main{padding:0 14px;border-radius:24px}
+.bar{grid-template-columns:1fr 1fr;height:auto;row-gap:12px;padding-top:12px}
+.steps{grid-row:2;grid-column:1/-1;gap:1.5vw}.step{font-size:clamp(12px,3.4vw,16px);gap:4px}.step b{width:1.55em;height:1.55em;font-size:.94em}.steps i{width:3vw}
+.badge,.swap{font-size:14px;padding:8px;gap:5px}
+.stage{min-height:clamp(315px,48svh,520px);padding:24px 0}
+h1{font-size:clamp(20px,5.75vw,32px)}
+.problem{font-size:12.4vw;margin:clamp(45px,8vh,70px) auto clamp(36px,6vh,64px)}
+.tile{border-width:2px;height:1.56em;width:1.68em}
+.tile.long{width:2.03em}
+.op{width:1em;font-size:.62em}
+
+
+
+footer{flex-direction:column;gap:10px;padding:12px 0 18px}
+.left{gap:6px;align-self:center}.mascot{width:60px}.feedback{font-size:15px}
+.btn{font-size:16px;height:44px;border-radius:13px;padding:0 18px}.actions{gap:14px}
+.lines{font-size:7.2vw;gap:.32em}
+.work{gap:28px}
+.compare{grid-template-columns:1fr;gap:12px}.compare .lines{font-size:5.5vw}
+.challenge .paper{height:clamp(168px,28svh,290px)}.challenge h1{font-size:9.3vw}
+.clock{grid-row:2;grid-column:1/-1;justify-self:center;font-size:17px}
+}
+@media(max-height:660px) and (min-width:721px){
+.wrap{padding:10px 0 18px}header{margin-bottom:14px}.bar{height:62px}.stage{min-height:340px;padding:6px 0 14px}
+.problem{font-size:min(14vh,10vw);margin:41px auto 26px}footer{min-height:78px}.mascot{width:64px}h1{font-size:28px}
+}
+
+@media(min-width:721px){
+ .wrap{padding:clamp(10px,3vh,50px) 0 16px}
+ header{margin-bottom:clamp(16px,2.7vh,36px)}
+ .bar{height:clamp(60px,10vh,105px)}
+ .stage{min-height:clamp(326px,60vh,660px);padding:10px 0 14px}
+ footer{min-height:clamp(70px,12.6vh,140px)}
+ .mascot{width:clamp(62px,10vh,102px)}
+ .lines{font-size:min(5.5vw,7.2vh,82px)}
+ .work{gap:2vh}
+ .work .btn{height:clamp(40px,6vh,54px)}
+ .compare .lines{font-size:min(3.2vw,6.4vh,54px)}
+}
+@media(min-width:721px) and (max-height:740px){
+ .wrap{padding:9px 0 13px}header{margin-bottom:13px}
+ .stage{min-height:57vh}.problem{font-size:min(14vh,10vw);margin:7vh auto 4vh}
+ h1{font-size:min(4.8vh,38px)}.work{gap:1.6vh}.lines{font-size:min(5vw,6.65vh)}
+}
+@media(max-width:720px) and (max-height:700px){
+ .wrap{padding:8px 0 14px}header{row-gap:9px;margin-bottom:9px}
+ .stage{min-height:43svh;padding:14px 0}.problem{margin:36px auto 29px}
+ footer{padding:7px 0 12px;gap:6px}.mascot{width:48px}.btn{height:41px}
+ .challenge .paper{height:26svh}
+}
+.problem{font-size:min(8.2vw,11.8vh,103px);margin:clamp(26px,5.5vh,56px) 0 clamp(34px,6.2vh,68px)}
+.problem .tile{touch-action:none;cursor:grab;width:1.74em;height:1.38em;gap:.08em;transition:background .2s,border-color .2s,box-shadow .2s}
+.problem .tile:active{cursor:grabbing}
+.problem .tile:disabled{cursor:default}
+.problem .tile.used{box-shadow:none;border-color:transparent;background:none;color:var(--tone)}
+.used .unit,.chosen .unit{color:inherit}
+.used .unit:before{display:none}
+.problem .tile.chosen,.problem .tile.moving{transform:none;background:#edf5ff;border-color:#5288ff;box-shadow:0 6px 0 #abc9ff;color:var(--blue)}
+.problem .tile.chosen:after,.problem .tile.used:after{content:"✓";position:absolute;top:-.34em;right:-.27em;color:white;background:var(--tone,#285ff2);font:bold .31em/1.25em Arial;width:1.25em;height:1.25em;border-radius:50%;border:2px solid white}
+.dropRow{display:flex;align-items:center;justify-content:center;gap:.16em;font-size:min(6.5vw,9vh,82px);line-height:1;white-space:nowrap}
+.dropRow>span{color:#526a95;font-size:.95em}
+.leftSet{--tone:#235de4;--edge:#9ebfff;--bg:#f0f6ff}
+.rightSet{--tone:#bd5809;--edge:#ffba72;--bg:#fff6e9}
+.group{display:flex;align-items:center;color:var(--tone);gap:.12em;position:relative}
+.group:before{content:"("}.group:after{content:")"}
+.group:before,.group:after{font-size:1.2em;font-weight:500}
+.drop{display:flex;align-items:center;justify-content:center;padding:0;line-height:1;height:1.52em;width:1.7em;border-radius:.21em;font-size:1em;border:3px dashed var(--edge);background:var(--bg);color:var(--tone)}
+.drop.filled{border-style:solid;border-color:var(--tone);animation:pop .28s}
+.drop.hot,.drop.target{box-shadow:0 0 0 4px var(--bg);border-color:var(--tone);transform:translateY(-3px)}
+.drop.hot{background:var(--tone);color:white;transform:scale(1.09)}
+.drop.rejected{border-color:var(--red);background:#fff0e7;animation:shake .34s}
+.group.paired:after,.group.paired:before{font-weight:bold}
+.floater{position:fixed;z-index:10;top:0;left:0;pointer-events:none;display:grid;place-items:center;color:var(--blue);border:3px solid #5183ff;background:#eff6ff;border-radius:.22em;box-shadow:0 8px 18px #254c983b;will-change:transform}
+.line .orange{color:#bd5809}
+.answer{width:2.4em}
+.answer.second{color:#bd5809;border-color:#ffa44d;background:#fff7ef}
+.answer.bad{border-color:var(--red);background:#fff4ef}
+.challenge h1{font-size:min(7.2vw,10vh,94px);white-space:nowrap}
+.compare .lines{font-size:min(3.2vw,6.4vh,43px)}
+@media(max-width:720px){
+ .problem{font-size:9.45vw;margin:clamp(30px,5vh,54px) 0}
+ .problem .tile{width:1.69em;height:1.54em}
+ .dropRow{font-size:7.3vw;gap:.1em}
+ .drop{border-width:2px;height:1.68em;width:1.72em}
+ .lines{font-size:7vw}
+ .compare .lines{font-size:min(6.5vw,3svh)}
+ .compare .paper{height:19svh}
+ .stage:has(.compare){padding:8px 0}
+ .group{gap:.08em}
+ .challenge h1{font-size:8.2vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* Touch panel and the writing area share one row on the classroom display. */
+.board{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.2vw,40px)}
+.stage{flex:1;min-width:0}
+.keys{flex:0 0 36%;background:#edf4ff;border:2px solid #dae7fc;border-radius:24px;padding:clamp(10px,1.1vw,21px);margin:8px 0 16px;user-select:none;touch-action:manipulation}
+.padTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:11px}
+.padTabs{display:flex;align-items:center;border-radius:13px;background:#dce8fc;padding:3px;gap:2px}
+.padTabs button{color:#526b98;border-radius:10px;font-size:clamp(14px,1.26vw,23px);min-height:36px;padding:4px .87em}
+.padTabs button.active{color:var(--blue);background:white;box-shadow:0 2px 4px #7196d52b}
+.padLabel{font-weight:700;color:#476595;font-size:clamp(14px,1.23vw,21px);white-space:nowrap}
+.readout{margin-bottom:clamp(10px,1.5vh,18px);display:flex;align-items:center;gap:8px}
+.readout output{display:block;flex:1;min-width:0;overflow:auto;white-space:nowrap;background:white;border:2px solid #cfdef7;border-radius:13px;font:bold clamp(26px,2.6vw,46px)/1.52 var(--num);padding:0 12px;color:#153b82;scrollbar-width:thin;text-align:right}
+.readout output:empty:before{content:attr(data-empty);font:500 .56em "Microsoft YaHei",sans-serif;color:#6781ad;vertical-align:middle}
+.keygrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.7vw,13px);row-gap:clamp(9px,1.35vh,17px)}
+.keys .key{font:700 clamp(25px,2.35vw,44px) var(--num);color:#1b365f;border:1px solid #d4e1f7;background:white;border-radius:clamp(10px,.95vw,18px);height:clamp(50px,min(5vw,8.4vh),96px);box-shadow:0 4px 0 #ccdbf4;line-height:1;padding:0}
+.keys .key.opkey{background:#dbe8ff;color:#1e59d4;border-color:#c9dcff;box-shadow:0 4px 0 #b9cff6}
+.keys .key.special{color:#a15112;background:#fff2cf;border-color:#ffe1a0;box-shadow:0 4px 0 #f4d69a;font:700 clamp(15px,1.3vw,25px) "Microsoft YaHei",sans-serif}
+.keys .key.submit{grid-column:span 2;color:white;background:#2e65f0;border-color:#2e65f0;box-shadow:0 4px 0 #174aca;font:700 clamp(17px,1.52vw,28px) "Microsoft YaHei",sans-serif}
+.keys .key:active{box-shadow:none;transform:translateY(4px)}
+.keys .equal{height:auto;align-self:stretch;flex:0 0 17.5%}
+.keys .key svg{width:1.45em;height:1.45em;stroke-width:2}
+.keys .key:disabled{opacity:.6}
+.drop.currentBox,.answer.currentBox,.typed.currentBox{outline:4px solid #ffb62c;outline-offset:3px}
+.drop.currentBox:empty:after{content:attr(data-entry);font-size:.94em}
+.drop.hot:after{opacity:0}
+.answer,.typed{caret-color:#285ff2}
+.answer:focus:not(.currentBox),.typed:focus:not(.currentBox){outline:none}
+.answer.bad{border:3px solid #f05d4d}
+.typedRows{height:100%;display:flex;flex-direction:column;justify-content:space-around;padding:0 4%;text-align:left;gap:0}
+.eqRow{height:30%;display:flex;align-items:center;gap:.3em;font:bold min(3.6vw,6vh,60px) var(--num)}
+.typed{min-width:0;height:84%;border-radius:12px;border:none;padding:0 .25em;color:#183665;background:transparent;flex:1;font:inherit}
+.typed::placeholder{font:normal .52em "Microsoft YaHei",sans-serif;color:#879abd}
+.typedRows.review{padding:0 3%}
+.review .eqRow{font-size:min(3.1vw,48px)}
+#stage .challenge{min-width:0;grid-template-columns:minmax(0,1fr)}
+#stage .paper{min-width:0;overflow:hidden}
+@media(min-width:901px){
+ .wrap{width:min(95%,1660px)}
+ main{padding-inline:clamp(22px,2.3vw,50px)}
+ .board.withKeys .problem{font-size:min(5.65vw,10.6vh,98px);margin:clamp(24px,4.7vh,62px) 0}
+ .board.withKeys .dropRow{font-size:min(4.34vw,8.1vh,76px);gap:.11em}
+ .board.withKeys h1{font-size:min(2.3vw,4.45vh,42px);white-space:nowrap}
+ .board.withKeys .lines{font-size:min(4.22vw,7.7vh,72px)}
+ .board.withKeys .challenge h1{font-size:min(5.2vw,8.3vh,88px)}
+ .board.withKeys .work{gap:3vh}
+ .board.withKeys .paper{height:min(39vh,440px)}
+ .bar{height:clamp(60px,9.7vh,105px)}
+}
+@media(min-width:721px) and (max-width:900px) and (orientation:landscape){
+ .board{gap:8px}.board.withKeys h1{font-size:2.3vw}
+ .board.withKeys .problem{font-size:5.65vw;margin:26px 0}
+ .board.withKeys .dropRow{font-size:4.3vw}
+ .board.withKeys .lines{font-size:4vw}
+ .board.withKeys .challenge h1{font-size:5vw}
+ .keys{padding:9px;flex-basis:37%}.keys .key{height:43px}.keys .equal{height:auto}
+ .keygrid{gap:7px}.padTabs button{padding:3px .62em}
+}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .board.withKeys{flex-direction:column;gap:0}
+ .board.withKeys .stage{min-height:0;width:100%;padding:16px 0 8px}
+ .board.withKeys .problem{margin:clamp(14px,2.2vh,32px) 0 clamp(20px,3vh,36px)}
+ .board.withKeys .work{gap:12px}
+ .board.withKeys .challenge{gap:10px}
+ .board.withKeys .paper{height:20svh;min-height:140px}
+ .eqRow{font-size:min(7vw,4.8vh)}
+ .review .eqRow{font-size:6vw}
+ .keys{width:min(100%,500px);margin:10px auto 12px;padding:10px 11px 13px;border-radius:18px}
+ .padTop{margin-bottom:7px}
+ .padTabs button{min-height:30px}
+ .readout{margin-bottom:8px}
+ .readout output{font-size:23px}
+ .keys .key{height:clamp(40px,5.6svh,62px)}
+ .keys .equal{height:auto}
+ .board.withKeys .dropRow{font-size:7.1vw}
+ .board.withKeys h1{font-size:min(5vw,34px)}
+ .keygrid{row-gap:8px}
+}
+@media(min-width:901px) and (max-height:680px){
+ .keys{padding:9px 13px 14px;margin:4px 0 11px}
+ .padTop{margin-bottom:6px}.readout output{font-size:27px}
+ .keys .key{height:clamp(42px,8vh,55px)}.keys .equal{height:auto}
+}
+@media(max-width:720px){
+ .wrap:has(.withKeys){padding:8px 0 12px}
+ .wrap:has(.withKeys) header{margin-bottom:9px;row-gap:8px}
+ .board.withKeys .work{gap:7px}
+ .board.withKeys .lines{font-size:6.6vw;gap:.17em}
+ .board.withKeys .drop.currentBox{outline-offset:1px;outline-width:3px}
+ .board.withKeys .stage{padding:12px 0 6px}
+ .board.withKeys .paper{height:17svh;min-height:122px}
+ .board.withKeys+footer{padding:6px 0 11px;gap:5px}
+ .board.withKeys+footer .mascot{width:42px}
+ .board.withKeys+footer .feedback{font-size:14px}
+ .board.withKeys .keys{margin:6px 0 9px}
+ .board.withKeys .keys .key:not(.equal){height:clamp(40px,5.15svh,58px)}
+}
+@media(min-width:721px) and (max-width:900px) and (orientation:portrait){
+ .board.withKeys .problem{font-size:8vw;margin:18px 0 24px}
+ .board.withKeys .dropRow{font-size:6.25vw}
+ .board.withKeys .lines{font-size:5vw}
+}
+
+#topics{display:flex;align-items:center;gap:6px;background:#f0f5ff;padding:5px;border-radius:16px}
+#topics button{font-size:clamp(15px,1.2vw,21px);color:#4e668d;min-height:40px;border-radius:12px;padding:6px clamp(9px,1.3vw,24px)}
+#topics .current{color:#1e59db;background:#fff;box-shadow:0 2px 6px #7994cc3b}
+.pairArea{width:100%;text-align:center}
+.stage .pairArea .problem{font-size:min(9vw,15.5vh,160px);margin:clamp(64px,10vh,105px) auto clamp(46px,7.8vh,85px)}
+.pairArea .tile{cursor:pointer}
+.problem .tile.long{width:2.12em}
+.problem .anchor{background:#fff5d4;border-color:#ffd268;box-shadow:0 7px 0 #ffe3a1,0 10px 20px #ffc45e22;color:#9f5100}
+.problem .tile.picked{color:var(--blue);border-color:#4d80f6;box-shadow:0 7px 0 #b8d1ff;transform:translateY(-7px)}
+.problem .pairedTile{border-color:var(--edge);color:var(--tone);background:var(--bg);box-shadow:0 6px 0 var(--edge)}
+.problem .tile.used{border-color:transparent}
+.arcs{position:absolute;left:0;bottom:100%;width:100%;overflow:visible;pointer-events:none}
+.arcs path{stroke-dasharray:1;animation:arc .38s ease both}
+@keyframes arc{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.journey{flex-wrap:nowrap}
+.journey .step{font-size:clamp(14px,1.38vw,23px)}
+.dropRow .drop{width:1.92em;height:1.55em}
+.dropRow .signBox,.signBox{--tone:#304979;--edge:#9db5dd;--bg:#f2f6ff;height:1.12em;width:1.06em;flex-shrink:0}
+.drop.signBox:empty:before{content:'?';color:#657fa7;font-size:.64em}
+.drop.signBox.filled{background:none;color:var(--ink);border-color:transparent}
+.drop.signBox.hot{background:#d3eaff}
+.drop.num{--tone:#1a57d2;--edge:#99b9fc;--bg:#f0f5ff;width:2.7em}
+.drop.result{width:4.15em;color:var(--green)}
+.drop.currentBox{outline-width:3px;outline-offset:2px}
+.dropRow,.group{gap:.13em}
+.board.withKeys .dropRow{font-size:min(3.87vw,7.2vh,68px)}
+.board.withKeys .problem{font-size:min(5.48vw,9.9vh,94px);margin:clamp(20px,3.8vh,54px) 0}
+.stage:has(.signs) .problem{margin:clamp(22px,3.8vh,54px) 0}
+.chain{display:flex;flex-direction:column;width:max-content;margin:clamp(10px,1.8vh,23px) auto 0;gap:clamp(16px,2.7vh,38px);font-size:min(4.1vw,7.1vh,72px);line-height:1.1}
+.chainLine{display:flex;align-items:center;white-space:nowrap}
+.chainLine .eq{color:#62789c;width:.86em;flex:none;text-align:left}
+.original{padding-left:.86em;text-align:left}
+.stage .chain .problem{font-size:1.16em;width:max-content;margin:0;justify-content:flex-start}
+.stage .chain .dropRow{font-size:.92em;justify-content:flex-start}
+.chain .splitNumbers{display:flex;align-items:center;gap:.13em}
+.chain .splitRow>span{font-size:1em;color:var(--ink)}
+.stage>.chain~.signs{margin-top:clamp(15px,2.8vh,32px)}
+.stage:has(.chain)>h1{font-size:min(2.2vw,4vh,40px)}
+.pairArea .chain{font-size:min(6.6vw,9.9vh,112px);gap:clamp(48px,8.6vh,86px);margin:clamp(14px,2vh,30px) auto clamp(26px,5vh,64px)}
+.signs{display:flex;align-items:center;gap:clamp(9px,1.2vw,24px);font-size:clamp(15px,1.3vw,22px);font-weight:700;color:#526a95;margin-top:clamp(18px,3.5vh,40px)}
+.token{display:grid;place-items:center;border-radius:.28em;color:#1b56c7;background:#ebf2ff;box-shadow:0 4px 0 #bfd4fc;border:2px solid #c1d6ff;width:1.56em;height:1.22em;font-size:min(3.8vw,6.2vh,68px);touch-action:none;cursor:grab;line-height:1;padding:0}
+.calcLine{gap:.2em}
+.calcLine .drop{height:1.24em}
+.board .work .lines.five{font-size:min(3.85vw,6vh,72px);gap:.08em}
+.board.withKeys .work:has(.calcLine){gap:1.9vh}
+.board .work:has(.calcLine) .lines{font-size:min(4vw,6.8vh,74px)}
+.board .work:has(.calcLine) .lines.five{font-size:min(3.8vw,5.85vh,64px)}
+.zero{animation:zeroIn .42s both;display:inline-block}
+@keyframes zeroIn{0%{color:#e58421}50%{transform:translateY(-.12em) scale(1.15);color:#e58421}}
+.drop.filled{animation:land .26s}
+@keyframes land{50%{transform:scale(1.07)}}
+.signal{color:#f04233;animation:pulse .38s ease-in-out 2;display:inline-block}
+.oops{animation:shake .34s!important;background:#fff0e7!important;color:#c43c1a!important;border-color:#f07a52!important}
+.crack{animation:part .38s both}
+@keyframes part{50%{transform:scale(1.12)}100%{transform:scaleX(1.32) scaleY(.65);opacity:.1}}
+.paper.fourRows{background-size:100% 75%;background-repeat:repeat-y}
+.fourRows .eqRow{height:24%}
+.fourRows .typed{height:80%}
+@media(max-width:1100px){
+ #topics{gap:2px}#topics button{font-size:14px;padding:6px 10px}
+}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ #topics{grid-row:2;grid-column:1/-1;gap:2px;padding:4px;border-radius:12px;justify-content:space-around}
+ #topics button{font-size:min(3.12vw,17px);padding:4px 2px;min-height:32px;border-radius:8px;flex:auto}
+ .bar:has(#topics:not([hidden])){display:grid;grid-template-columns:1fr auto;height:auto;padding-top:10px;gap:8px}
+ .pairArea .journey{gap:1.3vw}.journey .step{font-size:min(3.1vw,18px)}
+ .stage .pairArea .problem{font-size:9.1vw;margin:60px auto 54px}
+ .pairArea h1{font-size:5.5vw}
+ .board.withKeys .problem{font-size:9.1vw;margin:17px 0 22px}
+ .board.withKeys .dropRow,.board .dropRow{font-size:6.2vw;gap:.1em}
+ .board .group{gap:.08em}
+ .board.withKeys .drop.currentBox{outline-offset:1px;outline-width:2px}
+ .dropRow .piece{height:1.72em}
+ .board .work .lines.five,.board .work:has(.calcLine) .lines,.board .work:has(.calcLine) .lines.five{font-size:6.6vw}
+ .board.withKeys .work:has(.calcLine){gap:9px}
+ .token{font-size:clamp(32px,7vw,52px)}
+ .signs{margin-top:14px;gap:10px}
+ .chain{font-size:6.7vw;gap:14px}
+ .pairArea .chain{font-size:7vw;gap:42px}
+ .stage:has(.chain)>h1{font-size:4.6vw}
+ .board.withKeys h1{font-size:min(5.2vw,36px)}
+}
+@media(min-width:721px) and (max-width:900px) and (orientation:landscape){
+ #topics button{font-size:13px;padding-inline:5px}
+ .board.withKeys .dropRow{font-size:3.7vw}
+ .board.withKeys .problem{font-size:5.4vw}
+}
+
+/* Distribution practice */
+.duo{display:flex;justify-content:center;gap:min(2.6vw,46px);margin-top:clamp(30px,6vh,70px);width:100%}
+.choice{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,28px);width:46%;min-height:clamp(180px,33vh,385px);padding:clamp(16px,2.8vh,36px) 8px;border:3px solid #c9dcfa;background:linear-gradient(180deg,#fff,#f5f9ff);border-radius:26px;box-shadow:0 7px 0 #dde8fc,0 12px 24px #395c9a09}
+.letter{background:#e3edff;color:#2459cf;border-radius:14px;display:grid;place-items:center;height:1.75em;width:1.75em;font:700 clamp(18px,1.8vw,30px) Arial}
+.choiceMath,.spot,.ref,.equation,.gaps{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.choiceMath{font-size:min(4.6vw,8.8vh,82px);gap:.11em;line-height:1.22}
+.choiceMath .inside{position:relative;color:#da461b;display:inline-grid;place-items:center;width:1em;background:#fff0c8;border-radius:.2em;line-height:1.1}
+.verdict{color:#587090;font-size:clamp(16px,1.48vw,28px)}
+.choice.pass{background:#ecfff5;border-color:#58bb98;box-shadow:0 6px 0 #c2f2e1}
+.choice.pass .verdict{color:#008456}.choice.miss{background:#fff6ed;border-color:#ffad78;box-shadow:0 6px 0 #ffdfc1}
+.choice.miss .verdict{color:#b8490b}
+.spot{gap:.18em;font-size:min(7.1vw,12.2vh,130px);margin:clamp(48px,8vh,88px) 0}
+.pickNum,.sourceNum{font:inherit;display:inline-flex;justify-content:center;align-items:center;line-height:1;cursor:pointer;touch-action:none;min-width:1.22em;padding:.18em .14em;border:.036em solid #cbdcf6;border-radius:.2em;box-shadow:0 .08em 0 #dce8ff;background:white}
+.pickNum.marked,.sourceNum.marked{background:#e2efff;color:var(--blue);border-color:#4479ff}
+.guide{animation:glow .65s infinite alternate}
+.sourceNum{cursor:grab;border-width:2px;min-height:1.4em}
+.sourceNum.common{background:#ecf4ff;border-color:#97bcff}
+.common{color:#255be4}
+.carry,.drop.signBox.filled.carry{color:#d95014}
+.ref .carry{background:#fff0cb;border-radius:.2em;padding:0 .06em}
+.working{margin:clamp(15px,2.8vh,36px) 0 0;font-size:min(3.9vw,7.4vh,68px);line-height:1.18;display:flex;flex-direction:column;gap:.28em;width:max-content;max-width:100%}
+.dLine{display:flex;align-items:center;white-space:nowrap;position:relative}
+.dLine:before{content:'=';width:.82em;flex:none;color:#607aa6}
+.dLine:first-child:before{visibility:hidden}
+.ref{position:relative;gap:.16em}
+.equation{gap:.15em}
+.old .equation{font-size:.86em}
+.arrows .currentSource{padding-top:1.06em}
+.ref svg{position:absolute;bottom:100%;left:0;width:100%;overflow:visible;pointer-events:none}
+.branch{fill:none;stroke:#2968ef;stroke-width:3.5px;stroke-linecap:round;stroke-dasharray:1;animation:arc .48s both}
+.answerLine{margin-top:.15em}
+.gaps{font-size:.94em;gap:.17em;line-height:1}
+.gaps .drop{font-size:inherit;--edge:#9fbdfa;--tone:#245bd7;--bg:#f0f6ff;min-width:1.43em;width:calc(.61em * var(--digits) + .39em);height:1.49em}
+.gaps .drop.signBox{--edge:#dac282;--tone:#223455;--bg:#fff8e6;min-width:1.05em;width:1.05em;height:1.18em}
+.gaps .drop.filled{background:white;color:var(--ink);border-color:#d2e1f9}
+.gaps .drop.filled.common{color:var(--blue);border-color:#9ebfff}
+.gaps .drop.filled.signBox{border-color:transparent}
+.gaps .drop.signBox.filled.carry{color:#d95014}
+.gaps .drop.hot{background:#cbe0ff;color:#2c63dd}
+.working .signal,.duo .signal{animation:pulse .38s 2;display:inline-flex}
+.board .working.compact{font-size:min(3.55vw,6.2vh,68px);gap:.22em}
+.stage:has(.arrows) .signs{margin-top:clamp(13px,2.3vh,28px)}
+.stage:has(.arrows) .working{margin-top:1.5vh}
+.board .work .lines{font-size:min(5.6vw,8vh,88px)}
+.board .work .lines.five{font-size:min(5.35vw,6.85vh,74px)}
+.board.withKeys .challenge h1{font-size:min(4.7vw,8vh,86px)}
+.compare .lines{font-size:min(3.15vw,5.7vh,55px)}
+.choiceMath .inside.signal{background:#ffda77}
+@media(hover:hover){.choice:not(:disabled):hover,.pickNum:hover,.sourceNum:hover{border-color:#719aff;transform:translateY(-3px)}}
+@media(max-width:900px) and (orientation:landscape){
+ .brand b{font-size:20px}.brand{gap:6px}.working{font-size:3.65vw}
+}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .duo{gap:15px;flex-direction:column;margin-top:22px;align-items:center}
+ .choice{width:96%;padding:11px 10px;gap:8px;min-height:130px;border:2px solid #c9dcfa;border-radius:19px}
+ .choiceMath{font-size:min(7.1vw,54px)}
+ .letter{font-size:16px;border-radius:9px}.verdict{font-size:14px}
+ .spot{font-size:min(8.5vw,64px);gap:.14em}
+ .working,.board .working.compact{font-size:6.5vw;margin-top:15px}
+ .working .gaps{gap:.14em;font-size:.94em}
+ .ref{gap:.14em}.ref svg .branch{stroke-width:2.5px}
+ .working .drop{border-width:2px}
+ .board .work .lines,.board .work .lines.five{font-size:7.45vw}
+ .board.withKeys .challenge h1{font-size:7.4vw}
+ .compare .lines{font-size:6.2vw}
+ .board.withKeys h1{font-size:min(4.8vw,34px)}
+}
+
+/* Distribute one movable multiplier to both terms. */
+.bump{width:100%;display:flex;align-items:center;flex-direction:column;--unit:min(4.3vw,7.4vh,80px)}
+.bump h1{display:flex;align-items:center;gap:.44em;line-height:1.15;white-space:nowrap}
+.bumpCard{font:700 var(--unit) var(--num);cursor:grab;touch-action:none;position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1.15;gap:.08em;border-radius:.27em;padding:.07em .24em .1em .19em;background:linear-gradient(#397bff,#2357e5);color:white;border:2px solid #235de4;box-shadow:0 .09em 0 #1546bc,0 .14em .25em #2e5fea24;user-select:none}
+.bumpCard:before{content:"";width:.21em;height:.41em;margin-right:.04em;background:radial-gradient(circle,#c1d5ff 22%,transparent 26%) 0 0/.105em .136em}
+.bumpCard.active{outline:4px solid #ffbf34;outline-offset:4px}
+.bumpCard.lifted{opacity:.32}
+.bumpCard:active{cursor:grabbing}
+.bumpCard.flying{pointer-events:none;position:fixed;left:0;top:0;z-index:200;box-shadow:0 6px 0 #1644af,0 13px 21px #1f45a446;will-change:transform;opacity:.95}
+.bumpBoard{position:relative;width:100%;display:flex;justify-content:center;align-items:center;flex-direction:column}
+.bumpBoard svg{pointer-events:none;overflow:visible;position:absolute;width:100%;height:100%;left:0;top:0}
+.bumpPath{stroke:#5486f7;stroke-width:3;fill:none;stroke-dasharray:7 6;stroke-linecap:round;animation:trace 1.2s infinite linear}
+@keyframes trace{to{stroke-dashoffset:-26}}
+.bumpPath.donePath{stroke:#0aaa78;stroke-dasharray:none}
+.bump .ref{font-size:var(--unit);margin-top:clamp(36px,6vh,78px);gap:.17em;line-height:1.1}
+.bumpHit{position:relative;touch-action:manipulation;min-width:1.63em;border:3px solid #a4c3ff;box-shadow:0 .09em 0 #d1e1ff;background:#f2f7ff;font:inherit;color:#18365e;border-radius:.25em;padding:.1em .16em;min-height:1.35em}
+.bumpHit.hit{border-color:#29ba91;background:#e0fcf2;color:#067f62;box-shadow:0 .08em 0 #aeebd6;animation:impact .38s both}
+.bumpHit.hit:after{content:'✓';position:absolute;top:-.46em;right:-.38em;font:700 .35em/1.42em Arial;width:1.42em;border-radius:50%;background:#0ca478;color:#fff;border:2px solid white}
+@keyframes impact{0%{transform:scale(1)}23%{transform:translateY(7px) scale(.92)}53%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
+.bump .outer{color:#235de4;touch-action:none;cursor:grab;font:inherit;gap:.12em;padding:0;line-height:1.1}
+.bump .history{margin-top:.27em;color:#526989;font-size:calc(var(--unit)*.68)}
+.bump .history+.bumpBoard h1{margin-top:.25em}
+.impactLine{display:flex;align-items:center;justify-content:center;gap:.24em;margin-top:.54em;font-size:calc(var(--unit)*.92);line-height:1}
+.impactLine .resultSlot{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:calc(var(--w)*1em);height:1.42em;border:3px dashed #b5ccf7;background:#f4f8ff;border-radius:.23em}
+.impactLine .resultSlot.ready{background:#eff5ff;border-style:solid;border-color:#b5cefb;animation:land .3s}
+.impactLine .resultSlot .prefix{color:var(--blue);margin-right:.08em}
+.impactLine .eq{color:#62789c}
+.impactLine .signBox{height:1.17em;width:1.1em}
+.bump .signs{margin-top:clamp(16px,3vh,34px)}
+.bump:not(.both) .signs{opacity:.48}
+.bump.both .bumpCard{opacity:.8;cursor:default}
+.bump .bumpBoard h1{font-size:min(2vw,3.4vh,34px)}
+.bump .carry{display:inline-block;padding:.04em .12em}
+.bump .impactLine .signBox.filled{color:#d95014}
+.bump .impactLine .signBox.filled.cross{color:#235de4}
+.bump.longHistory{--unit:min(4.05vw,6.45vh,74px)}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .bump,.bump.longHistory{--unit:min(7.8vw,60px)}
+ .bump .bumpBoard h1{font-size:min(4.1vw,24px)}
+ .bump .ref{margin-top:32px}
+ .bump .signs{margin-top:10px}
+ .bump .impactLine{margin-top:.61em;gap:.16em}
+ .bumpPath{stroke-width:2}
+ .bump .resultSlot,.bumpHit{border-width:2px}
+}
+.pullUnit,.pullSlot{font:inherit;line-height:1;height:1.42em;min-width:2.25em;padding:0 .16em;border-radius:.2em}
+.pullUnit{cursor:grab;touch-action:none;background:linear-gradient(#407eff,#2258df);border:2px solid #235de4;color:white;box-shadow:0 .075em 0 #1647b8;transition:opacity .12s}
+.pullUnit:active:not(:disabled){transform:none}
+.pullSlot{background:#eff6ff;border:3px dashed #679af5;color:var(--blue);height:1.49em}
+.pullSlot:empty:before{content:'↓';font-size:.77em}
+.pullSlot:not(:empty){background:#eaf2ff;border-style:solid;animation:land .3s}
+.pullSlot.hot{background:#dcecff;outline:3px solid #ffb329;outline-offset:3px}
+.pulling .pullUnit,.extracted .pullUnit{opacity:.105;box-shadow:none;animation:none}
+.pulling .sourceNum,.extracted .sourceNum{border-color:#88b1ff}
+.stage:has(.pulling)>h1{visibility:hidden}
+.pulling .old{transform:translateY(-1.35em)}
+.floater.twin{background:linear-gradient(#407eff,#2258df);color:white;border:2px solid #2258df;box-shadow:0 .07em 0 #1647b8,0 .15em .3em #23499838;z-index:200}
+.pulling .gaps>*:not(.pullSlot){opacity:.55}
+.stage:has(.waitingPull) .signs{opacity:.5}
+.ref .carryTile{font:inherit;touch-action:none;cursor:grab}
+.ref .carryTile:disabled{cursor:default}
+.splitSeed{font:inherit;font-weight:700;line-height:1.05;position:relative;touch-action:none;cursor:grab;background:linear-gradient(#397cff,#2355dd);padding:.17em .3em;color:white;border-radius:.22em;box-shadow:0 .08em 0 #1247bf,0 .13em .26em #1f61ff29}
+.splitSeed:disabled{color:var(--blue);background:#eaf2ff;box-shadow:none}
+.splitSeed.moving{opacity:.25}
+.splitSeed.marked{outline:4px solid #ffb52b;outline-offset:3px}
+.splitZone{position:relative;display:inline-flex;gap:.2em;align-items:center;justify-content:center;padding:0 .16em;height:1.65em;border-radius:.21em}
+.splitZone .hundred{color:#225ceb;font-weight:700}
+.splitZone .drop.num{min-width:1.23em;width:1.23em}
+.splitZone .drop.num.long{font-size:.67em;width:1.85em;height:2.22em}
+.splitWork .gaps{gap:.18em}
+.splitWork .ref{gap:.25em}
+.splitWork .dLine{justify-content:flex-start}
+.splitWork .answerLine{margin-top:.34em}
+.splitWork .dLine:first-child{font-size:1.12em}
+.splitWork .dLine:first-child:before{width:.73em}
+.splitWork .gaps>.signBox{--edge:#94b5ef;--bg:#eef4ff}
+.splitZone .splitGate{position:absolute;inset:0;border:.05em dashed #76a7ff;border-radius:.24em;background:#eff6ff;color:#2259d5;z-index:1}
+.splitGate span{font:700 .48em "Microsoft YaHei",sans-serif;letter-spacing:.06em}
+.splitGate .ico{width:.62em;height:.62em}
+.splitGate.hot,.splitGate:focus-visible{background:#ddedff;outline:.06em solid #ffb02f;outline-offset:.04em}
+.splitWait .splitZone>*:not(.splitGate){visibility:hidden}
+.splitWait .gaps>.signBox,.stage:has(.splitWait) .signs{opacity:.45}
+.floater.splitFly{background:#2560eb;color:white;border:0;box-shadow:0 .07em 0 #1647b8;line-height:1}
+.splitZone.opened>*{animation:splitReveal .38s both}
+@keyframes splitReveal{0%{opacity:0;transform:scale(.55)}75%{transform:scale(1.09)}100%{opacity:1;transform:none}}
+.splitMistake{color:#d34211}
+.splitCheck{color:#00865d}
+
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .working.splitWork{font-size:6.8vw}
+ .splitWork .gaps{gap:.14em}
+ .splitZone{gap:.16em}
+}
+/* 隐身的 1 */
+.oneWork{gap:.58em;--card:#245bea}
+.oneWork .ref,.oneWork .gaps{gap:.16em}
+.oneWork .gaps{font-size:1em}
+.oneWork .oneSolo,.oneNum{font:inherit;display:inline-flex;align-items:center;justify-content:center;color:var(--card);padding:.13em .19em;line-height:1.15;background:#edf4ff;border-radius:.2em}
+.oneWork .oneSolo{border:2px solid #a7c4ff}
+.oneWork .carry{color:#db4f0b;background:#fff0cb;border-radius:.17em;padding:0 .07em}
+.onePair{display:inline-flex;gap:.13em;align-items:center}
+.oneWindow{position:relative;display:inline-flex;align-items:center;gap:.17em;isolation:isolate}
+.oneWindow .drop.num{min-width:1.39em;width:1.52em;height:1.4em}
+.oneWindow .drop.signBox{width:1.03em}
+.oneWindow .drop.num.long{font-size:.72em;width:2.11em;height:1.94em}
+.oneWindow .drop.filled{border-color:transparent;background:none}
+.oneWindow .drop.filled.num{color:#008c61}
+.oneWindow .drop.filled.signBox{color:var(--card)}
+.oneWindow.covered .drop{visibility:hidden}
+.oneCover{position:absolute;inset:0;z-index:2;cursor:grab;touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:space-evenly;padding:0;gap:0;background:linear-gradient(110deg,#2461f0,#528afa);border-radius:.2em;box-shadow:0 .075em 0 #1c4dc2;transition:none;color:white;transform-origin:right;will-change:transform}
+.oneCover:active:not(:disabled){cursor:grabbing;transform:none}
+.oneCover .grip{width:.23em;height:.62em;background:radial-gradient(circle,#dceaff 24%,transparent 29%) 0 0/.112em .124em}
+.oneCover .arrows{font-size:.8em;line-height:.96;letter-spacing:.02em;animation:slideArrow 1.15s ease-in-out infinite alternate}
+.oneCover.flip{flex-direction:row-reverse;transform-origin:left}
+@keyframes slideArrow{from{opacity:.56;transform:translateX(-.09em)}to{opacity:1;transform:translateX(.09em)}}
+.oneWork + .signs .sourceNum{color:var(--blue);border-color:#9dbaff;background:#edf4ff;min-width:1.85em;font-size:clamp(25px,min(3.05vw,5.7vh),55px)}
+.oneWork + .signs .sourceNum.marked{outline:3px solid #ffb330}
+.oneWork + .signs .sourceNum.moving{opacity:.28}
+.oneWork + .signs .sourceNum:disabled{cursor:default}
+.oneWork + .signs{min-height:clamp(52px,7vh,98px)}
+.oneWaiting + .signs{opacity:.5}
+.oneWork .productHead{display:inline-flex;align-items:center;gap:.13em}
+.oneWork.matched .partner{background:#e8f2ff;color:#1c57db;border-radius:.17em;box-shadow:0 .075em 0 #a0c5ff}
+.oneWork.matched .partner{padding:.12em .08em;background:linear-gradient(#407eff,#2258df);color:white;box-shadow:0 .07em 0 #1547b7;animation:land .35s both}
+.oneWork.matched .litOne{color:#008758;background:#e1faf0;border:2px solid #83d4af;border-radius:.17em;padding:.08em .18em}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .working.oneWork{font-size:6.65vw}
+ .oneWork .gaps{gap:.11em}
+ .oneWork + .signs .sourceNum{font-size:min(7vw,42px)}
+}
+.dual{display:inline-flex;align-items:center;justify-content:center;min-height:42px;white-space:nowrap;text-decoration:none;color:#174fcf;background:white;border:2px solid #c6dafc;font-weight:800;border-radius:14px;padding:0 .65em;font-size:clamp(15px,1.15vw,21px)}
+.dual:hover{background:#e7f2ff}
+@media(min-width:721px) and (max-width:1050px){header{grid-template-columns:auto 1fr auto;column-gap:6px}nav{justify-self:center}nav button{font-size:16px;padding-inline:9px}.tools{gap:6px}.tools .round{width:38px;height:41px}.brand b{font-size:19px}}
+@media(max-width:520px){.brand .logo,.brand small{display:none}.brand b{font-size:18px}.tools{gap:4px}.dual{padding:0 .42em;font-size:14px;min-height:38px}.tools .round{width:35px;height:37px}header{grid-template-columns:auto 1fr}}
+.tableLink{color:white;background:#225bdd;border-color:#225bdd}
+.tableLink:hover{background:#174acb}
+@media(min-width:721px) and (max-width:1280px){
+ header{grid-template-columns:auto 1fr auto;column-gap:8px}
+ nav{justify-self:center}nav button{font-size:16px;padding-inline:9px}
+ .tools{gap:5px}.tools .dual{padding-inline:.45em}.tools .round{width:38px;height:41px}
+ .brand b{font-size:19px}
+}
+@media(min-width:721px) and (max-width:870px){.brand .logo,.brand small,nav .ico{display:none}.tools .dual{font-size:14px}}
+@media(max-width:720px){.tools{flex-wrap:wrap;justify-content:flex-end}.tools .dual{font-size:14px;padding-inline:.36em}.brand .logo,.brand small{display:none}}
+@media(max-width:440px){.brand b{font-size:16px}.tools .dual{font-size:13px;min-height:32px}.tools .round{width:30px;height:32px}}
+@media(max-width:365px){header{grid-template-columns:1fr}.brand{justify-content:center}header .tools{grid-row:2;justify-content:center}header nav{grid-row:3}}
+nav .gateJump{font-weight:800;text-decoration:none;white-space:nowrap;padding-inline:.65em} @media(min-width:721px) and (max-width:1230px){nav button{padding-inline:6px!important}nav .ico{display:none}.brand .logo,.brand small{display:none}.tools{gap:4px}.tools .dual{font-size:14px;padding-inline:5px}.gateJump{font-size:14px!important}}@media(max-width:720px){nav .gateJump{font-size:14px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6-2a1.85 1.85 0 0 1 3.7 0v2-1a1.75 1.75 0 0 1 3.5 0v2a1.7 1.7 0 0 1 3.3.5v3Q22 22 16 22h-2q-3 0-5.5-3l-5-6q-1-3.5 2-2.6L8 13Z" transform="translate(-.5 -.5)"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v4q0 9-6 9T6 7zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-13v6h6"/></symbol>
+<symbol id="lamp" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4m-2-4v-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="3"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1h4m-2 8v5h4"/></symbol>
+<symbol id="erase" viewBox="0 0 24 24"><path d="m3 13 10-10 8 8-10 10H8l-5-5zm5-5 8 8m-6 5h11"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+<a class="brand" href="review.html#3-0" title="返回复习菜单" style="text-decoration:none;color:inherit">
+<svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+<rect x="3" y="6" width="50" height="50" rx="15" fill="#194dcc"/><rect x="3" y="3" width="50" height="50" rx="15" fill="#326dff"/>
+<path d="M18 18l20 20M38 18 18 38" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path d="M49 0q1 10 11 11-10 2-11 12Q47 13 37 11 47 10 49 0" stroke="white" stroke-width="2" fill="#ffcc32"/>
+</svg>
+<div><b>乘法分配律</b><small>‹ 返回复习菜单</small></div>
+</a>
+<nav aria-label="训练模式">
+<button data-mode="demo" data-i="play">看一看</button><button data-mode="practice" data-i="hand" class="on">练一练</button><button data-mode="test" data-i="cup">挑战赛</button>
+<a class="dual gateJump" style="color:#1f55ce" href="exam.html#3-0" onclick="this.href='exam.html#3-'+level">独立过关</a></nav>
+<div class="tools"><a class="dual tableLink" href="coach.html#class-3">全班掌握表</a><a class="dual" href="coach.html#3" title="按学号分屏辅导">双人辅导</a><button class="round" id="sound" data-i="audio" title="关闭音效" aria-label="关闭音效"></button><button class="round" id="fullscreen" data-i="full" title="进入全屏" aria-label="进入全屏"></button></div>
+</header>
+<main>
+<div class="bar">
+<div class="badge" id="number"></div><div id="topics" aria-label="训练类型"></div><div class="steps" id="progress" hidden></div>
+<button id="swapBtn" class="swap" data-i="swap">换一题</button>
+</div>
+<div class="board">
+<div class="stage" id="stage"></div>
+<aside class="keys" aria-label="大屏输入键盘" hidden>
+ <div class="padTop">
+  <div class="padTabs"><button id="answerMode">填空</button><button id="draftMode">草稿</button></div>
+  <span class="padLabel"></span>
+ </div>
+ <div class="readout"><output aria-label="输入内容"></output><button class="key opkey equal" data-key="=" aria-label="等号">=</button></div>
+ <div class="keygrid"></div>
+</aside>
+</div>
+<footer>
+<div class="left">
+<svg class="mascot" viewBox="0 0 116 102" aria-hidden="true">
+<ellipse cx="57" cy="94" rx="36" ry="5" fill="#dae8ff"/>
+<g stroke="#233d70" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M39 78q-16 15 2 15h9l1-12m12-1 1 13h10q10 0-1-14" fill="#417bff"/>
+<path d="M50 12Q56 1 63 12l13 20 21 5q13 3 5 13L86 67l2 17q2 12-11 8L56 82 36 92q-13 5-11-8l2-19-16-15q-9-9 4-13l22-5Z" fill="#ffcf41"/>
+<path d="M50 17 38 35l-20 5" stroke="#fff3a8" fill="none" stroke-width="5"/>
+<path d="M33 32Q55 20 78 32l5 8q-26-9-53 1Z" fill="#4278ff"/>
+<path d="M49 29q7-2 13-1" stroke="#fff"/>
+<path d="M25 66Q12 78 7 63q-1-4 4-4-3-6 4-7 5-1 9 9" fill="white"/>
+<g transform="rotate(24 94 61)">
+<path d="M88 50 95 35l7 15v37q0 6-7 6t-7-6Z" fill="#ff9753"/>
+<path d="M88 50h14l-7-15z" fill="#ffe6bd"/><path d="m95 35-3 7h6Z" fill="#203762"/>
+<path d="M88 81h14v6q0 6-7 6t-7-6Z" fill="#fc8e98"/><path d="M93 55v20" stroke="#ffdd6d"/>
+</g>
+<path d="M85 62q6-9 14-3 5 4 0 7 1 8-7 8-10 0-7-12Z" fill="white"/>
+<path d="M51 61q7 4 14-1-1 13-8 11-5-1-6-10Z" fill="#ff7665" stroke-width="2.5"/>
+</g>
+<g fill="#233d70"><ellipse cx="42" cy="52" rx="3.6" ry="6"/><ellipse cx="72" cy="52" rx="3.6" ry="6"/></g>
+<g fill="#ff9563"><ellipse cx="35" cy="60" rx="6" ry="3.5"/><ellipse cx="78" cy="60" rx="6" ry="3.5"/></g>
+<path d="M98 5q1 10 10 11-9 1-10 10-1-9-10-10 9-1 10-11" fill="#ffb822"/><path d="m11 26 8 2m-1-14 6 7" stroke="#5788ff" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<div id="feedback" class="feedback" role="status"></div>
+</div>
+<div class="actions" id="actions"></div>
+</footer></main></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const icon=s=>'<svg class="ico" aria-hidden="true"><use href="#'+s+'"/></svg>';
+all('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
+const stage=$('#stage'),progress=$('#progress'),actions=$('#actions'),swap=$('#swapBtn');
+let mode='practice',count=1,phase='',timers=[],sound=true,ctx,clockId,review=[],missed=[],round=1,limit=5,started,spent=0,ink=null;
+let level=0,selected=-1,drag=null,fields=[],focusBox=0,draft='',drafting=false,handwriting=false;
+let cursor=0,entry='',question,plan=[],row=0,choices=[],sources=[],wrongSigns=0,firstSignError=-1,identified=[];
+const topics=['正向展开','逆用提取','一分为二','隐身的 1'];
+const rand=n=>Math.floor(Math.random()*n),pick=list=>list[rand(list.length)];
+const ops=['+','−','×','÷'];
+const first=[
+ {kind:0,a:25,b:4,c:8,sign:'+',before:false,side:0},
+ {kind:1,a:45,b:55,c:27,sign:'+',before:true,flip:false},
+ {kind:2,a:100,b:1,c:69,sign:'−',before:true},
+ {kind:3,a:99,b:1,c:69,sign:'+',before:true}
+];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// Keep a round for each topic. Prefer the opposite sign and use all unseen problems first.
+const lawRounds=new Map();
+function buildLawRound(kind){
+ const list=[];
+ for(const sign of ['+','−'])for(const before of [true,false]){
+  const add=(a,b,c,flip=false)=>list.push({kind,a,b,c,sign,before,flip,side:rand(2)});
+  if(kind===0){
+   for(const triple of [[80,4,25],[40,2,5],[20,3,4],[30,2,6],[50,4,8],[60,3,5],[40,5,2],[70,2,4],[90,8,5],[40,3,25],[50,6,4],[20,4,15],[40,2,125],[8,3,125]])add(...triple);
+  }else if(kind===1){
+   for(const c of [12,16,23,27,37,39,46,58,69,75,86])for(const b of [11,15,18,19,24,25,27,32,35,38,42,45,52,55,58,63,65,78]){
+    const a=sign==='+'?100-b:100+b;
+    if(c!==a&&c!==b){add(a,b,c);add(a,b,c,true)}
+   }
+  }else if(kind===2){
+   for(const c of [13,17,19,23,24,27,36,38,45,47,56,64,69,72,83,95])for(const b of [1,1,2,2,3,4])add(100,b,c);
+  }else{
+   for(const c of [13,16,23,28,36,39,47,56,69,75,87])for(const a of sign==='+'?[9,19,49,99,99]:[11,21,51,101,101])add(a,1,c);
+  }
+ }
+ const seen=new Set();
+ return shuffle(list).filter(q=>{const key=expression(q);if(seen.has(key))return false;seen.add(key);return true});
+}
+function generate(kind=level,forced=null){
+ let deck=lawRounds.get(kind);
+ const last=question?expression(question):'';
+ if(!deck?.length){
+  const firstDraw=!deck;
+  deck=buildLawRound(kind);
+  if(firstDraw)deck=deck.filter(q=>expression(q)!==expression(first[kind]));
+  lawRounds.set(kind,deck);
+ }
+ let idx=deck.findIndex(q=>(!forced||q.sign===forced)&&expression(q)!==last);
+ if(idx<0)idx=deck.findIndex(q=>expression(q)!==last);
+ return deck.splice(Math.max(idx,0),1)[0];
+}
+const mul=(x,y)=>[x,'×',y];
+const combine=(a,s,b)=>s==='+'?a+b:a-b;
+function bracket(q){
+ const {a,b,c,sign,before}=q;
+ return before?[c,'×','(',a,sign,b,')']:['(',a,sign,b,')','×',c];
+}
+function distribute(q){
+ const {a,b,c,sign,before,flip}=q;
+ const left=before?mul(c,a):mul(a,c),right=(before!==!!flip)?mul(c,b):mul(b,c);
+ return [...left,sign,...right];
+}
+function original(q){
+ const {a,b,c,sign,before}=q;
+ if(q.kind===0)return bracket(q);
+ if(q.kind===1)return distribute(q);
+ if(q.kind===2){const x=combine(a,sign,b);return before?mul(c,x):mul(x,c)}
+ return [...(before?mul(c,a):mul(a,c)),sign,c];
+}
+function expression(q){return original(q).join('')}
+function makePlan(q){
+ const {kind,a,b,c,sign,before}=q,sum=combine(a,sign,b);
+ const steps=[{type:'source',values:original(q)}];
+ if(kind===2)steps.push({type:'split',title:'把 '+sum+' 拆成 <em>100 加几或减几</em>',values:bracket(q)});
+ if(kind===3)steps.push({type:'one',title:'补出隐身的 <em>1</em>',values:distribute(q)});
+ if(kind===0||kind===2){
+  steps.push({type:'expand',title:'分别相乘，<em>中间填什么？</em>',values:distribute({...q,before:true})});
+  steps.push({type:'products',title:'先算两边，<em>再填中间的符号</em>',values:[a*c,sign,b*c]});
+ }else{
+  steps.push({type:'factor',title:'提取相同因数，<em>剩下的进括号</em>',values:bracket(q)});
+  steps.push({type:'group',title:'先算括号，<em>再填符号</em>',values:before?mul(c,sum):mul(sum,c)});
+ }
+ steps.push({type:'result',title:'算出<em>最后结果</em>',values:[sum*c]});
+ return steps;
+}
+function introLine(){return print(original(question))}
+function print(tokens){return tokens.join(' ').replaceAll('( ','(').replaceAll(' )',')')}
+function variants(step){
+ const v=step.values,rows=[v];
+ if(step.type==='expand'||step.type==='one'){
+  for(const l of [[v[0],v[2]],[v[2],v[0]]])for(const r of [[v[4],v[6]],[v[6],v[4]]]){
+   rows.push([...mul(...l),v[3],...mul(...r)]);
+   if(v[3]==='+')rows.push([...mul(...r),'+',...mul(...l)]);
+  }
+ }else if(step.type==='factor'||step.type==='split'){
+  const a=v.indexOf('(')+1;
+  if(v[a+1]==='+'){const w=v.slice();[w[a],w[a+2]]=[w[a+2],w[a]];rows.push(w)}
+ }else if(['products','group'].includes(step.type)&&v[1]!=='−')rows.push([v[2],v[1],v[0]]);
+ return rows;
+}
+function lines(){
+ return '<div class="lines '+(plan.length>4?'five':'')+'">'+plan.map((s,i)=>'<div class="line">'+(i===plan.length-1?'<span class="green">'+s.values[0]+'</span>':paintTokens(s.values))+'</div>').join('')+'</div>';
+}
+function colorFor(v){
+ return v===question.sign?'carry':v==='×'?'cross':v===question.c?'common':'';
+}
+function paintTokens(v){return '<span class="equation">'+v.map(t=>'<span class="'+colorFor(t)+'">'+t+'</span>').join('')+'</span>'}
+function errorAt(el,msg){
+ ding(196);say(msg,'err');
+ if(el){el.classList.remove('oops');void el.offsetWidth;el.classList.add('oops');later(420,()=>el.classList.remove('oops'))}
+}
+function later(t,fn){timers.push(setTimeout(fn,t))}
+function stop(){resetPull();resetFactor();hidePad();cancelDrag();all('.floater').forEach(el=>el.remove());timers.forEach(clearTimeout);timers=[];clearInterval(clockId)}
+function audioOn(){if(!sound||!window.AudioContext)return;try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}catch{}}
+function ding(...tones){
+ if(!sound||!ctx)return;
+ tones.forEach((hz,i)=>{const osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.105*i;
+ osc.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.072,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+ osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(t+.24)})
+}
+document.addEventListener('pointerdown',audioOn,{passive:true});
+document.addEventListener('keydown',audioOn);
+function tool(el,name,label){el.title=label;el.setAttribute('aria-label',label);el.innerHTML=icon(name)}
+$('#sound').onclick=function(){sound=!sound;tool(this,sound?'audio':'mute',sound?'关闭音效':'开启音效');if(sound){audioOn();ding(660)}};
+$('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('浏览器暂不支持全屏。')}};
+document.onfullscreenchange=()=>tool($('#fullscreen'),document.fullscreenElement?'exit':'full',document.fullscreenElement?'退出全屏':'进入全屏');
+function say(msg,state=''){const f=$('#feedback');f.textContent=msg;f.className='feedback '+state}
+function act(label,i,fn,style='soft'){
+ const b=document.createElement('button');b.className='btn '+style;b.innerHTML=(i?icon(i):'')+label;b.onclick=fn;actions.append(b);return b;
+}
+// The keypad writes to the selected blank or line. Scratch work never supplies an answer.
+const pad=$('.keys'),board=$('.board'),padLabel=$('.padLabel'),display=$('.readout output');
+
+const backIcon='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11q2 0 2 2v10q0 2-2 2H9l-7-7zM12 9l6 6m0-6-6 6"/></svg>';
+for(const key of ['1','2','3','+','−','4','5','6','×','÷','7','8','9','(',')','清空','0','退格','确定']){
+ const b=document.createElement('button');
+ b.dataset.key=key;b.className='key '+(key==='确定'?'submit':key==='清空'||key==='退格'?'special':/\d/.test(key)?'':'opkey');
+ b.innerHTML=key==='退格'?backIcon:key;b.setAttribute('aria-label',key);
+ $('.keygrid').append(b);
+}
+const keypadOK=$('.submit');
+function hidePad(){pad.hidden=true;board.classList.remove('withKeys');drafting=false;entry=''}
+function openPad(){
+ if(mode==='demo')return;
+ focusBox=0;drafting=false;entry='';pad.hidden=false;board.classList.add('withKeys');
+ $('#answerMode').textContent=phase==='write'?'列式':'填空';syncPad();
+}
+function syncPad(){
+ if(pad.hidden)return;
+ if(phase==='covered'){
+  all('.keys button').forEach(b=>b.disabled=true);padLabel.textContent='隐身的 1';
+  display.textContent='';display.dataset.empty='先拉开蓝色卡片';keypadOK.textContent='等待拉开';return;
+ }
+ if(phase==='splitWait'||phase==='opening'){
+  all('.keys button').forEach(b=>b.disabled=true);
+  padLabel.textContent='一分为二';display.textContent='';display.dataset.empty='先把蓝卡拖进括号';keypadOK.textContent='等待拆数';return;
+ }
+ if(phase==='extract'||phase==='landing'){
+  all('.keys button').forEach(b=>b.disabled=true);
+  padLabel.textContent='提取相同因数';display.textContent='';
+  display.dataset.empty='先拖动蓝色卡片';keypadOK.textContent='等待提取';return;
+ }
+ if(phase==='collide'){
+  all('.keys button').forEach(b=>b.disabled=true);
+  padLabel.textContent='已碰到 '+hitSet.size+' / 2';
+  display.textContent='';display.dataset.empty='先拖动蓝色卡片';
+  keypadOK.textContent='等待配对';return;
+ }
+ const writing=phase==='write',busy=phase==='locked',f=fields[cursor];
+ $('#answerMode').classList.toggle('active',!drafting);$('#draftMode').classList.toggle('active',drafting);
+ all('.keys button').forEach(b=>b.disabled=busy);
+ all('.typed').forEach((el,i)=>el.classList.toggle('currentBox',i===focusBox&&!drafting));
+ padLabel.textContent=busy?'完成':drafting?'自由列式':writing?'第 '+(focusBox+1)+' 行':f?.label||'';
+ display.dataset.empty=busy?'这一步写对了':drafting?'在这里列算式':writing?'输入这一步的算式':f?.type==='signBox'?'请选择符号':f?.type==='piece'?'拖动或输入数字':'输入数字';
+ display.textContent=drafting?draft:writing?all('.typed')[focusBox].value:entry;display.scrollLeft=display.scrollWidth;
+ keypadOK.textContent=busy?'已完成':drafting?'返回':writing?(focusBox<all('.typed').length-1?'下一行':'核对答案'):'确定';
+}
+function syncAll(){if(phase==='write')syncPad();else refresh()}
+$('#answerMode').onclick=()=>{drafting=false;syncAll()};
+$('#draftMode').onclick=()=>{drafting=true;syncAll()};
+function pressKey(key){
+ if(pad.hidden||!['edit','write'].includes(phase))return;
+ if(drafting){
+  if(key==='确定')drafting=false;
+  else draft=key==='清空'?'':key==='退格'?draft.slice(0,-1):(draft+key).slice(0,60);
+  syncAll();return;
+ }
+ if(phase==='write'){
+  const inputs=all('.typed'),input=inputs[focusBox];
+  if(key==='确定'){
+   if(focusBox===inputs.length-1){checkTest();return}
+   inputs[++focusBox].focus({preventScroll:true});
+  }else{
+   input.value=key==='清空'?'':key==='退格'?input.value.slice(0,-1):(input.value+key).slice(0,32);
+   input.scrollLeft=input.scrollWidth;
+
+  }
+  syncPad();return;
+ }
+ if(key==='确定'){submitNumber();return}
+ if(ops.includes(key)){
+
+  signInput(key);return;
+ }
+ if(key==='清空'||key==='退格'){entry=key==='清空'?'':entry.slice(0,-1);refresh();return}
+ if(!/^[0-9]$/.test(key)){say('括号已给出，在空格里填数字和运算符号。');return}
+ if(fields[cursor].type==='signBox'){errorAt(all('.drop')[cursor],'问号格要填运算符号。');return}
+ const max=fields[cursor].role==='distance'||plan[row]?.type==='one'?2:6;
+ if(entry.length>=max){say('检查输入，或点退格修改。');return}
+ entry+=key;refresh();
+}
+// Touchscreens can suppress a click immediately after a drag. Handle a tap once on release.
+let activeKey=null,lastTouch=null;
+pad.addEventListener('pointerdown',e=>{
+ const key=e.target.closest('[data-key]');
+ if(!key||key.disabled||!e.isPrimary)return;
+ e.preventDefault();
+ if(e.pointerType!=='mouse')activeKey={key,id:e.pointerId};
+});
+pad.addEventListener('pointercancel',()=>{activeKey=null});
+pad.addEventListener('pointerup',e=>{
+ if(!activeKey||activeKey.id!==e.pointerId)return;
+ const {key}=activeKey;activeKey=null;
+ if(!key.contains(document.elementFromPoint(e.clientX,e.clientY))||key.disabled)return;
+ lastTouch={key,time:performance.now()};pressKey(key.dataset.key);
+});
+pad.addEventListener('click',e=>{
+ const key=e.target.closest('[data-key]');if(!key)return;
+ if(e.detail&&lastTouch?.key===key&&performance.now()-lastTouch.time<600&&e.pointerType!=='mouse')return;
+ pressKey(key.dataset.key);
+});
+function bindFields(){
+ all('.typed').forEach((el,i)=>{
+  el.onfocus=el.onclick=()=>{focusBox=i;drafting=false;syncPad()};
+  el.oninput=()=>{
+   el.value=el.value.replace(/[０-９]/g,s=>s.charCodeAt(0)-65296).replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/-/g,'−').replace(/[^0-9+−×÷()=]/g,'');
+   focusBox=i;syncPad();
+  };
+ });
+}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||pad.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(!drafting&&e.target.matches('input')&&e.key!=='Enter')return;
+ const key=({'*':'×','x':'×','X':'×','/':'÷','-':'−',Backspace:'退格',Delete:'清空',Enter:'确定'})[e.key]||e.key;
+ if(key==='确定'&&e.target.matches('button:focus-visible'))return;
+ if(/^[0-9+−×÷()=]$/.test(key)||['确定','退格','清空'].includes(key)){e.preventDefault();pressKey(key)}
+});
+function enableDrag(el,i){
+ if(mode==='demo')return;
+ el.onpointerdown=e=>{
+  if(drag||!e.isPrimary||e.button!==0||phase==='locked')return;
+  el.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,i,x:e.clientX,y:e.clientY,active:false,el};
+ };
+ el.onpointermove=moveDrag;
+ el.onpointerup=endDrag;
+ el.onpointercancel=el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancelDrag()};
+ el.onclick=e=>{if(e.detail===0)selectTile(i)};
+ el.oncontextmenu=e=>e.preventDefault();
+}
+function floater(source){
+ const t=source.getBoundingClientRect(),el=document.createElement('div');
+ el.className='floater math';el.textContent=source.textContent;el.setAttribute('aria-hidden','true');
+ el.style.cssText='width:'+t.width+'px;height:'+t.height+'px;font-size:'+getComputedStyle(source).fontSize+';';
+ document.body.append(el);return {el,w:t.width,h:t.height,x:t.x,y:t.y};
+}
+function targetAt(x,y){
+ let best=-1,dist=Infinity;
+ all('.drop').forEach((el,k)=>{
+  if(fields[k].value!==null)return;
+  const r=el.getBoundingClientRect(),dx=Math.abs(x-r.x-r.width/2),dy=Math.abs(y-r.y-r.height/2);
+  if(dx<=r.width*.68&&dy<=r.height*.76&&dx+dy<dist){dist=dx+dy;best=k}
+ });return best;
+}
+function moveDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.active){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+  selected=-1;drafting=false;refresh();drag.active=true;drag.copy=floater(drag.el);drag.el.classList.add('moving');
+ }
+ const {el,w,h}=drag.copy;
+ el.style.transform='translate('+(e.clientX-w/2)+'px,'+(e.clientY-h/2)+'px) scale(.76) rotate(-3deg)';
+ const k=targetAt(e.clientX,e.clientY);
+ all('.drop').forEach((b,n)=>b.classList.toggle('hot',n===k));
+}
+function cancelDrag(){
+ if(!drag)return;
+ drag.copy?.el.remove();drag=null;all('.moving,.hot').forEach(el=>el.classList.remove('moving','hot'));
+}
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const {i,active}=drag,k=targetAt(e.clientX,e.clientY);
+ cancelDrag();
+ if(!active)selectTile(i);
+ else if(k>=0)place(i,k);
+ else say('拖到空格里再松手。');
+}
+const topicBar=$('#topics');
+topics.forEach((label,i)=>{
+ const b=document.createElement('button');b.textContent=label;b.dataset.topic=i;
+ b.onclick=()=>{level=i;count=1;lawRounds.delete(i);question={...first[i]};navigate(mode)};topicBar.append(b);
+});
+function navigate(m){
+ if(mode==='test'&&m!=='test'){level=question.kind;count=1}
+ stop();mode=m;
+ all('[data-mode]').forEach(b=>{const active=b.dataset.mode===m;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)});
+ all('[data-topic]').forEach((b,i)=>{b.classList.toggle('current',i===level);b.setAttribute('aria-pressed',i===level)});
+ swap.hidden=false;swap.innerHTML=icon('swap')+'换一题';swap.onclick=next;
+ $('#progress').hidden=mode!=='test';topicBar.hidden=mode==='test';
+ if(m==='test')startTest();else run();
+}
+all('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.mode));
+function next(){
+ count++;
+ if(count===2&&level===2)question={kind:2,a:100,b:2,c:69,sign:'+',before:true};
+ else if(count===2&&level===3)question={kind:3,a:101,b:1,c:69,sign:'−',before:true};
+ else question=generate(level,question.sign==='+'?'−':'+');
+ if(count===2&&level>=2){
+  const deck=lawRounds.get(level)||buildLawRound(level);
+  lawRounds.set(level,deck.filter(q=>expression(q)!==expression(first[level])&&expression(q)!==expression(question)));
+ }
+ run();
+}
+function practiceActions(){
+ actions.innerHTML='';act('重来','repeat',run);
+ if(mode==='practice')act('提示','lamp',hint,'yellow');
+ else act('自己练','hand',()=>navigate('practice'),'primary');
+}
+function run(){
+ stop();draft='';selected=-1;fields=[];wrongSigns=0;firstSignError=-1;identified=[];phase='notice';row=0;plan=makePlan(question);
+ $('#number').textContent='第 '+String(count).padStart(2,'0')+' 题';practiceActions();
+ if(level===0)compareLaws();else identify();
+}
+function compareLaws(){
+ const items=[bracket(question),bracket({...question,sign:'×'})];
+ if(question.side)items.reverse();
+ stage.innerHTML='<h1>哪一道能用<em>乘法分配律</em>直接展开？</h1><div class="duo">'+items.map((v,i)=>
+ '<button class="choice" data-choice="'+i+'"><span class="letter">'+(i?'B':'A')+'</span><span class="choiceMath math">'+v.map((s,j)=>'<span class="'+(j===v.indexOf('(')+2?'inside':'')+'">'+s+'</span>').join('')+'</span><span class="verdict">点选这道题</span></button>').join('')+'</div>';
+ say('只看括号里面，找出两题不同的地方。');
+ all('.choice').forEach((b,i)=>{b.disabled=mode==='demo';b.onclick=()=>chooseLaw(i)});
+ if(mode==='demo')later(1300,()=>chooseLaw(question.side));
+}
+function chooseLaw(i){
+ if(phase!=='notice')return;
+ const cards=all('.choice'),b=cards[i];
+ if(i!==question.side){
+  b.classList.add('miss');b.querySelector('.verdict').textContent='括号里是乘法，仍是连乘';
+  errorAt(b,'括号里是乘号，这是连乘，可以换顺序凑整。');return;
+ }
+ phase='found';ding(659,830);
+ cards.forEach((card,k)=>{
+  card.disabled=true;card.classList.add(i===k?'pass':'miss');
+  card.querySelector('.verdict').textContent=k===i?'括号里是'+(question.sign==='+'?'加':'减')+'法，可以展开':'括号里是乘法，仍是连乘';
+ });
+ say('选对了，下一步把括号外的数乘两次。','ok');
+ later(1230,()=>practice(1));
+}
+function identify(){
+ const v=original(question);
+ const title=['','点出两处<em>相同的因数</em>','点出<em>接近 100</em> 的数','点出<em>没带乘号的数</em>'][level];
+ stage.innerHTML='<h1>'+title+'</h1><div class="spot math">'+v.map((t,i)=>typeof t==='number'?'<button data-pos="'+i+'" class="pickNum">'+t+'</button>':'<span class="'+(t===question.sign?'carry':'')+'">'+t+'</span>').join('')+'</div>';
+ say(['','在两个乘法算式里，各找一次。','想一想，它比 100 多几或少几？','找单独出现、没有写乘号的那个数。'][level]);
+ all('.pickNum').forEach(b=>{b.disabled=mode==='demo';b.onclick=()=>spot(Number(b.dataset.pos))});
+ if(mode==='demo'){
+  const targets=spotTargets();
+  targets.forEach((id,j)=>later(1020+j*720,()=>spot(id)));
+ }
+}
+function spotTargets(){
+ const v=original(question);
+ if(level===1)return v.flatMap((t,i)=>t===question.c?[i]:[]);
+ return [level===2?v.indexOf(combine(question.a,question.sign,question.b)):v.length-1];
+}
+function spot(i){
+ if(phase!=='notice'||identified.includes(i))return;
+ const b=$('[data-pos="'+i+'"]'),targets=spotTargets();
+ if(!targets.includes(i)){
+  errorAt(b,['','另一个乘法算式里也有这个数吗？','哪个数和 100 更接近？','找单独写出来的那个数。'][level]);return;
+ }
+ identified.push(i);b.classList.add('marked');ding(659);
+ if(identified.length<targets.length){say('还有一个相同的因数，点出来。');return}
+ phase='found';say(['','两个乘法算式都有 '+question.c+'。','把这个数拆成 100 加几或减几。','找到了！看看 '+question.c+' 旁边藏着什么。'][level],'ok');
+ later(820,()=>practice(1));
+}
+function hint(){
+ if(phase==='covered'){
+  $('.oneCover').classList.add('guide');say('顺着箭头拉开蓝卡，也可以点一下。');return;
+ }
+ if(phase==='splitWait'){armSeed();return}
+ if(phase==='extract'){
+  all('.pullUnit,.pullSlot').forEach(el=>el.classList.add('guide'));
+  say('按住任意一张蓝色卡片，拖到括号外的虚线框。');return;
+ }
+ if(phase==='collide'){armCard();all('.bumpHit:not(.hit)').forEach(b=>b.classList.add('guide'));return}
+ if(phase==='notice'){
+  if(level===0){all('.inside').forEach(b=>b.classList.add('signal'));say('括号里是加号或减号，才能这样展开。');return}
+  const i=spotTargets().find(t=>!identified.includes(t));$('[data-pos="'+i+'"]').classList.add('guide');return;
+ }
+ if(phase!=='edit')return;
+ const f=fields[cursor],answer=compatible()[0][f.pos];
+ if(f.type==='signBox'){highlightSign(answer);say(signHint(answer));return}
+ if(plan[row].type==='split'){say('从 '+Math.min(splitValue(),100)+' 数到 '+Math.max(splitValue(),100)+'，相差几？');return}
+ const mark=all('.sourceNum').find(t=>Number(t.textContent)===answer);
+ if(mark){mark.classList.add('guide');later(1500,()=>mark.classList.remove('guide'));say('把发光的数拖到选中的空格里。');return}
+ const prev=plan[row-1].values;
+
+ if(plan[row].type==='one'){say('一个数乘几，结果还是这个数？');return}
+ say('算一算 '+print(prev)+'，这一格应填 '+answer+'。');
+}
+function practice(n){
+ phase='edit';row=n;cursor=0;selected=-1;entry='';fields=[];sources=[];
+ const step=plan[row],values=step.values,prev=plan[n-1].values;
+ choices=variants(step);
+ if(step.type==='expand'){collisionStage();return}
+ if(step.type==='one'){setupOne();return}
+ const extracting=step.type==='factor',splitting=step.type==='split';
+ if(extracting)phase='extract';
+ if(splitting){phase='splitWait';choices=[step.values]}
+ const dragNumbers=extracting;
+ const history=plan.slice(0,row-1).map(s=>'<div class="dLine old">'+paintTokens(s.values)+'</div>').join('');
+ const ref=prev.map((v,i)=>{
+  if(splitting&&v===splitValue())return '<button class="splitSeed" aria-label="把 '+v+' 拖进括号">'+v+'</button>';
+  if(extracting){
+   if(v==='×')return '';
+   if(v===question.c){
+    const unit=prev[i+1]==='×'?v+'×':'×'+v;
+    return '<button class="pullUnit" aria-label="一起提取 '+unit+'">'+unit+'</button>';
+   }
+   if(v===question.sign)return '<button class="carry carryTile" data-index="'+i+'">'+v+'</button>';
+  }
+  if(typeof v==='number'&&dragNumbers){
+   const k=sources.push(v)-1;
+   return '<button class="sourceNum '+colorFor(v)+'" data-source="'+k+'" data-index="'+i+'">'+v+'</button>';
+  }
+  return '<span class="'+colorFor(v)+'" data-index="'+i+'">'+v+'</span>';
+ }).join('');
+ const gaps=values.map((v,i)=>{
+  if(splitting){
+   if(v===question.c)return '<span class="common">'+v+'</span>';
+   if(v==='(')return '<span>(</span><div class="splitZone"><button class="splitGate" aria-label="放在这里拆开"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>拖到这里</span></button>';
+   if(v===100)return '<span class="hundred">100</span>';
+   if(v===')')return '</div><span>)</span>';
+  }
+  if(extracting&&(v===question.c||v==='×')){
+   if(v!==(question.before?question.c:'×'))return '';
+   return '<button class="pullSlot" aria-label="把两张卡片一起放在括号外"></button>';
+  }
+  if(v==='('||v===')')return '<span>'+v+'</span>';
+  const symbol=ops.includes(v),type=symbol?'signBox':dragNumbers&&prev.includes(v)?'piece':'num';
+  const label=splitting?(v==='×'?'括号外的符号':symbol?'加还是减':'相差几'):symbol?'运算符号':step.type==='result'?'最终得数':type==='piece'?'拖数填空':'填写数字';
+  const k=fields.push({pos:i,type,label,value:null})-1;
+  if(splitting)fields[k].role=v==='×'?'outer':symbol?'inner':'distance';
+  return '<button aria-label="'+label+'" class="drop '+type+'" data-field="'+k+'" style="--digits:'+Math.max(2,String(v).length)+'"></button>';
+ }).join('');
+ const hasSigns=values.some(v=>ops.includes(v));
+ const tokens=hasSigns?'<div class="signs"><span>选符号</span>'+ops.map((v,i)=>'<button class="token math" data-sign="'+i+'">'+v+'</button>').join('')+'</div>':'';
+ const title=splitting?'把 <em>'+splitValue()+'</em> 拖进括号，拆开它':extracting?'把两张蓝卡<em>一起拖到括号外</em>':step.title;
+ stage.innerHTML='<h1>'+title+'</h1><div class="working math '+(row>2?'compact':'')+'">'+history+
+  '<div class="dLine currentSource"><div class="ref">'+ref+'</div></div><div class="dLine answerLine"><div class="gaps">'+gaps+'</div></div></div>'+tokens;
+ all('.sourceNum').forEach((b,i)=>{b.disabled=mode==='demo';enableDrag(b,i)});
+ all('.token').forEach((b,i)=>{b.disabled=mode==='demo';enableDrag(b,sources.length+i)});
+ all('[data-field]').forEach((b,i)=>{
+  b.disabled=mode==='demo';
+  b.onclick=()=>{
+   if(phase!=='edit')return;
+   if(selected!==-1){place(selected,i);return}
+   if(entry&&cursor!==i){if(!submitNumber()||phase!=='edit')return}
+   fields[i].value=null;setCursor(i);
+  };
+ });
+ if(splitting){setupSplit();return}
+ if(extracting){setupPull();return}
+ openPad();refresh();
+ say({split:'和 100 比，先想该用加号还是减号。',one:'给单独的数补上乘号和 1。',products:'先算出两个积，再看它们之间的符号。',group:'先算括号里的数，再看括号外是什么符号。',result:'看清最后一个运算符号，再计算。'}[step.type]);
+ if(mode==='demo')later(920,demoNext);
+}
+// The lone factor stays in place while the student uncovers its missing partner.
+function setupOne(){
+ const {a,c,before,sign}=question;
+ phase='covered';choices=[plan[row].values];
+ fields=[{pos:5,type:'signBox',label:'补符号',value:null},{pos:before?6:4,type:'num',label:'补因数',value:null}];
+ if(!before)fields.reverse();
+ cursor=fields.findIndex(f=>f.type==='signBox');
+ const value=(v,cls='')=>'<span class="'+cls+'">'+v+'</span>';
+ const term=before?value(c,'common')+value('×')+value(a):value(a)+value('×')+value(c,'common');
+ const same='<span class="productHead partner">'+(before?c+'×':'×'+c)+'</span>';
+ const left=(before?same+value(a):value(a)+same)+value(sign,'carry');
+ const solo=value(c,'oneNum partner');
+ const blanks=fields.map((f,i)=>'<button aria-label="'+f.label+'" class="drop '+f.type+'" data-field="'+i+'"></button>').join('');
+ const way=before?'右':'左';
+ const cover='<button class="oneCover '+(before?'':'flip')+'" aria-label="向'+way+'拉开"><span class="grip"></span><span class="arrows">'+(before?'›››':'‹‹‹')+'</span></button>';
+ const strip='<div class="oneWindow covered">'+blanks+cover+'</div>';
+ stage.innerHTML='<h1>向'+way+'拉开，<em>看看藏了什么</em></h1><div class="working math oneWork oneWaiting">'+
+  '<div class="dLine currentSource"><div class="ref">'+term+value(sign,'carry')+value(c,'oneSolo')+'</div></div>'+
+  '<div class="dLine"><div class="gaps">'+left+'<span class="onePair">'+(before?solo+strip:strip+solo)+'</span></div></div></div><div class="signs"></div>';
+ all('.oneWindow .drop').forEach((b,i)=>b.onclick=()=>{
+  if(phase!=='edit')return;
+  if(selected>=0){place(selected,i);return}
+  if(i===cursor)return;
+  say('先补出乘号，再选让积不变的数。');
+ });
+ openPad();oneOptions(false);refresh();
+ say('按住蓝卡，顺着箭头拉开。');
+ const coverEl=$('.oneCover');
+ let pointer=null,origin=0,part=0;
+ function uncover(){
+  if(phase!=='covered')return;
+  pointer=null;coverEl.disabled=true;coverEl.classList.remove('guide');
+  coverEl.style.transition='transform .32s ease-out';coverEl.style.transform='scaleX(0)';
+  $('.oneWindow').classList.remove('covered');
+  later(330,()=>{
+   coverEl.remove();$('.oneWork').classList.remove('oneWaiting');phase='edit';refresh();
+   $('#stage h1').innerHTML='让两边都变成<em>乘法</em>';
+   say('把单独的 '+c+' 写成乘法，先选符号。');
+   if(mode==='demo')later(870,demoNext);
+  });
+ }
+ function reset(){
+  pointer=null;part=0;coverEl.style.transition='transform .22s';coverEl.style.transform='scaleX(1)';
+ }
+ if(mode==='demo'){coverEl.disabled=true;later(860,uncover);return}
+ coverEl.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||pointer!==null||phase!=='covered')return;
+  e.preventDefault();coverEl.setPointerCapture(e.pointerId);
+  pointer=e.pointerId;origin=e.clientX;part=0;coverEl.classList.remove('guide');coverEl.style.transition='none';
+ };
+ coverEl.onpointermove=e=>{
+  if(e.pointerId!==pointer)return;
+  part=Math.min(.96,Math.max(0,(e.clientX-origin)*(before?1:-1)/coverEl.offsetWidth));
+  $('.oneWindow').classList.toggle('covered',part<.02);
+  coverEl.style.transform='scaleX('+(1-part)+')';
+ };
+ coverEl.onpointerup=e=>{
+  if(e.pointerId!==pointer)return;
+  coverEl.onpointermove(e);
+  if(part>=.33||Math.abs(e.clientX-origin)<6)uncover();
+  else{reset();$('.oneWindow').classList.add('covered');say('顺着箭头往'+way+'拉远一点。')}
+ };
+ coverEl.onpointercancel=coverEl.onlostpointercapture=e=>{if(pointer===e.pointerId){reset();$('.oneWindow').classList.add('covered')}};
+ coverEl.onclick=e=>{if(!e.detail)uncover()};
+ coverEl.oncontextmenu=e=>e.preventDefault();
+}
+function oneOptions(numbers){
+ sources=numbers?[0,1,10]:[];
+ const items=numbers?sources:ops;
+ $('.signs').innerHTML='<span>'+(numbers?'选数字':'选符号')+'</span>'+items.map((t,i)=>
+  '<button class="math '+(numbers?'sourceNum':'token')+'" '+(numbers?'data-source':'data-sign')+'="'+i+'">'+t+'</button>').join('');
+ all('.signs button').forEach((el,i)=>{el.disabled=mode==='demo';enableDrag(el,i)});
+}
+function oneProduct(n){return question.before?question.c+' × '+n:n+' × '+question.c}
+function oneNumberPrompt(){
+ oneOptions(true);refresh();
+ $('#stage h1').innerHTML=oneProduct('<em>？</em>')+' = '+question.c;
+ say('把合适的数拖进去，让积还是 '+question.c+'。');
+}
+function splitValue(){return combine(100,question.sign,question.b)}
+function nextSplitField(){
+ for(const role of ['distance','inner','outer']){
+  const i=fields.findIndex(f=>f.role===role&&f.value===null);
+  if(i>=0)return i;
+ }
+ return -1;
+}
+function splitPrompt(){
+ const n=splitValue(),role=fields[cursor].role,delta=fields.find(f=>f.role==='distance').value;
+ const title=$('#stage h1');
+ if(role==='distance'){
+  title.innerHTML=n+' 和 100 <em>相差几？</em>';
+  say('把相差的数填在括号里，点确定。');
+ }else if(role==='inner'){
+  title.innerHTML=delta===null?n+' 比 100 <em>多还是少？</em>':'100 <em>？</em> '+delta+' = '+n;
+  say('要得到 '+n+'，用加号还是减号？');
+ }else{
+  title.innerHTML='括号外<em>填什么符号？</em>';
+  say('只拆了 '+n+'，看看原题的运算符号。');
+ }
+}
+function armSeed(){
+ if(phase!=='splitWait')return;
+ $('.splitSeed').classList.add('marked');$('.splitGate').classList.add('hot');
+ say('再点一下括号里的蓝框。');
+}
+function inSplitZone(e){
+ const r=$('.splitZone').getBoundingClientRect();
+ return Math.abs(e.clientX-r.x-r.width/2)<r.width*.59&&Math.abs(e.clientY-r.y-r.height/2)<r.height*.83;
+}
+function revealSplit(copy){
+ if(phase!=='splitWait')return;
+ phase='opening';
+ const seed=$('.splitSeed'),gate=$('.splitGate'),zone=$('.splitZone');
+ const {el,w,h,x,y}=copy||floater(seed);
+ seed.disabled=true;gate.disabled=true;seed.classList.remove('moving','marked');
+ el.classList.add('splitFly');
+ const r=zone.getBoundingClientRect(),px=r.x+(r.width-w)/2,py=r.y+(r.height-h)/2;
+ const pos=(a,b)=>'translate('+a+'px,'+b+'px)';
+ const start=el.style.transform||pos(x,y),end=pos(px,py);
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const time=reduced?0:copy?140:480;
+ el.animate([{transform:start},{transform:end}],{duration:time,easing:'ease-out',fill:'forwards'});
+ later(time,()=>{
+  gate.remove();el.remove();ding(620,810);
+  $('.splitWork').classList.remove('splitWait');zone.classList.add('opened');
+  if(!reduced)for(const dir of [-1,1]){
+   const half=el.cloneNode(true);document.body.append(half);
+   half.style.clipPath=dir<0?'inset(0 50% 0 0)':'inset(0 0 0 50%)';
+   half.animate([{transform:end,opacity:1},{transform:pos(px+dir*r.width*.38,py)+' scale(.75)',opacity:0}],{duration:350,easing:'ease-out',fill:'forwards'});
+   later(365,()=>half.remove());
+  }
+  cursor=nextSplitField();phase='edit';refresh();splitPrompt();
+  later(400,()=>zone.classList.remove('opened'));
+  if(mode==='demo')later(1150,demoNext);
+ });
+}
+function setupSplit(){
+ $('.working').classList.add('splitWork','splitWait');
+ const seed=$('.splitSeed'),gate=$('.splitGate');
+ openPad();refresh();say('把接近 100 的数拖进括号。');
+ if(mode==='demo'){seed.disabled=gate.disabled=true;later(850,()=>revealSplit());return}
+ seed.onpointerdown=e=>{
+  if(drag||!e.isPrimary||e.button!==0||phase!=='splitWait')return;
+  e.preventDefault();seed.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,el:seed};
+ };
+ seed.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(!drag.copy){
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+   seed.classList.remove('marked');seed.classList.add('moving');
+   drag.copy=floater(seed);drag.copy.el.classList.add('splitFly');
+  }
+  const {el,w,h}=drag.copy;
+  el.style.transform='translate('+(e.clientX-w/2)+'px,'+(e.clientY-h/2)+'px) scale(.88)';
+  gate.classList.toggle('hot',inSplitZone(e));
+ };
+ seed.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  seed.onpointermove(e);
+  if(!drag.copy){cancelDrag();armSeed();return}
+  if(!inSplitZone(e)){cancelDrag();say('放到括号里面再松手。');return}
+  const copy=drag.copy;drag=null;revealSplit(copy);
+ };
+ seed.onpointercancel=seed.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancelDrag()};
+ seed.onclick=e=>{if(e.detail===0)armSeed()};
+ seed.oncontextmenu=e=>e.preventDefault();
+ gate.onclick=()=>seed.classList.contains('marked')?revealSplit():say('先按住上面的 '+splitValue()+'，再拖下来。');
+}
+// Lift both occurrences immediately, keeping their places in the original equation.
+let pull=null;
+function outsideUnit(){return question.before?question.c+'×':'×'+question.c}
+function resetPull(){
+ if(!pull)return;
+ pull.cards.forEach(card=>card.el.remove());
+ pull.work.classList.remove('pulling');pull.slot.classList.remove('hot');pull=null;
+}
+function liftPair(unit,event){
+ if(phase!=='extract'||pull?.id!=null)return;
+ resetPull();
+ const work=$('.working'),slot=$('.pullSlot'),rect=unit.getBoundingClientRect();
+ all('.pullSlot,.pullUnit').forEach(el=>el.classList.remove('guide'));
+ const cards=all('.pullUnit').map(source=>{
+  const card=floater(source);
+  card.original=source.textContent;
+  card.el.classList.add('twin');
+  return card;
+ });
+ pull={work,slot,cards,id:event?.pointerId,moved:false,
+  x:event?.clientX??rect.x+rect.width/2,y:event?.clientY??rect.y+rect.height/2};
+ work.classList.add('pulling');slot.classList.add('hot');
+ for(const {el,x,y,h} of cards){
+  const raised='translate('+x+'px,'+(y-h*1.04)+'px) scale(.76)';
+  el.style.transform=raised;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   el.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:raised}],{duration:185,easing:'ease-out'});
+ }
+ say('两张一起拿出来，放进括号外的蓝框。');
+}
+function overPullSlot(x,y){
+ const r=pull.slot.getBoundingClientRect();
+ return Math.abs(x-r.x-r.width/2)<r.width*.67&&Math.abs(y-r.y-r.height/2)<r.height*.73;
+}
+function movePair(e){
+ if(!pull||pull.id!==e.pointerId)return;
+ const dx=e.clientX-pull.x,dy=e.clientY-pull.y;
+ if(!pull.moved&&Math.hypot(dx,dy)<6)return;
+ pull.moved=true;
+ const r=pull.slot.getBoundingClientRect(),tx=r.x+r.width/2,ty=r.y+r.height/2;
+ const t=Math.min(1,Math.hypot(dx,dy)/Math.max(1,Math.hypot(tx-pull.x,ty-pull.y)));
+ // Join above the equation first so neither copy crosses the remaining numbers.
+ const join=Math.min(1,t/.56),lower=Math.max(0,(t-.5)*2);
+ const hot=overPullSlot(e.clientX,e.clientY);
+ pull.slot.classList.toggle('hot',hot);
+ for(const {el,x,y,w,h,original} of pull.cards){
+  el.getAnimations().forEach(a=>a.cancel());
+  el.textContent=t>.42?outsideUnit():original;
+  const px=x*(1-join)+(tx-w/2)*join+(e.clientX-tx)*lower;
+  const py=(y-h*1.04)*(1-lower)+(e.clientY-h/2)*lower;
+  el.style.transform='translate('+px+'px,'+py+'px) scale(.76)';
+ }
+}
+function landPair(){
+ if(phase!=='extract'||!pull)return;
+ const {work,slot,cards}=pull,r=slot.getBoundingClientRect();
+ phase='landing';
+ for(const {el,w,h} of cards){
+  el.textContent=outsideUnit();
+  const end='translate('+(r.x+(r.width-w)/2)+'px,'+(r.y+(r.height-h)/2)+'px) scale(.95)';
+  el.animate([{transform:el.style.transform},{transform:end}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:280,easing:'ease-in-out',fill:'forwards'});
+ }
+ later(285,()=>{
+  slot.textContent=outsideUnit();
+  slot.disabled=true;work.classList.remove('waitingPull');work.classList.add('extracted');
+  all('.pullUnit').forEach(b=>b.disabled=true);
+  resetPull();phase='edit';refresh();ding(659,880);
+  $('#stage h1').innerHTML='把剩下的<em>填进括号</em>';
+  say('看清剩下的两个数和中间的符号，按顺序拖进去。','ok');
+  if(mode==='demo')later(1350,demoNext);
+ });
+}
+function setupPull(){
+ $('.working').classList.add('waitingPull');
+ enableDrag($('.carryTile'),sources.length+ops.indexOf(question.sign));
+ const slot=$('.pullSlot');
+ slot.disabled=mode==='demo';
+ slot.onclick=()=>pull?landPair():say('先按住任意一张蓝色卡片。');
+ for(const unit of all('.pullUnit')){
+  if(mode==='demo'){unit.disabled=true;continue}
+  unit.onpointerdown=e=>{
+   if(phase!=='extract'||!e.isPrimary||e.button!==0)return;
+   e.preventDefault();unit.setPointerCapture(e.pointerId);liftPair(unit,e);
+  };
+  unit.onpointermove=movePair;
+  unit.onpointerup=e=>{
+   if(pull?.id!==e.pointerId)return;
+   movePair(e);pull.id=null;
+   if(overPullSlot(e.clientX,e.clientY))landPair();
+   else if(!pull.moved)say('再点一下括号外的蓝框。');
+   else{resetPull();say('拖到括号外的蓝框里再松手。')}
+  };
+  unit.onpointercancel=unit.onlostpointercapture=e=>{if(pull?.id===e.pointerId)resetPull()};
+  unit.onclick=e=>{if(!e.detail)liftPair(unit)};
+  unit.oncontextmenu=e=>e.preventDefault();
+ }
+ openPad();refresh();say('按住任意一张蓝卡，看看原地还剩什么。');
+ if(mode==='demo')later(950,()=>{liftPair($('.pullUnit'));later(1200,landPair)});
+}
+function cancelPendingPull(){
+ if(pull&&phase==='extract'&&mode!=='demo'){
+  resetPull();say('按住任意一张蓝卡，看看原地还剩什么。');
+ }
+}
+window.addEventListener('blur',cancelPendingPull);
+window.addEventListener('resize',cancelPendingPull);
+window.addEventListener('scroll',cancelPendingPull);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPendingPull()});
+let hitSet=new Set(),movingFactor=null;
+function collisionStage(){
+ const {c,sign}=question;
+ const prev=plan[row-1].values;
+ const before=prev[0]!=='(';
+ const terms=[prev[prev.indexOf('(')+1],prev[prev.indexOf('(')+3]];
+ // Keep the order of the terms, even when the student touches the right term first.
+ plan[row].values=[c,'×',terms[0],sign,c,'×',terms[1]];
+ choices=[plan[row].values];
+ fields=[{pos:3,type:'signBox',label:'中间的符号',value:null}];
+ hitSet=new Set();phase='collide';
+ const target=(n,i)=>'<button class="bumpHit" data-hit="'+i+'" aria-label="碰一碰 '+n+'">'+n+'</button>';
+ const outer='<button class="outer" aria-label="拖动 '+c+' 乘">'+(before?c+' ×':'× '+c)+'</button>';
+ const ref=(before?outer:'')+'<span>(</span>'+target(terms[0],0)+'<span class="carry" data-index="sign">'+sign+'</span>'+target(terms[1],1)+'<span>)</span>'+(before?'':outer);
+ const history=row>1?'<div class="history math">'+introLine()+'</div>':'';
+ const card='<button class="bumpCard" aria-label="拖动 '+c+' 乘，碰到括号里的两个数">'+c+'×</button>';
+ const slot=n=>'<div class="resultSlot" style="--w:'+Math.max(2.9,1.15+.59*(String(c).length+String(n).length))+'"></div>';
+ const tokens=ops.map((v,i)=>'<button class="token math" data-sign="'+i+'">'+v+'</button>').join('');
+ stage.innerHTML='<div class="bump '+(row>1?'longHistory':'')+'">'+history+
+  '<div class="bumpBoard"><h1><span>拖动</span>'+card+'<span class="task">去撞两个数</span></h1>'+
+  '<div class="ref math">'+(history?'<span class="eq">=</span>':'')+ref+'</div><svg aria-hidden="true"></svg></div>'+
+  '<div class="impactLine math"><span class="eq">=</span>'+slot(terms[0])+'<button class="drop signBox" aria-label="中间的运算符号" data-field="0"></button>'+slot(terms[1])+'</div>'+
+  '<div class="signs"><span>选符号</span>'+tokens+'</div></div>';
+ const cardEl=$('.bumpCard');
+ all('.token').forEach((b,i)=>{if(mode!=='demo')enableDrag(b,i)});
+ all('.bumpHit').forEach((b,i)=>{
+  b.disabled=mode==='demo';
+  b.onclick=()=>{
+   if(phase!=='collide')return;
+   if(cardEl.classList.contains('active'))contact(i);
+   else say('先拖动蓝色的 '+c+'× 卡片，去碰 '+terms[i]+'。');
+  };
+ });
+ for(const el of [cardEl,$('.outer')]){
+  if(mode==='demo'){el.disabled=true;continue}
+  el.onpointerdown=e=>startFactorDrag(e,el);
+  el.onpointermove=e=>trackFactor(e);
+  el.onpointerup=e=>endFactorDrag(e);
+  el.onpointercancel=el.onlostpointercapture=e=>{if(movingFactor?.id===e.pointerId)resetFactor()};
+  el.onclick=e=>{if(!e.detail&&phase==='collide')armCard()};
+  el.oncontextmenu=e=>e.preventDefault();
+ }
+ openPad();refresh();drawArrows();
+ say('把 '+c+' 和乘号一起拖动，两个数都要碰到。');
+ if(mode==='demo')later(790,()=>demoCollision(0));
+}
+function drawArrows(){
+ const svg=$('.bumpBoard svg');if(!svg)return;
+ const bounds=svg.getBoundingClientRect(),card=$('.bumpCard').getBoundingClientRect();
+ const x=card.left+card.width/2-bounds.left,y=card.bottom+6-bounds.top;
+ svg.innerHTML=all('.bumpHit').map((t,i)=>{
+  const box=t.getBoundingClientRect(),tx=box.left+box.width/2-bounds.left,ty=box.top-bounds.top-7;
+  return '<g><path class="bumpPath '+(hitSet.has(i)?'donePath':'')+'" d="M '+x+' '+y+' C '+x+' '+(y+12)+' '+tx+' '+(y+3)+' '+tx+' '+ty+'"/><path fill="'+(hitSet.has(i)?'#0aaa78':'#5486f7')+'" d="M '+(tx-6)+' '+(ty-3)+' h12 l-6 8 Z"/></g>';
+ }).join('');
+}
+function contact(i){
+ if(phase!=='collide'||hitSet.has(i))return;
+ const t=all('.bumpHit')[i],slot=all('.resultSlot')[i],c=question.c;
+ hitSet.add(i);t.classList.add('hit');t.classList.remove('guide');
+ slot.innerHTML='<span class="prefix">'+c+'×</span>'+t.textContent;
+ slot.classList.add('ready');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const from=t.getBoundingClientRect(),to=slot.getBoundingClientRect();
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
+  slot.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.58)',opacity:.35},{transform:'none',opacity:1}],{duration:335,easing:'ease-out'});
+ }
+ drawArrows();
+ if(hitSet.size===1){
+  ding(659);say('撞到了 '+t.textContent+'！再去撞 '+all('.bumpHit')[1-i].textContent+'。','ok');syncPad();return;
+ }
+ phase='edit';drafting=false;$('.bump').classList.add('both');$('.bumpCard').classList.remove('active');
+ $('.task').textContent='已经用了两次！';$('.bumpBoard h1 span').textContent='';
+ ding(784,988);say('两个数都乘到了！看括号里的符号，自己填中间这一格。','ok');
+ refresh();drawArrows();
+ if(mode==='demo')later(1030,demoNext);
+}
+function armCard(){
+ $('.bumpCard').classList.add('active');
+ say('蓝色卡片已选中，点一下要碰的数。');
+}
+function resetFactor(){
+ if(movingFactor)changingOpacity(false);
+ movingFactor?.el?.remove();movingFactor=null;
+}
+function changingOpacity(active){$('.bumpCard')?.classList.toggle('lifted',active)}
+function startFactorDrag(e,el){
+ if(phase!=='collide'||movingFactor||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();el.setPointerCapture(e.pointerId);
+ movingFactor={id:e.pointerId,x:e.clientX,y:e.clientY,hits:hitSet.size};
+}
+function makeFloatingCard(){
+ const from=$('.bumpCard'),el=from.cloneNode(true),r=from.getBoundingClientRect();
+ el.className='bumpCard flying';el.setAttribute('aria-hidden','true');el.tabIndex=-1;
+ Object.assign(el.style,{width:r.width+'px',height:r.height+'px',fontSize:getComputedStyle(from).fontSize});
+ document.body.append(el);changingOpacity(true);return el;
+}
+// Test the entire swipe between samples so fast drags on a touch display still hit.
+function trackFactor(e){
+ const d=movingFactor;if(!d||d.id!==e.pointerId||phase!=='collide')return;
+ const x=e.clientX,y=e.clientY,dx=x-d.x,dy=y-d.y;
+ if(!d.el&&Math.hypot(dx,dy)<4)return;
+ if(!d.el)d.el=makeFloatingCard();
+ d.el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) scale(.83) rotate(-4deg)';
+ const crossed=[];
+ all('.bumpHit').forEach((t,i)=>{
+  if(hitSet.has(i))return;
+  const r=t.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+  const part=Math.min(1,Math.max(0,((cx-d.x)*dx+(cy-d.y)*dy)/(dx*dx+dy*dy||1)));
+  if(Math.abs(d.x+dx*part-cx)<=r.width*.57&&Math.abs(d.y+dy*part-cy)<=r.height*.58)crossed.push({i,part});
+ });
+ d.x=x;d.y=y;
+ crossed.sort((a,b)=>a.part-b.part).forEach(hit=>contact(hit.i));
+ if(phase!=='collide')resetFactor();
+}
+function endFactorDrag(e){
+ const d=movingFactor;if(!d||d.id!==e.pointerId)return;
+ trackFactor(e);
+ if(phase==='collide'){
+  if(!d.el)armCard();
+  else if(d.hits===hitSet.size)say('拖到还没有打勾的数字上。');
+ }
+ resetFactor();
+}
+function demoCollision(i){
+ const card=$('.bumpCard').getBoundingClientRect(),target=all('.bumpHit')[i].getBoundingClientRect();
+ const el=makeFloatingCard();movingFactor={el};
+ const dx=target.x+target.width/2-card.width/2,dy=target.y+target.height/2-card.height/2;
+ el.animate([{transform:'translate('+card.x+'px,'+card.y+'px)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.8)'}],{duration:570,fill:'forwards',easing:'ease-in-out'});
+ later(575,()=>{resetFactor();contact(i);if(i===0)later(660,()=>demoCollision(1))});
+}
+function refresh(){
+ const locked=phase!=='edit';
+ if($('.carryTile'))$('.carryTile').disabled=locked||mode==='demo';
+ all('.drop').forEach((b,i)=>{
+  const f=fields[i],active=cursor===i&&!drafting&&!locked;
+  b.disabled=locked||mode==='demo'||(plan[row]?.type==='one'&&cursor!==i);b.textContent=f.value??(active?entry:'');
+  if(plan[row]?.type==='one'&&f.type==='num')b.classList.toggle('long',active&&entry.length>1);
+  b.classList.toggle('currentBox',active&&mode!=='demo');
+  if(f.role==='distance')b.classList.toggle('long',entry.length>1&&active);
+  b.classList.toggle('filled',f.value!==null);
+  b.classList.toggle('carry',f.value===question.sign);
+  b.classList.toggle('cross',f.value==='×');
+  b.classList.toggle('common',f.value===question.c);
+  b.classList.remove('target');
+ });
+ all('.sourceNum').forEach((b,i)=>{b.classList.toggle('marked',selected===i);b.disabled=locked||mode==='demo'});
+ all('.token').forEach(b=>b.disabled=locked||mode==='demo');
+ syncPad();
+}
+function setCursor(k){selected=-1;cursor=k;drafting=false;entry='';refresh();if(plan[row].type==='split')splitPrompt()}
+function compatible(){return choices.filter(v=>fields.every(f=>f.value===null||v[f.pos]===f.value))}
+function signHint(expected){
+ switch(plan[row].type){
+ case 'split':return expected==='×'?'数和括号之间用乘号。':expected==='+'?'比 100 多，要用加号。':'比 100 少，要用减号。';
+ case 'one':return expected==='×'?'单独的数乘 1，数值不变。':'前后两项之间的符号不变。';
+ case 'expand':return expected==='×'?'括号外的数要分别乘两次。':'括号里是'+(expected==='+'?'加号，两项相加。':'减号，两个积相减。');
+ case 'factor':return expected==='×'?'相同因数和括号之间是乘号。':'两个积之间的符号要移到括号里。';
+ case 'group':return '算完括号，外面的乘号不变。';
+ default:return expected==='+'?'原来是加号，两个积相加。':'原来是减号，两个积相减。';
+ }
+}
+function highlightSign(v){
+ let els=all('.ref [data-index]').filter(el=>el.textContent===v);
+ if(!els.length)els=all('.ref .sourceNum,.ref .splitSeed,.ref .oneSolo').slice(-1);
+ els.forEach(el=>el.classList.add('signal'));later(950,()=>els.forEach(el=>el.classList.remove('signal')));
+}
+function wrong(i,value){
+ const f=fields[i],answer=compatible()[0][f.pos],b=all('.drop')[i],type=plan[row].type;
+ setCursor(i);
+ if(f.type==='signBox'&&ops.includes(value)){
+  wrongSigns++;if(firstSignError===-1)firstSignError=row;
+  if(type==='one'){
+   errorAt(b,'左边是乘法，右边也要写成乘法。');return;
+  }
+  if(type==='split'&&f.role==='inner'){
+   const delta=fields.find(v=>v.role==='distance').value;
+   if(delta!==null&&['+','−'].includes(value)){
+    const total=combine(100,value,delta);
+    $('#stage h1').innerHTML='<span class="splitMistake">100 '+value+' '+delta+' = '+total+'</span> ≠ '+splitValue();
+    errorAt(b,'算出来是 '+total+'，原数是 '+splitValue()+'。换个符号试试。');return;
+   }
+   errorAt(b,'看这个数比 100 多还是少，选加号或减号。');return;
+  }
+  highlightSign(answer);errorAt(b,'你选了 '+value+'。'+signHint(answer));return;
+ }
+ let msg=ops.includes(value)?'这个格子填数，问号格填运算符号。':f.type==='signBox'?'问号格要填运算符号。':'再算一次，看看上一行。';
+ if(!ops.includes(value)&&f.type!=='signBox'){
+  if(type==='expand')msg=answer===question.c?'别漏乘，括号外的数还要用一次。':'看看箭头，两个数都要乘到。';
+  if(type==='factor')msg=answer===question.c?'找两个乘法算式里相同的数。':'提出来的因数不再写进括号。';
+  if(type==='one')msg=answer===1?'这里要补出隐身的 1。':'原来的数要保留。';
+  if(type==='split')msg='再算一次，'+splitValue()+' 和 100 相差几？';
+ }
+ errorAt(b,msg);
+}
+function attempt(i,value){
+ if(phase!=='edit'||i<0||!fields[i]||fields[i].value!==null)return false;
+ if(plan[row].type==='one'){
+  if(i!==cursor){say('先把符号拖到问号格里。');return false}
+  all('.drop')[i].classList.remove('oops');
+  if(fields[i].type==='num'&&typeof value==='number'&&value!==1){
+   setCursor(i);
+   $('#stage h1').innerHTML='<span class="splitMistake">'+oneProduct(value)+' = '+question.c*value+'</span> ≠ '+question.c;
+   errorAt(all('.drop')[i],'积变成了 '+question.c*value+'，换个数，让积还是 '+question.c+'。');return false;
+  }
+ }
+ if(!compatible().some(v=>v[fields[i].pos]===value)){wrong(i,value);return false}
+ if(plan[row].type==='split'){
+  all('.drop')[i].classList.remove('oops');
+  all('.splitWork .signal').forEach(el=>el.classList.remove('signal'));
+ }
+ fields[i].value=value;selected=-1;entry='';
+ const splitting=plan[row].type==='split';
+ const remaining=splitting?nextSplitField():fields.findIndex(f=>f.value===null);
+ if(remaining<0){
+  phase='locked';const result=compatible()[0];plan[row].values=result;
+  const after=plan[row+1];
+  if(after?.type==='products')after.values=[result[0]*result[2],result[3],result[4]*result[6]];
+  refresh();ding(660,880);say(row===plan.length-1?'计算正确！':'这一步写对了！','ok');
+  if(splitting){
+   $('#stage h1').innerHTML='<span class="splitCheck">'+splitValue()+' = 100 '+question.sign+' '+question.b+'</span>';
+   say('拆对了！下一步，两个数都要乘到。','ok');
+  }
+  if(plan[row].type==='one'){
+   $('#stage h1').innerHTML='<span class="splitCheck">'+oneProduct(1)+' = '+question.c+'</span>';
+   const pair=$('.productHead').outerHTML,one='<span class="litOne">1</span>';
+   $('.onePair').innerHTML=question.before?pair+one:one+pair;
+   $('.oneWork').classList.add('matched');say('两个乘法算式里都有 '+question.c+'，一起提出来！','ok');
+  }
+  later(splitting||plan[row].type==='one'?1350:650,()=>row===plan.length-1?finish():practice(row+1));
+ }else{
+  cursor=remaining;refresh();ding(580);
+  const sign=fields[cursor].type==='signBox';
+  say(sign?'停一下，看看上一行的符号。':fields[cursor].type==='piece'?'拖入一个数，或用键盘填写。':'填入数字，再点确定。');
+  if(splitting)splitPrompt();
+  if(plan[row].type==='one')oneNumberPrompt();
+  if(mode==='demo')later(splitting||plan[row].type==='one'?860:210,demoNext);
+ }
+ return true;
+}
+function submitNumber(){
+ if(!entry){say(fields[cursor].type==='signBox'?'请选择一个运算符号。':'请先填数字。');return false}
+ return attempt(cursor,Number(entry));
+}
+function signInput(key){
+ if(entry&&(!submitNumber()||phase!=='edit'))return;
+ if(fields[cursor]?.role==='distance'){
+  say('先填相差的数，再选加减号。');return;
+ }
+ const k=fields[cursor]?.type==='signBox'?cursor:fields.findIndex(f=>f.value===null&&f.type==='signBox');
+ if(k<0){errorAt(null,'这里还需要填数字。');return}
+ attempt(k,key);
+}
+function selectTile(i){
+ if(phase!=='edit')return;
+ if(i>=sources.length){signInput(ops[i-sources.length]);return}
+ selected=selected===i?-1:i;drafting=false;refresh();say(selected<0?'选择一个数。':'再点一下要放入的空格。');
+}
+function place(i,k){
+ if(phase!=='edit')return;
+ if(fields[k]?.value!==null){selected=-1;refresh();return}
+ attempt(k,i<sources.length?sources[i]:ops[i-sources.length]);
+}
+function demoNext(){
+ if(phase!=='edit')return;
+ const k=cursor,f=fields[k],v=plan[row].values[f.pos],box=all('.drop')[k];
+ const source=ops.includes(v)?all('.token')[ops.indexOf(v)]:all('.sourceNum')[sources.indexOf(v)];
+ box.classList.add('target');
+ if(!source){later(370,()=>attempt(k,v));return}
+ const {el,x,y,w,h}=floater(source),r=box.getBoundingClientRect(),dx=r.x+(r.width-w)/2,dy=r.y+(r.height-h)/2;
+ el.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.78)'}],{duration:390,easing:'ease-in-out',fill:'forwards'});
+ later(400,()=>{el.remove();attempt(k,v)});
+}
+function finish(){
+ hidePad();phase='done';ding(660,830,990);
+ stage.innerHTML='<div class="work"><h1 class="green">'+(mode==='demo'?'换你来试试！':'算对啦！')+'</h1>'+lines()+'</div>';
+ say(wrongSigns?'符号已经改对。再练一次刚才那一行。':level===3?'补出 1，提取相同因数，中间的加减号不变。':'两边分别乘，中间的加减号不变。','ok');
+ actions.innerHTML='';
+ if(mode==='demo'){act('再看一遍','repeat',run);act('自己练','hand',()=>navigate('practice'),'primary');return}
+ if(wrongSigns)act('重练错行','repeat',()=>{const n=firstSignError;wrongSigns=0;firstSignError=-1;practiceActions();practice(n)});
+ else act('再看一遍','repeat',()=>navigate('demo'));
+ act('下一题','arrow',next,'primary');
+}
+let testKinds=[];
+function startTest(list=[]){
+ testKinds=shuffle([0,1,2,3,rand(4)]);
+ review=list.slice();round=1;limit=review.length||5;missed=[];spent=0;count++;
+ testQuestion();
+}
+function timeText(ms){const t=Math.floor(ms/1000);return [Math.floor(t/60),t%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function testQuestion(){
+ stop();phase='write';question=review.length?review[round-1]:generate(testKinds[round-1]);plan=makePlan(question);
+ $('#number').textContent='第 '+round+' / '+limit+' 题';
+ progress.className='clock';progress.innerHTML=icon('time')+'<span></span>';
+ started=Date.now();const tick=()=>progress.lastElementChild.textContent=timeText(spent+Date.now()-started);
+ tick();clockId=setInterval(tick,300);
+ swap.innerHTML=icon('repeat')+'重新挑战';swap.onclick=()=>startTest();
+ stage.innerHTML='<div class="challenge"><h1>'+introLine()+'</h1><div class="paper"><span>在这里写脱式，或写在练习本上</span><canvas aria-label="脱式书写区"></canvas></div></div>';
+ const rows=document.createElement('div');rows.className='typedRows';
+ if(plan.length===5)$('.paper').classList.add('fourRows');
+ rows.innerHTML=(plan.length===5?[1,2,3,4]:[1,2,3]).map(n=>'<label class="eqRow">=<input type="text" class="typed" aria-label="第 '+n+' 行算式" inputmode="none" maxlength="32" autocomplete="off"></label>').join('');
+ $('.paper').append(rows);initInk();bindFields();draft='';showWriting();
+}
+function showWriting(){
+ const rows=$('.typedRows'),canvas=$('canvas');
+ rows.hidden=handwriting;canvas.hidden=!handwriting;
+ $('.paper span').hidden=!handwriting||ink.paths.length>0;
+ actions.innerHTML='';
+ if(handwriting){
+  hidePad();paint();say('在横线上写脱式，再核对答案。');
+  act('清空','erase',()=>{ink.paths=[];paint();$('.paper span').hidden=false});
+ }else{
+  openPad();say('逐行输入算式，再核对答案。');
+ }
+ act(handwriting?'用键盘':'手写','hand',()=>{handwriting=!handwriting;showWriting()});
+ act('核对答案','tick',checkTest,'primary');
+}
+function initInk(){
+ const canvas=$('canvas');ink={canvas,paths:[]};paint();
+ const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height]};
+ let id=null;
+ canvas.onpointerdown=e=>{if(id!==null||phase!=='write')return;id=e.pointerId;canvas.setPointerCapture(id);ink.paths.push([point(e)]);$('.paper span').hidden=true;paint()};
+ canvas.onpointermove=e=>{if(id===e.pointerId&&phase==='write'){ink.paths.at(-1).push(point(e));paint()}};
+ canvas.onlostpointercapture=()=>id=null;
+}
+function paint(){
+ if(!ink||!ink.canvas.isConnected)return;
+ const c=ink.canvas,w=c.clientWidth,h=c.clientHeight,s=Math.min(2,devicePixelRatio);
+ if(c.width!==Math.round(w*s)||c.height!==Math.round(h*s)){c.width=Math.round(w*s);c.height=Math.round(h*s)}
+ const g=c.getContext('2d');g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,w,h);g.lineWidth=3;g.strokeStyle='#173873';g.lineCap=g.lineJoin='round';
+ for(const path of ink.paths){g.beginPath();g.moveTo(path[0][0]*w,path[0][1]*h);for(const [x,y] of path)g.lineTo(x*w,y*h);g.stroke()}
+}
+function padFieldsForReview(){
+ const rows=$('.typedRows'),fields=all('.typed');
+ if(!fields.some(el=>el.value))return false;
+ rows.classList.add('review');
+ fields.forEach(el=>{el.readOnly=true;el.classList.remove('currentBox');el.onclick=el.onfocus=el.onkeydown=null;el.scrollLeft=0});
+ return true;
+}
+function checkTest(){
+ if(!handwriting){
+  for(const [i,el] of all('.typed').entries()){
+   const raw=el.value.trim().replace(/^=/,'').replace(/\s+/g,'');
+   if(!raw)continue;
+
+   const equivalent=variants(plan[i+1]).filter(line=>line.join('').replace(/[+−×÷]/g,'@')===raw.replace(/[+−×÷]/g,'@'));
+   if(equivalent.length&&!equivalent.some(line=>line.join('')===raw)){
+    el.focus();errorAt(el,'第 '+(i+1)+' 行的运算符号需要再检查。');return;
+   }
+  }
+ }
+ hidePad();phase='check';spent+=Date.now()-started;clearInterval(clockId);progress.lastElementChild.textContent=timeText(spent);
+ const paper=$('.paper');paper.querySelector('span').hidden=true;
+ const showAnswer=handwriting?ink.paths.length:padFieldsForReview();
+ if(showAnswer){const compare=document.createElement('div');compare.className='compare';compare.append(paper);compare.insertAdjacentHTML('beforeend',lines(4));stage.replaceChildren(compare);paint()}
+ else stage.innerHTML='<div class="work"><h1>对照你的写法</h1>'+lines(4)+'</div>';
+ say('对照每一行，运算符号和结果都对吗？');actions.innerHTML='';
+ act('还要练','repeat',()=>mark(false));act('写对了','tick',()=>mark(true),'primary');
+}
+function mark(ok){
+ if(!ok)missed.push({...question});else ding(659,880);
+ if(round<limit){round++;count++;testQuestion();return}
+ phase='score';swap.hidden=true;progress.textContent='用时 '+timeText(spent);
+ stage.innerHTML='<div class="work"><h1>本轮完成</h1><div class="score">'+(limit-missed.length)+' / '+limit+'</div><strong>自评写对的题数</strong></div>';
+ say(missed.length?'再练练刚才没把握的题。':'全部过关！','ok');actions.innerHTML='';
+ if(missed.length)act('重练错题','repeat',()=>startTest(missed));act('再来 5 题','arrow',()=>startTest(),'primary');
+}
+window.addEventListener('resize',()=>{paint();drawArrows()});
+question={...first[level]};
+if(!window.frameElement && /^#level-[0-3]$/.test(location.hash)){
+ level=Number(location.hash.slice(7));question={...first[level]};
+}
+navigate('practice');
+</script>
+</body>
+</html>

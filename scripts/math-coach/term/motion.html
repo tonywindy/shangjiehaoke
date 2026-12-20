@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>相遇与追及 · 四上数学</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#215fe8;--teal:#008272;--ink:#142f59;--muted:#516988;--line:#d8e6f7;--hot:#d45a0a;--f:clamp(15px,min(1.48vw,2.56vh),31px)}
+body{background-color:#edf5ff;background-image:linear-gradient(90deg,#dfeaf988 1px,transparent 1px),linear-gradient(#dfeaf988 1px,transparent 1px);background-size:2em 2em;color:var(--ink);margin:0;font:700 var(--f)/1.4 "Microsoft YaHei","PingFang SC",Arial,sans-serif;user-select:none}
+button,input{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:.35em;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:white;border-radius:.68em;padding:.54em .86em;white-space:nowrap;transition:background .16s,transform .12s}button:hover{background:#edf4ff}button:active{transform:translateY(2px)}button:focus-visible,input:focus-visible{outline:3px solid #ffa400}button:disabled{opacity:.48;cursor:default;transform:none}button svg,header svg{width:1.22em;height:1.22em;flex:none}button.primary,.selected{background:var(--blue);color:white;border-color:transparent;box-shadow:0 .16em #184dc1}button.primary:hover{background:#154dd1}.quiet{color:var(--muted);border-color:transparent;background:transparent}.tag{font-size:.89em;color:#235ad3;background:#eaf2ff;padding:.42em .73em;border-radius:.65em;white-space:nowrap}
+#app{margin:auto;width:min(97%,104em);padding-bottom:.8em}header,.row,nav,.box,.foot,.progress,.question,.steps,.tools,.status,.keys,.numline,.pick,.part,.tableRow{display:flex;align-items:center;gap:.62em}header{height:4.15em;justify-content:space-between}header .brand{gap:.48em;font-size:1.26em;letter-spacing:.03em;white-space:nowrap}.brand svg{width:1.85em;height:1.85em}nav{background:#dce9ff;border-radius:.9em;padding:.25em;gap:.15em}nav button{border:0;color:#425f8e;background:transparent;padding:.48em 1.1em}nav button.active{background:white;color:#1956db;box-shadow:0 3px 8px #3263bc1c}.focus{color:var(--blue);border-color:#b7cdf8}#full{padding:.62em}
+main{background:white;min-height:calc(100svh - 5em);display:flex;flex-direction:column;padding:0 1.25em;border-radius:1.35em;border:1px solid #d4e3f7;box-shadow:0 12px 32px #4273b213}
+.question{min-height:3.85em;border-bottom:1.5px dashed var(--line);padding:.65em 0;gap:.95em}.question .sentence{font-size:1.09em;flex:1;line-height:1.5;letter-spacing:0}.blue{color:#145adc}.jade{color:var(--teal)}.orange{color:var(--hot)}
+#board{flex:1;display:flex;flex-direction:column;gap:.7em;padding-top:.74em}
+.progress{justify-content:space-between;gap:1em}.progress h1{font-size:1.53em;line-height:1.4;margin:0;letter-spacing:.02em}.progress em{color:var(--blue);font-style:normal;position:relative;z-index:1}.progress em:before{content:"";height:.26em;position:absolute;bottom:.03em;left:-.05em;right:-.04em;border-radius:50%;background:#ffdd68;transform:rotate(-2deg);z-index:-1}
+.steps{font-size:.86em;color:#788da9;gap:.55em;white-space:nowrap}.steps b{display:inline-flex;align-items:center;gap:.35em}.steps i{font-style:normal;border-radius:50%;background:#edf2fa;display:grid;place-items:center;width:1.63em;height:1.63em}.steps .on{color:var(--blue)}.steps .on i{background:var(--blue);color:white}.steps .ok{color:#05836c}.steps .ok i{color:white;background:#0aa386}.steps s{height:2px;width:1.32em;background:#d6e2f6}
+.scene{position:relative;overflow:hidden;border-radius:1em;background:#cbeeff;min-height:12em;flex:1;isolation:isolate;touch-action:none}.scene .world,.scene .track,.scene .hill,.scene .paint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.scene .hill{width:200%}.paint{z-index:6}.scene .timer,.scene .pov,.speed,.distance,.meetFlag,.dragTip{display:flex;justify-content:center;align-items:center;position:absolute;z-index:4;white-space:nowrap;border-radius:.74em;gap:.32em}.timer{left:50%;transform:translateX(-50%);top:6%;padding:.35em .91em;color:#19436d;background:#ffffffea;font-size:clamp(.75em,calc(var(--h,3px)*6),1.2em);box-shadow:0 3px 8px #1a629311}.timer svg{width:1.12em;height:1.12em}.pov{bottom:2.1%;right:1.2%;color:#764326;background:#ffedceeb;font-size:.72em;padding:.24em .68em}.speed{top:6%;transform:translateX(-50%);font-size:clamp(.76em,min(calc(var(--h,3px)*7.4),calc(var(--w,10px)*2.3)),1.46em);color:white;background:var(--p);box-shadow:0 3px 1px #22406923;padding:.25em .63em;border:2px solid white;border-radius:.65em;line-height:1.35}.speed span{font-size:.78em}.speed:after{content:"";position:absolute;bottom:-.34em;left:calc(50% - .37em);border:.38em solid transparent;border-top-color:var(--p);border-bottom:0}
+.runner{position:absolute;bottom:30%;width:calc(var(--h,3px)*49);height:49%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 0 #24446f13)}.runner svg{width:100%;height:100%;overflow:visible}.draw .runner,.draw .pin{cursor:grab}.pin{position:absolute;top:70%;transform:translate(-50%,-50%);width:clamp(14px,calc(var(--h,3px)*6),29px);aspect-ratio:1;background:var(--p);border:3px solid white;border-radius:50%;box-shadow:0 1px 3px #19466950;z-index:5}.draw .pin{width:clamp(22px,calc(var(--h,3px)*7.5),36px)}.pulse:after{content:"";position:absolute;border-radius:50%;inset:-9px;border:3px solid var(--p);animation:pulse 1.65s ease-out infinite}
+@keyframes pulse{0%{opacity:.95;transform:scale(.78)}100%{opacity:0;transform:scale(1.7)}}.distance{top:86%;transform:translate(-50%,-50%);padding:.15em .85em;color:#924600;background:#fff8da;box-shadow:0 .13em #e19c53;line-height:1.3;font-size:clamp(.85em,calc(var(--h,3px)*6.6),1.46em);z-index:7}.distance strong{font:900 1.21em Arial;color:#bb4404}.meetFlag{top:42%;left:50%;transform:translateX(-50%) rotate(-4deg);background:#ffdc55;border:3px solid white;color:#87430a;font-size:clamp(.7em,calc(var(--h)*6.4),1.24em);padding:.18em .6em;box-shadow:0 .15em #de9427;z-index:7;animation:pop .32s ease-out}.dragTip{top:46%;transform:translate(-50%,-50%);padding:.46em 1em;color:#1350b6;background:#ffffffea;font-size:1em;border:1px solid #bfddff;pointer-events:none}.dragTip svg{width:1.28em;height:1.28em}.draw .runner{width:min(calc(var(--h,3px)*49),calc(var(--w,10px)*17))}
+@keyframes pop{from{transform:translateX(-50%) scale(.55)}}
+.foot{justify-content:space-between;margin-top:.75em;border-top:1.5px dashed var(--line);padding:.72em 0 .94em;min-height:4.3em}.status{color:var(--muted);flex:1}.status b{display:grid;place-items:center;background:#e6efff;color:#215ce2;width:1.55em;height:1.55em;border-radius:50%;font-family:Arial;flex:none}.status.bad,.status.bad b{color:#c34807}.status.bad b{background:#ffead2}.status.good,.status.good b{color:#008369}.status.good b{background:#d6f7ea}.foot .primary{font-size:1.12em;min-width:7em}.foot button{min-height:2.75em}.foot .row{gap:.65em}
+[hidden]{display:none!important}.grow{flex:1}.work{display:grid;grid-template-columns:minmax(0,1fr) 26%;gap:1.15em;align-items:stretch;flex:1}.work>div:first-child{display:flex;flex-direction:column;gap:.62em;min-width:0}.work .scene{min-height:8.45em}.work .speed,.small .speed{top:3%;font-size:clamp(.72em,calc(var(--h,3px)*8.4),1.08em)}.work .timer,.small .timer{top:3%;font-size:.8em}.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:.48em;background:#eff5ff;border-radius:1em;padding:.72em;border:1px solid #d9e6ff}.pad button{padding:.28em .1em;font:800 1.58em Arial;box-shadow:0 .11em #ccdafa;border-color:#d3e1fa;min-height:1.49em}.pad .op{color:#1656d8;background:#dfebff}.pad .del{background:#fff1cb;color:#a64e06}.pad .text{font-size:1.08em}.pad .nextcell{background:var(--blue);color:white;grid-column:span 2}.pad button:active{box-shadow:none}
+.numline{justify-content:center;gap:.36em;flex-wrap:wrap;font-size:1.33em}.numline input,.numline button,.sign{background:#eff5ff;border:2px dashed #95b6f9;border-radius:.45em;width:2.72em;height:1.91em;text-align:center;font:bold 1.22em Arial;padding:0;color:#235ada;cursor:pointer;caret-color:transparent}.numline .sign,.pick .sign{width:1.54em;color:#b55508;background:#fff6dc;border-color:#edbf74}.numline .active{outline:3px solid #ffac22;outline-offset:3px}.numline .unit{width:2.35em;font-size:.96em;height:2.44em;font-family:inherit}.numline .filled{border-style:solid}.numline .err{border-color:#e75532;background:#fff2ef}.numline strong{font-weight:900}.numline .given{font-size:.82em}.numline .answer{width:2.4em}
+
+.craft{display:flex;flex-direction:column;gap:.44em;justify-content:center;min-height:7.3em;background:#f6f9ff;border-radius:1em;padding:.38em .8em;position:relative}.sources{gap:.2em!important}.sources,.dest{display:flex;align-items:center;justify-content:center;gap:1em}.piece,.slot{position:relative;display:flex;align-items:center;justify-content:center;height:2.1em;border-radius:.5em;white-space:nowrap;border:2px dashed #aec4e8;touch-action:none;font-size:1.08em}.piece{height:1.92em;color:white;background:var(--p);border:0;cursor:grab;box-shadow:inset 0 -.15em #0002;padding:0}.piece svg{width:1em;height:1em}.piece:hover{background:var(--p)}.piece.moved{opacity:.14;box-shadow:none}.slot{background:#ebf1ff;color:#6984ac;font-size:1em}.slot.over{border-color:#e67407;background:#fff0ce}.slot.filled{border:0;background:var(--p);color:white}.dest{gap:.2em;position:relative;margin:auto;width:100%}.dest.stack{flex-direction:column;align-items:flex-start;width:60%}.slot.fade{background:linear-gradient(to right,#b4d3ef66 var(--same),#225fec var(--same));color:#1c4fa9}.slot.ghosted{opacity:.24}.slot .rem{position:absolute;right:0;color:white;top:0;height:100%;display:grid;place-items:center}.assist{font-size:.91em;color:#506b93;text-align:center}.loose{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);opacity:.95;box-shadow:0 5px 20px #1235}.sources .piece:focus{outline-offset:3px}
+.timepanel{display:grid;grid-template-columns:1fr 29%;gap:1em;flex:1;min-height:15.6em}.theater{display:flex;flex-direction:column;gap:.8em}.tools{padding:0 .18em}.tools input{flex:1;min-width:3em;accent-color:var(--blue);height:1.8em;cursor:pointer;touch-action:none}.tools button{padding:.48em .75em}.reading{font-weight:800;min-width:5.4em;text-align:center}.logbox{display:flex;flex-direction:column;border-radius:.86em;border:1px solid var(--line);overflow:hidden}.tableRow{display:grid;grid-template-columns:.88fr 1fr 1fr 1.12fr;text-align:center;gap:0;min-height:2.13em;border-bottom:1px solid #e4ecf7;font-variant-numeric:tabular-nums}.tableRow:first-child{background:#edf4ff;padding:.54em .1em;font-size:.9em}.tableRow.current{background:#fff5cc}.logbody{overflow-y:auto;height:0;flex:1}.logbody .tableRow:first-child{background-color:inherit;padding:0;font-size:1em}.logbody .current:first-child{background:#fff4c9}.logbox small{font-size:.78em;text-align:center;color:var(--muted);padding:.44em}
+.review{display:flex;align-items:center;justify-content:center;gap:.78em;font-size:1.01em;color:#415d84}.review b{background:#eaf2ff;border-radius:.55em;color:var(--blue);padding:.27em .58em}.diagram{flex:1;min-height:9em;display:grid;place-items:center;background:#f4f9ff;border:1px solid #daeafe;border-radius:.88em;animation:reveal .45s ease-out;overflow:hidden}.diagram svg{height:100%;width:100%;max-height:36vh}.diagram path.show{stroke-dasharray:1500;animation:write 1s ease-out}@keyframes write{from{stroke-dashoffset:1500}to{stroke-dashoffset:0}}@keyframes reveal{from{opacity:0;transform:translateY(.7em)}}
+.solution{text-align:center;font-size:1.45em;line-height:1.65;color:var(--ink)}.solution small{font-size:.77em;display:block;color:#087866}.compare{display:grid;grid-template-columns:minmax(0,1fr) 27%;gap:.94em;flex:1}.compare .scene{min-height:9.6em}.contrast{border-radius:.86em;background:#f3f7ff;display:flex;gap:.5em;align-items:center;justify-content:center;flex-direction:column;padding:.5em}.contrast h3{margin:0;font-size:1.17em}.contrast .pick{font-size:1.26em;gap:.32em}.pick button{padding:.18em .48em;font-weight:bold;color:var(--blue)}.pick .selected{color:white}.contrast .equ{font-size:1.05em}.compact{font-size:.88em}.exam .scene{min-height:10.8em}.exam .dragTip{display:none}
+@media (max-aspect-ratio:5/4){:root{--f:clamp(14px,1.88vw,24px)}.work{grid-template-columns:1fr}.pad{grid-template-columns:repeat(6,1fr)}.pad .nextcell{grid-column:auto}.pad button{min-height:1.83em}.timepanel{grid-template-columns:1fr}.logbody{min-height:7.1em}.steps b{font-size:.85em}.compare{grid-template-columns:1fr}.contrast{flex-direction:row;gap:1em}.compare .scene{min-height:12em}.numline{font-size:1.24em}.timepanel .scene{min-height:15em}}
+@media(max-width:800px){header{flex-wrap:wrap;height:auto;padding:.6em 0}nav{order:3;width:100%}nav button{flex:1;padding:.44em .2em}.brand{font-size:1.07em!important}main{padding:0 .75em;min-height:calc(100svh - 9em)}.steps{display:none}.progress h1{font-size:1.22em}.question{flex-wrap:wrap;gap:.3em}.question .sentence{order:3;flex-basis:100%;font-size:1.06em}.question>button{margin-left:auto;padding:.2em .55em}.foot{flex-wrap:wrap}.foot .status{flex-basis:100%;font-size:.92em}.foot .row{margin-left:auto}.scene{min-height:14em;max-height:64vw}.runner{width:min(calc(var(--h,3px)*46),calc(var(--w,10px)*21))}.dragTip{font-size:.76em}.speed{font-size:.8em!important;gap:.1em;padding:.25em .35em}.numline{font-size:clamp(12px,2.8vw,20px);gap:.24em}.tools{flex-wrap:wrap}.tools input{flex-basis:40%}.tools button{padding:.46em}.logbody{min-height:6em}.compare .contrast{font-size:.88em;gap:.52em;flex-wrap:wrap}.pad{gap:.38em}.pov{display:none}.review{flex-wrap:wrap}.small .timer,.timer{font-size:.74em}.timepanel{min-height:0}.work{display:flex;flex-direction:column}.craft{padding:.6em .25em}.piece{font-size:.9em}.slot{font-size:.9em}.diagram{min-height:8em}}
+@media (min-aspect-ratio:5/4) and (min-width:801px){
+:root{--f:clamp(13px,min(1.385vw,2.42vh),32px)}
+.work .scene{flex:1 1 0;min-height:8.7em}
+.question .sentence span,.question .sentence b{white-space:nowrap}
+.compare .scene{min-height:9em}
+.stageOne .scene{max-height:11em}
+.slot{height:2.02em}.foot .status{font-size:.97em}
+}
+.labelText{white-space:nowrap}.pad .chosen{background:#ffefbf}.piece,.slot{transition:opacity .38s}.slot.fade{animation:reveal .38s}.slot .rem{background:var(--blue);border-radius:0 .4em .4em 0}.logbox small{background:#fff;z-index:1}
+.logbox{position:relative;justify-content:space-between}.logbody{position:absolute;inset:2.36em 0 2.15em;height:auto;min-height:0;overscroll-behavior:contain}.tableRow:first-child{font-size:.92em}.meetFlag{top:12%;transform:translateX(-50%);animation:none}.distance{pointer-events:none}.scene .runner{max-width:18%}.diagram svg text{font-family:'Microsoft YaHei',Arial,sans-serif}
+@media(max-aspect-ratio:5/4){.logbox{min-height:11.5em}.timepanel{grid-template-rows:1fr auto}}
+@media(max-width:800px){.timepanel .scene{min-height:13em}.work .scene{min-height:11em}.speed{font-size:.74em!important}.status{min-height:2.2em}}
+.numline .expr{width:12.8em;overflow:hidden;text-align:right;justify-content:flex-end;padding:0 .36em;white-space:nowrap}.numline .expr:not(.filled){font:700 .95em "Microsoft YaHei",sans-serif;color:#667fa9;width:16.44em;height:2.45em;justify-content:center}.numline .expr.filled.active:after{content:"";height:1em;border-right:2px solid #1958d9;margin-left:.05em}.numline .expr.long{font-size:1em;width:15.6em}.numline .expr.full{font-size:.91em;width:17em}.numline .expr.filled{letter-spacing:.02em}
+@media(max-width:800px){.numline .expr{width:11em}.numline .expr:not(.filled){width:14em}.numline .expr.long,.numline .expr.full{width:12em;font-size:1em}}
+body{background:white}header .brand{display:none}header{height:3.24em;justify-content:center}header .row{position:absolute;right:1.4em}main{border:none;box-shadow:none;padding:0 .64em;border-radius:0;min-height:calc(100svh - 3.4em)}#app{width:100%;padding:0}
+.half{--f:clamp(11px,min(2.09vw,2.07vh),21px)}
+.half header{height:3em;flex-wrap:nowrap;padding:.21em}
+.half .question{flex-wrap:nowrap;min-height:3em;padding:.25em}.half #index,.half #swap,.half .steps,.half header .row{display:none}
+.half #board{gap:.42em;padding-top:.42em}.half .scene{min-height:12em}.half .work .scene,.half .timepanel .scene,.half .compare .scene{min-height:9.7em}
+.half .work{display:flex;flex-direction:column;gap:.5em}.half .pad{grid-template-columns:repeat(10,1fr);gap:.35em;padding:.35em}.half .pad button{font-size:1.3em;padding:.2em;min-height:2em}
+.half .pad .text{font-size:1em}.half .pad .nextcell{grid-column:span 2}
+.half .foot{padding:.32em 0 .5em;flex-wrap:nowrap;min-height:3em;margin-top:.35em}.half .status{flex:1;font-size:.94em}.half .foot button{padding:.34em .54em}
+.half .timepanel{grid-template-columns:1fr;grid-template-rows:1fr 10em;gap:.55em}.half .logbox{min-height:0}.half .numline{font-size:1.2em}
+.half .craft{min-height:6.8em}.half .work .speed,.half .speed,.half .scene .timer{font-size:.94em!important}.half .progress h1{font-size:1.35em}
+.half .work .scene{max-height:none}.half .tools{flex-wrap:nowrap}.half .tools input{flex:1}
+.half .work>div:first-child{flex:1;min-height:0}
+.half .work.exam .scene{min-height:11em;max-height:18em}
+.half .work.exam .pad button{min-height:2.35em;font-size:1.44em}
+.half .work.exam .pad .text{font-size:1.12em}
+.half .work.exam .numline{font-size:1.43em}
+.half .work.exam .numline .expr{font-size:1.05em}
+.half .work.exam>div:first-child{justify-content:space-evenly}
+.half .contrast{padding:.3em}.half .compare{gap:.38em}
+@media(min-width:801px){:root{--f:clamp(14px,min(1.43vw,2.37vh),32px)}}
+</style></head>
+<body><div id="app"><header><div class="row brand"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#235fe9"/><path d="M9 16h23m-6-6 6 6-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M39 32H16m6-6-6 6 6 6" stroke="#ffe172" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>相遇与追及</div>
+<nav id="nav"></nav><div class="row"><button id="gate" class="focus">独立过关</button><button id="full" aria-label="全屏"></button></div></header>
+<main><div class="question"><span class="tag" id="index"></span><div class="sentence" id="q"></div><button id="swap" class="quiet">换一题</button></div><div id="board"></div><div class="foot"><div class="status" id="msg" role="status"></div><div class="row" id="actions"></div></div></main></div>
+<script>
+'use strict';
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const blue='#205ee9',jade='#008978',ink='#163560',orange='#d7590a';
+const paths={full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',swap:'M3 6h4c4 0 6 12 10 12h4m-4-4 4 4-4 4M3 18h4l3-4m4-6 3-2h4m-4-4 4 4-4 4',time:'M12 4a9 9 0 1 1-.01 0M12 8v6l4 2M9 1h6',undo:'M4 11a8 8 0 1 1 1 7M4 4v7h7',play:'M6 3v18l14-9Z',pause:'M8 4v16M16 4v16',next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',drag:'M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5',close:'M3 6l7 6-7 6M21 6l-7 6 7 6',chase:'M3 6l7 6-7 6M13 6l7 6-7 6',compare:'M3 7h18m-5-4 5 4-5 4M3 17h18m-5-4 5 4-5 4',delete:'M2 12l7-8h13v16H9ZM12 9l6 6m0-6-6 6',check:'M3 12l6 6L21 5'};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="${n==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
+const btn=(id,txt,ic='',cls='')=>`<button data-act="${id}" class="${cls}">${ic?icon(ic):''}${txt}</button>`;
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function kid(j){
+ const top=j?'#02ae92':'#2877f9',dark=j?'#046357':'#1647af',shoe=j?'#ff8749':'#2a6be0',hair=j?'#4c2e35':'#273452',skin='#ffcb9b';
+
+ const leg=(i)=>`<g class="leg"><path d="M0 0L0 17l-5 16" stroke="${skin}" fill="none" stroke-linecap="round" stroke-width="8"/><path d="M-3 23l-3 10" stroke="white" stroke-width="9"/><path d="M-5 30c5 4 9 1 13 6q2 5-3 5h-15q-3-1-1-9Z" fill="${shoe}"/><path d="M-11 39h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M0 -3l1 14" stroke="${i?'#203563':'#314f7c'}" stroke-width="13"/></g>`;
+ const arm=(i)=>`<g class="arm"><path d="M0 2L-1 16 6 25" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="25" r="5" fill="${skin}"/><path d="M0 1L-1 11" fill="none" stroke="${i?top:dark}" stroke-width="13"/><path d="M-7 11h12" stroke="white" stroke-width="2.6"/></g>`;
+ return `<svg viewBox="-65 0 130 147" aria-hidden="true"><g class="faceDir">
+ <ellipse cy="144" rx="32" ry="4" fill="#783b17" opacity=".22"/>
+ ${leg(1)}${leg(0)}<g class="torso">${arm(0)}
+ <path d="M-13 73Q-34 64-32 94q1 8 17 6Z" fill="${j?'#ef8850':'#ffb642'}" stroke="#a55436" stroke-width="2"/>
+ <path d="M-14 68Q0 59 12 71L17 101Q-3 106-18 101Z" fill="${top}"/><path d="M-17 97Q1 101 16 96" fill="none" stroke="white" stroke-width="3"/>
+ <path d="M-7 63q6 16 17 1" stroke="white" stroke-width="4" fill="${skin}"/>
+ <path d="M8 78l5 1-2 5-6 1 1-6" fill="#ffed97"/>${arm(1)}
+ ${j?`<path d="M-22 21Q-45 5-51 37Q-52 50-64 47Q-53 64-35 51L-21 31" fill="${hair}"/><circle cx="-28" cy="24" r="8" fill="#ff8841"/>`:''}
+ <path d="M-24 55Q-42 21-18 10Q13-8 30 23L23 50Q7 62-24 55" fill="${hair}"/>
+ <path d="M-20 36Q-15 15 16 23Q28 22 29 42L32 46Q34 50 29 51Q27 67 5 67Q-14 67-19 54C-34 55-33 38-22 40Z" fill="${skin}"/>
+ <path d="M-26 39Q-33 18-5 12Q23 8 29 29Q18 30 12 24L16 32Q3 32-4 23L-5 31L-13 29L-16 46H-21V39Z" fill="${hair}"/>
+ ${j?`<path d="M-27 35Q-34 8-1 8Q-17 10-21 34" fill="#00c6aa"/><path d="M-18 26l6-4m-4 8 6-4" stroke="#ffcd4f" stroke-width="3.5" stroke-linecap="round"/>`:`<path d="M-33 29Q-34 3-6 2Q21 0 25 21Z" fill="${top}"/><path d="M-14 4Q5 6 7 24" fill="none" stroke="white" stroke-width="2" opacity=".65"/><path d="M-33 28Q13 13 42 21Q46 28 15 26L-32 32" fill="${dark}"/><path d="M-14 11l2 4 5 1-4 3v4l-4-3-5 2 2-5-3-4h5Z" fill="#ffe370"/>`}
+ <ellipse cx="3" cy="42" rx="3.5" ry="5" fill="#262a44"/><ellipse cx="22" cy="41" rx="3" ry="4.7" fill="#262a44"/><circle cx="4" cy="40" r="1.2" fill="white"/><circle cx="23" cy="40" r="1.1" fill="white"/>
+ <path d="M-2 35l6-1m15 0 5 1" stroke="${hair}" stroke-width="2" stroke-linecap="round"/>
+ <ellipse cx="-6" cy="50" rx="6" ry="3.3" fill="#ff946f"/><path d="M8 52Q14 55 20 51Q16 64 8 52" fill="#b3453e"/>
+ </g></g></svg>`
+}
+const clouds=many(5,i=>`<g transform="translate(${i*310+25} ${i%2?85:51}) scale(${i%2?.72:1})" fill="#fff" opacity=".88"><path d="M0 25q1-17 22-16q11-39 46-15q18-1 23 15q21-1 22 16Z"/></g>`);
+function skyline(id){
+ return `<svg class="world" viewBox="0 0 1400 380" preserveAspectRatio="none"><defs><linearGradient id="sky${id}" x2="0" y2="1"><stop stop-color="#a8ddff"/><stop offset="1" stop-color="#f3fcff"/></linearGradient></defs><rect width="1400" height="300" fill="url(#sky${id})"/>${clouds}
+ <path d="M0 180Q230 62 452 184Q591 81 849 174Q1170 15 1400 154V290H0" fill="#9ad9d7"/>
+ <path d="M0 186Q309 100 591 208Q814 102 1070 177Q1277 123 1400 170V290H0" fill="#78c9b5"/></svg>
+ <svg class="hill" viewBox="0 0 2800 380" preserveAspectRatio="none">
+ ${many(2,i=>`<g transform="translate(${i*1400})">
+ <g transform="translate(525 112)"><path d="M0 33h350v80H0" fill="#fff1cf"/><path d="M-8 33h365l-15-14H8Z" fill="#7aa6ce"/>
+ ${many(2,k=>many(14,j=>`<rect x="${j*25+6}" y="${45+k*24}" width="12" height="16" fill="#91c8e1"/>`))}
+ <path d="M125 110V14H225V110" fill="#fff7e5"/><path d="M116 16L175-18L234 16Z" fill="#fb9366"/><circle cx="175" cy="26" r="14" fill="white" stroke="#78a6c8" stroke-width="3"/><path d="M175 16V26l8 4" stroke="#316496" stroke-width="3" fill="none"/><rect x="150" y="56" width="50" height="53" fill="#8bb8d9"/></g>
+ ${[48,132,325,424,493,918,960,1080,1290,1364].map((x,j)=>`<g transform="translate(${x} 219) scale(${j%2?.81:1})"><rect x="-6" y="-80" width="12" height="80" fill="#997553"/><ellipse cy="-67" rx="39" ry="55" fill="#38af83"/><ellipse cx="-9" cy="-79" rx="30" ry="42" fill="#70d694"/></g>`).join('')}
+ <path d="M0 217V189${many(28,()=> 'q25 -34 50 0')}V217" fill="#50bc79"/>
+ <rect y="207" width="1400" height="57" fill="#a6df81"/>
+ <g stroke="#fff" stroke-width="5" opacity=".9">${many(28,j=>`<path d="M${j*50+10} 188v35"/>`)}<path d="M0 192h1400M0 207h1400"/></g>
+ </g>`)}</svg>
+ <svg class="track" viewBox="0 0 1400 380" preserveAspectRatio="none"><rect y="231" width="1400" height="149" fill="#ffb180"/><path d="M0 236h1400M0 296h1400M0 368h1400" stroke="#ffead6" stroke-width="5"/><path class="marks" d="M0 279h1400" stroke="#ffe6cc" stroke-width="4" stroke-dasharray="25 45"/></svg>`}
+function scene(id,draggable=false){
+ return `<div class="scene ${draggable?'draw':''}" id="${id}">${skyline(id)}
+ <div class="timer">${icon('time')}<span></span></div>
+ ${['小明','小红'].map((name,i)=>`<div class="speed" style="--p:${i?jade:blue}">${name} <span>${i?B:A}米/分</span></div><div class="runner" data-person="${i}">${kid(i)}</div><div class="pin" data-person="${i}" style="--p:${i?jade:blue}"></div>`).join('')}
+ <svg class="paint"></svg><div class="distance"></div><div class="meetFlag" hidden></div><div class="pov" hidden>全程视图</div></div>`
+}
+const line=(x,y,z,h,c,w=4,r='')=>`<path d="M${x} ${y}L${z} ${h}" stroke="${c}" fill="none" stroke-width="${w}" stroke-linecap="round" ${r}/>`;
+function arrow(x,y,z,c,w=6){
+ const k=Math.sign(z-x)*Math.min(2.15*w,Math.abs(z-x)*.4);
+ return line(x,y,z,y,c,w)+`<path d="M${z-k} ${y-Math.abs(k)*.72}L${z} ${y}L${z-k} ${y+Math.abs(k)*.72}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+}
+function paint(id,chase,t,opts={}){
+ const S=$('#'+id);if(!S)return;
+ const W=S.clientWidth,H=S.clientHeight,one=s=>S.querySelector(s),all=s=>[...S.querySelectorAll(s)];
+ S.style.setProperty('--h',H/100+'px');S.style.setProperty('--w',W/100+'px');
+ const forward=chase?1:-1,d=opts.arrows||[1,forward],moving=opts.moving,trial=opts.trial||0;
+ const zoom=chase&&(phase===2||phase===3&&completed),aligned=mode===2||chase;
+ const scale=zoom?W*.68/(A*T):W*(aligned?.58:.68)/D;
+ const xa=W*(aligned?.14:.16),xb=xa+D*scale;
+ const end=[xa+(t+trial*(d[0]||0))*A*scale,xb+(t*forward+trial*(d[1]||0))*B*scale];
+ const gap=Math.max(0,D-t*(A-forward*B)),hit=gap<.0001,low=H*.7;
+ const mid=(end[0]+end[1])/2,avoid=Math.min(H*.138,W*.062),spread=Math.max(0,avoid-(end[1]-end[0])/2);
+
+ one('.timer span').textContent=trial?'试走':t===0?'0 分钟':(Math.abs(t-Math.round(t))<.001?Math.round(t):t.toFixed(1))+' 分钟';
+ one('.pov').hidden=!zoom||hit||W<720||H<202;
+ const timer=one('.timer'),width=Math.max(...all('.speed').map(b=>b.offsetWidth)),pad=width/2+6;
+ const sx=clamp(mid, pad*2,W-pad*2);
+ let badges=[Math.min(end[0]-spread,sx-pad),Math.max(end[1]+spread,sx+pad)];
+ if(badges[1]>W-pad)badges=[Math.min(badges[0],W-pad*3),W-pad];
+ if(badges[0]<pad)badges=[pad,Math.max(badges[1],pad*3)];
+ const margin=timer.offsetWidth/2+pad+6;
+ let center=W/2;
+ if(badges.some(u=>Math.abs(u-center)<margin)){
+  if(badges[1]-badges[0]>=2*margin)center=clamp(center,badges[0]+margin,badges[1]-margin);
+  else if(sx>W/2)center=timer.offsetWidth/2+15;
+  else center=W-timer.offsetWidth/2-15;
+ }
+ timer.style.left=center+'px';
+ let art='';
+ all('.runner').forEach((el,j)=>{
+  const x=end[j],k=j?1:-1,C=j?jade:blue,dir=d[j]||(j?-1:1),walk=moving?Math.sin((t+trial)*Math.PI*6+j*.42):0;
+  const shift=spread*k;
+  el.style.left=x+shift+'px';
+  el.querySelector('.faceDir').setAttribute('transform','scale('+(hit?-k:dir)+' 1)');
+  el.querySelector('.torso').setAttribute('transform','translate(0 '+(-Math.abs(walk)*3)+')');
+  el.querySelectorAll('.leg').forEach((e,i)=>e.setAttribute('transform',`translate(${i?-5:4} 102) rotate(${(i?1:-1)*(walk*32+7)})`));
+  el.querySelectorAll('.arm').forEach((e,i)=>e.setAttribute('transform',`translate(${i?-10:9} 75) rotate(${(i?-1:1)*(walk*38+10)+(hit&&i===0?-111:0)})`));
+  all('.speed')[j].style.left=badges[j]+'px';
+  const pin=all('.pin')[j];pin.style.left=x+'px';pin.classList.toggle('pulse',!!opts.arrows&&!d[j]);pin.hidden=hit&&j===1;
+  if(t>0||trial){
+   const start=j?xb:xa;
+   const y=low+(chase&&j?H*.043:0);
+   art+=line(start,y,x,y,'#fff',H*.042)+line(start,y,x,y,C,H*.027);
+   if(start>=0)art+=line(start,y-H*.036,start,y+H*.036,C,4);
+  }
+  if(opts.arrows&&d[j]&&!trial)art+=arrow(x,low,x+d[j]*Math.min(W*.111,H*.53),C,clamp(H*.026,4,10));
+  if(opts.drag?.j===j)art+=arrow(x,low,opts.drag.x,C,6)
+ });
+ const y=H*.86;
+ if(!hit){
+  if(end[1]-end[0]>72)art+=line(end[0],y,end[1],y,'#97461b',3)+end.map(x=>line(x,y-8,x,y+8,'#97461b',3)).join('');
+ }
+ one('.paint').innerHTML=art;
+ const label=one('.distance');label.style.left=clamp(mid,.2*W,.8*W)+'px';
+ label.innerHTML=hit?'相距 <strong>0</strong> 米':trial?'试走中':`${t===0?'相距':'还相距'} <strong>${opts.hide||moving?'？':Math.round(gap)}</strong> 米`;
+ const flag=one('.meetFlag');flag.hidden=!hit;flag.textContent=chase?'追上了！':'相遇啦！';flag.style.left=mid+'px';flag.style.top='72%';if(hit){flag.style.top='29%';flag.style.left=clamp(mid-W*.22,70,W-75)+'px'}
+}
+
+const bank=[[60,40,300],[80,40,480],[70,35,315],[90,60,600],[50,30,240],[75,45,360],[45,30,225],[100,60,480],[90,30,360],[80,60,420],[65,39,312],[60,30,450]];
+
+let A,B,D,C,T,chase=false,mode=0,phase=0,exam=false,idx=0,deck=[],num=1,dirs,drag,placed,clock=0,playing=false,anim=0,selection=0,fields=[],signed=[],attempt=null,streak=0,passed=false,taskId=0,completed=false;
+const target=()=>chase?'追上':'相遇',kind=c=>c?'追及':'相遇',sign=c=>c?'－':'＋';
+const stages=['画方向','找变化','看过程','列算式'];
+const progress=(title,n=phase)=>`<div class="progress"><h1>${title}</h1>${n===null?'':`<div class="steps">${stages.map((t,i)=>`${i?'<s></s>':''}<b class="${n===i?'on':n>i?'ok':''}"><i>${n>i?'✓':i+1}</i>${t}</b>`).join('')}</div>`}</div>`;
+const msg=(s,type='')=>{$('#msg').className='status '+type;$('#msg').innerHTML=`<b>${type==='bad'?'!':type==='good'?'✓':'i'}</b>${s}`};
+function actions(extra='',primary='',label='',symbol='next'){
+ $('#actions').innerHTML=extra+(label?btn(primary,label,symbol,'primary'):'');
+}
+const resetBtn=()=>btn('reset','重做','undo');
+function stop(){taskId++;cancelAnimationFrame(anim);playing=false;drag=null;$('.loose')?.remove()}
+function animate(ms,fn,done){
+ const key=++taskId;let start;playing=true;
+ const tick=time=>{
+  if(taskId!==key)return;
+  if(start===undefined)start=time;
+  const f=Math.min(1,(time-start)/ms);fn(f);
+  if(f<1)anim=requestAnimationFrame(tick);else{playing=false;done?.()}
+ };anim=requestAnimationFrame(tick)
+}
+function loadProblem(){
+ stop();[A,B,D]=bank[idx];chase=mode===1;C=A+(chase?-B:B);T=D/C;phase=0;dirs=[0,0];placed=[false,false];clock=0;fields=[];selection=0;signed=['',''];completed=false;
+ $('#nav').innerHTML=exam?(embedded.redo?'错题重练 · 不计分':'独立过关 · 连对 '+streak+' / 3'):['相遇问题','追及问题','同步对比'].map((s,i)=>btn('mode'+i,s,['close','chase','compare'][i],mode===i?'active':'')).join('');
+ $('#gate').textContent=exam?'返回练习':'独立过关';$('#index').textContent=embedded.redo?'订正':'第 '+num+' 题';
+ const names=`<span class="blue">小明每分钟走 ${A} 米</span>，<span class="jade">小红每分钟走 ${B} 米</span>`;
+ $('#q').innerHTML=mode===2?`两人相距 ${D} 米。${names}。走 1 分钟后，两种情况下还相距多少米？`:
+ `${chase?'小红领先 '+D+' 米，两人同时同向出发。':'两人相距 '+D+' 米，同时相向出发。'}${names}。<b>${chase?'小明几分钟后追上小红？':'几分钟后两人相遇？'}</b>`;
+ $('#swap').disabled=exam&&(streak===3||passed);
+ if(mode!==2)parent.motionLabel($('#q').textContent);
+ if(mode===2)compareView();else if(exam)solveView();else drawView()
+}
+function nextProblem(){
+ if(!deck.length){deck=bank.map((_,i)=>i).filter(i=>i!==idx);for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+ idx=deck.pop();num++;
+ if(exam){mode=streak===1?1-mode:Math.random()<.5?0:1}
+ loadProblem()
+}
+function drawView(){
+ $('#board').innerHTML=progress('从两人的脚下，拖出<em>行走方向</em>')+scene('road',true);
+ actions(resetBtn(),'walk','走 1 分钟','play');msg('按住人物或脚下的圆点，向要走的方向拖动。');drawHandlers()
+}
+function drawHandlers(){
+ const S=$('#road');const point=e=>e.clientX-S.getBoundingClientRect().left;
+ const refresh=more=>paint('road',chase,0,{arrows:dirs,...more});
+ refresh();
+ S.onpointerdown=e=>{
+  if(playing||drag||e.button!==0||completed)return;
+  const x=point(e),p=e.target.closest('[data-person]'),j=p?+p.dataset.person:x<S.clientWidth/2?0:1;
+  if(!p&&Math.abs(x-S.clientWidth*(j?(chase?.72:.84):(chase?.14:.16)))>S.clientWidth*.14){msg('请从人物或脚下的圆点开始拖。','bad');return}
+  S.setPointerCapture(e.pointerId);drag={id:e.pointerId,j,x};e.preventDefault()
+ };
+ S.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const origin=S.clientWidth*(drag.j?(chase?.72:.84):(chase?.14:.16));
+  refresh({drag:{j:drag.j,x:clamp(origin+point(e)-drag.x,12,S.clientWidth-12)}})
+ };
+ S.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=point(e)-drag.x;
+  if(Math.abs(dx)>Math.min(23,S.clientWidth*.04)){
+   dirs[drag.j]=Math.sign(dx);msg(exam?'画好方向并列式，完成后提交。':dirs.every(Boolean)?'方向已画好。点“走 1 分钟”试一试。':'再画出另一个人的方向。')
+  }else msg('按住后向左或向右拖，画出箭头。');
+  drag=null;refresh()
+ };
+ S.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;refresh()}}
+}
+const validDirs=()=>dirs[0]===1&&dirs[1]===(chase?1:-1);
+function walk(){
+ if(playing||drag)return;
+ if(!dirs.every(Boolean)){msg('两个人都要画出方向。','bad');return}
+ if(!validDirs()){
+  parent.motionMiss('方向画错，检查两人的位置。');
+  msg(chase?'小明要从后面追小红。两人应该朝哪边走？':'题目说“相向”，两个人应该朝对方走。','bad');
+  animate(1400,f=>paint('road',chase,0,{arrows:dirs,moving:true,trial:.42*Math.sin(Math.PI*f)}),()=>paint('road',chase,0,{arrows:dirs}));return
+ }
+ msg('看两个人走过的路，注意中间的距离。');
+ animate(1650,f=>paint('road',chase,f,{moving:true,hide:true}),()=>{phase=1;buildView()})
+}
+function keypad(){
+ return `<div class="pad">${['1','2','3','＋','4','5','6','－','7','8','9','×','清空','0','退格','÷','（','）','下一格'].map(k=>`<button data-key="${k}" class="${k==='下一格'?'nextcell text':k==='清空'||k==='退格'?'del text':/\D/.test(k)?'op':''}" aria-label="${k}">${k==='退格'?icon('delete'):k}</button>`).join('')}</div>`
+}
+function cell(kind,i,cls=''){
+ return `<button data-cell="${i}" data-type="${kind}" class="${kind==='op'?'sign':kind==='unit'?'unit':''} ${cls}" aria-label="${['数字','符号','单位','综合算式'][['num','op','unit','expr'].indexOf(kind)]}第${i+1}格">${kind==='num'?'':kind==='op'?'?':'单位'}</button>`
+}
+function cells(types){
+ fields=types.map(()=>null);selection=0;
+ $$('.numline [data-cell]').forEach((el,i)=>{fields[i]={el,type:types[i],value:''}});
+ highlight()
+}
+function highlight(){
+ fields.forEach((f,i)=>{f.el.textContent=f.value||(f.type==='expr'?'写综合算式':f.type==='num'?'':f.type==='op'?'?':'单位');f.el.classList.toggle('active',i===selection);f.el.classList.toggle('filled',!!f.value);if(f.type==='expr'){f.el.classList.toggle('long',f.value.length>14);f.el.classList.toggle('full',f.value.length>19);f.el.scrollLeft=f.el.scrollWidth}})
+}
+function focusCell(i){
+ if(completed||playing)return;
+ selection=i;highlight();
+ if(fields[i].type==='unit')unitOptions();else if($('.units'))$('.units').hidden=true;
+}
+function unitOptions(){
+ const e=$('.units');if(e)e.hidden=false;
+}
+function entry(k){
+ if(!fields.length||playing||completed)return;
+ if(phase===1&&!placed.every(Boolean)){msg(chase?'先把两段拖进框里，左端对齐。':'先把两段分别拖进下面的框里。');return}
+ let f=fields[selection];
+ fields.forEach(f=>f.el.classList.remove('err'));
+ if(k==='清空'){fields.forEach(f=>f.value='');selection=0}
+ else if(k==='退格'){
+  if(!f.value&&selection>0)f=fields[--selection];
+  f.value=f.value.slice(0,-1)
+ }else if(k==='下一格'){selection=(selection+1)%fields.length}
+ else if(f.type==='expr'&&/^[0-9＋－×÷（）]$/.test(k)){
+  if(f.value.length<24)f.value+=k;else msg('算式太长了，可以用退格修改。')
+ }else if(k==='（'||k==='）'){
+  if(phase===1)msg('这一行先算每分钟的变化量。');
+  else{selection=k==='（'?2:5;msg('括号已经标出，点对应的空格填数。')}
+ }else if(k==='分'||k==='米'||k==='米/分'){
+  fields.at(-1).value=k;selection=fields.length-1;$('.units').hidden=true
+ }else if(/^[0-9]$/.test(k)){
+  if(f.type==='unit'){unitOptions();return}
+  if(f.type!=='num'){msg('请自己选一个运算符号。');return}
+  f.value=(f.value==='0'?'':f.value)+k;f.value=f.value.slice(0,4)
+ }else if(['＋','－','×','÷'].includes(k)){
+  if(f.type==='num'&&f.value&&fields[selection+1]?.type==='op')f=fields[++selection];
+  if(f.type!=='op'){msg('先点要填运算符号的方框。');return}
+  f.value=k;selection=Math.min(selection+1,fields.length-1)
+ }
+ highlight();if(fields[selection].type==='unit'&&!fields[selection].value)unitOptions()
+}
+function failure(i,s){if(!exam&&phase===3)parent.motionMiss(s);
+ fields[i].el.classList.add('err');focusCell(i);msg(s,'bad')
+}
+function buildView(){
+ const w=[60,60*B/A],z=chase?1:.83;
+ const size=i=>(w[i]*z).toFixed(2)+'%';
+ const bar=(i)=>`style="--p:${i?jade:blue};width:${size(i)}"`;
+ $('#board').innerHTML=progress(chase?'把两段<em>左端对齐</em>，看看多走了多少':'把两段<em>首尾拼起来</em>，看看合走了多少')+
+ `<div class="work stageOne"><div>${scene('road')}<div class="craft">
+ <div class="sources">${[0,1].map(i=>`<button class="piece" data-piece="${i}" ${bar(i)}>${icon('drag')} ${i?'小红 '+B:'小明 '+A} 米</button>`).join('')}</div>
+ <div class="dest ${chase?'stack':''}">${[0,1].map(i=>`<div class="slot" data-slot="${i}" style="--p:${i?jade:blue};width:${chase?(i?100*B/A:100)+'%':size(i)}">${i?'小红':'小明'}</div>`).join('')}</div></div>
+ <div class="numline"><span class="given">每分钟缩短</span><strong class="blue">${A}</strong>${cell('op',0)}<strong class="jade">${B}</strong> ＝ ${cell('num',1)} 米</div></div>${keypad()}</div>`;
+ fields=[];paint('road',chase,1,{hide:true});cells(['op','num']);
+ actions(btn('replay1','再走一次','undo'),'speedCheck','确定','check');
+ msg(chase?'拖动上方两段路程，让左端对齐。':'把蓝色和绿色的路程拖进下方对应的框。');
+ $$('.piece').forEach((p,i)=>{
+  const slot=$('[data-slot="'+i+'"]');
+  function put(){
+   placed[i]=true;p.classList.add('moved');p.disabled=true;slot.classList.add('filled');slot.textContent=(i?B:A)+' 米';
+   if(placed.every(Boolean)){
+    if(chase){
+     const a=$('[data-slot="0"]');a.style.setProperty('--same',100*B/A+'%');a.classList.add('fade');
+     a.innerHTML=`<span class="rem" style="width:${100-100*B/A}%">？</span>`;$('.slot[data-slot="1"]').classList.add('ghosted')
+    }
+    msg(chase?'淡色部分一样长。深蓝色是小明每分钟多走的路程。':'两段拼好了。选符号，再填每分钟缩短的米数。','good')
+   }else msg('再拖另一段。')
+  }
+  p.onpointerdown=e=>{
+   if(playing||drag||completed||e.button!==0)return;
+   p.setPointerCapture(e.pointerId);
+   const copy=p.cloneNode(true);copy.style.width=p.offsetWidth+'px';copy.classList.add('loose');document.body.append(copy);
+   drag={id:e.pointerId,copy,x:e.clientX,y:e.clientY};
+   p.onpointermove(e)
+  };
+  const inside=e=>{const r=slot.getBoundingClientRect();return e.clientX>=r.left-30&&e.clientX<=r.right+30&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8};
+  p.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return;
+   drag.copy.style.left=e.clientX+'px';drag.copy.style.top=e.clientY+'px';slot.classList.toggle('over',inside(e))
+  };
+  p.onpointerup=e=>{
+   if(drag?.id!==e.pointerId)return;
+
+   const good=inside(e)||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7;
+   drag.copy.remove();slot.classList.remove('over');drag=null;
+   if(good)put();else msg('请把这一段移到同名的框里。','bad')
+  };
+  p.onpointercancel=e=>{if(drag?.id===e.pointerId){drag.copy.remove();slot.classList.remove('over');drag=null}};
+  p.onclick=e=>{if(e.detail===0&&!placed[i])put()}
+ })
+}
+function speedCheck(){
+ if(playing)return;
+ if(!placed.every(Boolean)){msg('先摆好两段路程。','bad');return}
+ if(fields[0].value!==sign(chase)){parent.motionMiss('每分钟缩短的距离，速度和与速度差混淆');failure(0,chase?'相同的部分抵消了，怎样求多出来的部分？':'两个人都在靠近，怎样求两段合起来的长度？');return}
+ if(+fields[1].value!==C){failure(1,'再算一算，每分钟两人之间缩短了多少米？');return}
+ clock=1;phase=2;timeView()
+}
+
+function review(){return `<div class="review">每分钟${chase?'追近':'合走'} <b>${A} ${sign(chase)} ${B} ＝ ${C}（米）</b> 出发时相距 ${D} 米</div>`}
+function timeView(){
+ stop();fields=[];
+ $('#board').innerHTML=progress('再走一走，看看<em>还剩多少米</em>')+review()+`<div class="timepanel"><div class="theater">${scene('road')}
+ <div class="tools">${btn('minus','退 1 分','back')+btn('play','连播','play','focus')+btn('plus','走 1 分','next','primary')}<input aria-label="时间轴" type="range" min="0" max="${T}" step="1" value="${clock}"><span class="reading"></span></div></div>
+ <div class="logbox"><div class="tableRow"><span>分钟</span><span class="blue">小明</span><span class="jade">小红</span><span class="orange">相距</span></div><div class="logbody"></div><small>两人走过的路程和间距（米）</small></div></div>`;
+ const slider=$('input[type=range]');slider.oninput=()=>{stop();clock=+slider.value;syncClock()};
+ actions(resetBtn(),'solve','我来列式');
+ syncClock()
+}
+function syncClock(){
+ paint('road',chase,clock);$('.reading').textContent=clock+' 分钟';$('input[type=range]').value=clock;
+ $('[data-act=minus]').disabled=clock===0;$('[data-act=plus]').disabled=clock===T;
+ $('[data-act=play]').innerHTML=clock===T?icon('undo')+'重播':icon('play')+'连播';
+ const log=$('.logbody');
+ log.innerHTML=many(clock+1,i=>`<div class="tableRow ${clock===i?'current':''}"><span>${i}</span><span class="blue">${A*i}</span><span class="jade">${B*i}</span><span class="orange">${D-i*C}</span></div>`);log.scrollTop=log.scrollHeight;
+ msg(clock===T?'两人之间的距离变成 0 米了。现在把过程写成算式。':'每走 1 分钟，两人之间就缩短 '+C+' 米。可以拖动时间轴。',clock===T?'good':'')
+}
+function advance(dir=1,auto=false){
+ if(playing){
+  if(auto){stop();syncClock()}return
+ }
+ if(clock===T&&auto){clock=0;syncClock()}
+ if((clock===T&&dir===1)||(clock===0&&dir<0))return;
+ const go=()=>{
+  $('[data-act=play]').innerHTML=icon('pause')+'暂停';
+  animate(auto?700:1000,f=>paint('road',chase,clock+dir*f,{moving:true}),()=>{
+   clock+=dir;syncClock();if(auto&&clock<T)go()
+  })
+ };go()
+}
+function solveView(){
+ stop();phase=3;
+ $('#board').innerHTML=progress(exam?'画方向，列综合算式并作答':'把求<em>'+target()+'时间</em>的算式写完整',exam?null:3)+
+ `<div class="work ${exam?'exam':''}"><div>${scene('road',exam)}${exam?'':review()}
+ <div class="numline">${exam?cell('expr',0,'expr')+'＝'+cell('num',1,'answer')+cell('unit',2):cell('num',0)+cell('op',1)+'（'+cell('num',2)+cell('op',3)+cell('num',4)+'）＝'+cell('num',5,'answer')+cell('unit',6)}</div>
+ <div class="row units" style="justify-content:center" hidden>${['分','米','米/分'].map(s=>`<button class="focus" data-key="${s}">${s}</button>`).join('')}</div>
+ </div>${keypad()}</div>`;
+ cells(exam?['expr','num','unit']:['num','op','num','op','num','num','unit']);
+ const current=$('#road');const ro=new ResizeObserver(()=>{if(!current.isConnected){ro.disconnect();return}if(!playing&&!completed)paint('road',chase,0,{arrows:dirs})});ro.observe(current);
+ if(exam)drawHandlers();else paint('road',chase,0,{arrows:[1,chase?1:-1]});
+ actions(exam?resetBtn():btn('watch','回看运动','undo'),'submit',exam?'提交':'验证算式','check');
+ msg(exam?'独立完成，连续答对 3 道可请老师确认。':'点空格填数，运算符号自己选。用“下一格”切换到得数。')
+}
+function submit(){
+ if(playing||completed||drag)return;
+ const v=fields.map(f=>f.value);
+ if(exam&&!dirs.every(Boolean)){msg('请先从两人脚下画出行走方向。','bad');return}
+ const empty=v.findIndex(x=>!x);
+ if(empty!==-1){failure(empty,'请把算式和单位填完整。');return}
+ let err=null;
+ if(!validDirs())err=[-1,'行走方向画错了。'];
+ else if(exam){
+  let s=v[0].replace(/（(\d+)）/g,'$1');
+  while(s.startsWith('（')&&s.endsWith('））'))s=s.slice(1,-1);
+  const forms=[D+'÷（'+A+sign(chase)+B+'）'];
+  if(!chase)forms.push(D+'÷（'+B+'＋'+A+'）');
+  if(!forms.includes(s))err=[0,'再检查每分钟缩短的距离和运算顺序。'];
+  else if(+v[1]!==T)err=[1,'请检查计算结果。'];
+  else if(v[2]!=='分')err=[2,'请检查答案的单位。']
+ }
+ else if(+v[0]!==D)err=[0,'先找出两个人出发时相距多少米。'];
+ else if(v[1]!=='÷')err=[1,'想一想，总距离里有几个每分钟缩短的距离？'];
+ else if(!((+v[2]===A&&+v[4]===B)||(!chase&&+v[2]===B&&+v[4]===A)))err=[2,chase?'追及要用后面人的速度减去前面人的速度。':'括号里要写两个人的速度。'];
+ else if(v[3]!==sign(chase))err=[3,chase?'同向追赶，要找每分钟多走多少。':'相向而行，两人每分钟走的路要合起来。'];
+ else if(+v[5]!==T)err=[5,'数量关系正确。请检查计算结果。'];
+ else if(v[6]!=='分')err=[6,'题目问的是几分钟，注意单位。'];
+ if(err&&!exam){failure(...err);return}
+ if(exam&&!parent.motionResult(!err,dirs.map(d=>d>0?'→':'←').join(' ')+'　'+v[0]+'＝'+v[1]+v[2]+(err?' · '+err[1]:'')))return;
+ if(!exam)parent.motionDone();
+ if(err){
+  completed=true;streak=0;$('#nav').textContent='独立过关　连对 0 / 3';
+  if(err[0]>=0)fields[err[0]].el.classList.add('err');
+  msg('本题未通过。'+err[1]+' 连对重新累计。','bad');
+  actions(btn('learn','看分步练习','undo'),'new','下一题');return
+ }
+ completed=true;
+ if(exam&&!embedded.redo){streak++;$('#nav').textContent='独立过关　连对 '+streak+' / 3'}
+ msg('答对了！看两人走到同一个位置。','good');
+ actions('','finish','看线段图');
+ animate(Math.min(3800,1250+T*230),f=>paint('road',chase,T*f,{moving:true}),()=>{
+  paint('road',chase,T);animate(1200,f=>{if(f>.62){const q=(f-.62)/.38;const S=$('#road');S.querySelectorAll('.world,.hill,.track,.runner,.timer,.speed,.pov,.distance,.meetFlag').forEach(el=>el.style.opacity=1-q);S.style.backgroundColor='rgba(202,234,255,'+(1-q)+')'}},finish)
+ })
+}
+function diagram(){
+ const start=82,far=914,x=start+832*(chase?D/(A*T):A/C);
+ const text=(u,v,s,c=ink,fs=26)=>`<text x="${u}" y="${v}" text-anchor="middle" fill="${c}" font-size="${fs}">${s}</text>`;
+ const mark=(u,v,c)=>`<circle cx="${u}" cy="${v}" r="8" fill="${c}" stroke="white" stroke-width="2"/>`;
+ const dim=(u,v,y,s)=>line(u,y,v,y,ink,3)+line(u,y-8,u,y+8,ink,3)+line(v,y-8,v,y+8,ink,3)+text((u+v)/2,y-13,s);
+ let g='';
+ if(chase){
+  g+=dim(start,x,58,'相距 '+D+' 米')+line(x,58,x,205,'#90a6c4',2,'stroke-dasharray="6 6"')+
+  arrow(start,119,far,blue,7)+arrow(x,205,far,jade,7)+mark(start,119,blue)+mark(x,205,jade)+
+  text(45,128,'小明',blue,22)+text(x-41,214,'小红',jade,22)+text(570,101,A+' × '+T+' ＝ '+A*T+'（米）',blue)+text((x+far)/2,189,B+' × '+T+' ＝ '+B*T+'（米）',jade)+
+  line(far,82,far,225,orange,3,'stroke-dasharray="7 7"')+text(far,59,'追上点',orange)+text(500,260,'小明多走了 '+(A*T)+' － '+B*T+' ＝ '+D+' 米',ink,23)
+ }else{
+  g+=dim(start,far,61,'全程 '+D+' 米')+arrow(start,151,x-5,blue,7)+arrow(far,151,x+5,jade,7)+mark(start,151,blue)+mark(far,151,jade)+mark(x,151,orange)+
+  text(start,198,'小明出发',blue,22)+text(far,198,'小红出发',jade,22)+text(x,198,'相遇点',orange)+text((start+x)/2,126,A+' × '+T+' ＝ '+A*T+'（米）',blue)+text((x+far)/2,126,B+' × '+T+' ＝ '+B*T+'（米）',jade)+text(500,254,'两人合走了 '+A*T+' ＋ '+B*T+' ＝ '+D+' 米',ink,23)
+ }
+ return `<svg viewBox="0 0 1000 280" role="img" aria-label="${kind(chase)}线段图">${g.replaceAll('<path ','<path class="show" ')}</svg>`
+}
+function finish(){
+ stop();phase=4;fields=[];completed=true;
+ $('#board').innerHTML=progress(exam?'本题正确 · 连对 '+streak+' / 3':'把运动过程画成<em>线段图</em>',exam?null:4)+`<div class="diagram">${diagram()}</div>
+ <div class="solution">${D} ÷（<span class="blue">${A}</span> <span class="orange">${sign(chase)}</span> <span class="jade">${B}</span>）＝ ${D} ÷ ${C} ＝ <span class="orange">${T}</span>（分）
+ <small>答：${chase?'小明 '+T+' 分钟后追上小红。':'两人 '+T+' 分钟后相遇。'}</small></div>`;
+ if(exam&&streak===3&&!embedded.redo){msg(embedded.dual?'连续答对 3 道，请老师确认。':'连续答对 3 道！单人试做不写入班级。','good');actions('','confirm',embedded.dual?'老师确认':'再来一轮','check')}
+ else{msg(exam?(embedded.redo?'已订正，不计入连对。':'本题已计入本轮连对。'):'看线段的起点和终点，再核对两人各走了多少米。','good');
+ actions(exam?'':btn('watch','回看运动','undo')+btn('flip','同题换方向','swap'),'new','下一题')}
+}
+function compareView(){
+ fields=[];clock=0;
+ $('#board').innerHTML=progress('同样的速度，<em>方向换了</em>，间距怎么变？',null)+
+ [0,1].map(i=>`<div class="compare small">${scene('road'+i)}<div class="contrast"><h3>${i?'追及 · 同向':'相遇 · 相向'}</h3><div class="pick">${A} ${['＋','－'].map(s=>`<button data-choice="${i}${s}">${s}</button>`).join('')} ${B}</div><div class="equ">每分钟缩短 ？米</div></div></div>`).join('');
+ actions(btn('reset','重来','undo'),'both','同时走 1 分钟','play');msg('先观察两个人的方向，再试着为两种情况选符号。');
+ for(let i=0;i<2;i++)paint('road'+i,!!i,0,{arrows:[1,i?1:-1]})
+}
+function chooseSign(value){
+ let i=+value[0];signed[i]=value[1];const panel=$$('.contrast')[i];
+ panel.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.textContent===signed[i]));
+ if(clock===1)checkCompare()
+}
+function checkCompare(){
+ let correct=0;
+ signed.forEach((s,i)=>{
+  const out=$$('.equ')[i];if(!s)return;
+  if(s===sign(i)){correct++;out.innerHTML='每分钟缩短 <b class="orange">'+(i?A-B:A+B)+'</b> 米'}
+  else out.innerHTML='<span class="orange">再看两人间距的变化</span>'
+ });
+ if(correct===2)msg('同样走 1 分钟，相遇时合走 '+(A+B)+' 米，追及时小明多走 '+(A-B)+' 米。','good');
+ else msg('比较两条路上剩下的距离，选出每分钟缩短的米数该用的符号。')
+}
+function both(){
+ if(playing)return;
+ clock=0;$$('.equ').forEach(e=>e.textContent='每分钟缩短 ？米');
+ animate(2100,f=>{for(let i=0;i<2;i++)paint('road'+i,!!i,f,{moving:true})},()=>{
+  clock=1;for(let i=0;i<2;i++)paint('road'+i,!!i,1);
+  actions(resetBtn(),'both','再看一次','undo');checkCompare()
+ })
+}
+
+$('#full').innerHTML=icon('full');$('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>msg('当前环境不支持全屏。'))};
+
+$('#swap').innerHTML=icon('swap')+'换一题';$('#swap').onclick=()=>parent.motionNext();
+$('#gate').onclick=()=>{exam=!exam;streak=0;passed=false;deck=[];if(exam){mode=Math.random()<.5?0:1;num=0;nextProblem()}else{num=1;idx=0;loadProblem()}};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const {act,key,cell,choice}=b.dataset;
+ if(key)return entry(key);
+ if(cell!==undefined)return focusCell(+cell);
+ if(choice)return chooseSign(choice);
+ if(!act)return;
+ if(act==='again'||act==='new'||act==='confirm'){parent.motionNext();return}
+ if(act==='learn'){parent.motionLearn();return}
+ if(act==='flip'||act.startsWith('mode')){
+  const pick=act==='flip'?1-mode:+act.at(-1);
+  if(pick!==2&&pick!==embedded.kind){parent.motionSwitch(pick,idx);return}
+  mode=pick;loadProblem();return
+ }
+ if(act.startsWith('mode')){mode=+act.at(-1);loadProblem();return}
+ if(act==='reset'){loadProblem();return}
+ if(act==='new'){nextProblem();return}
+ if(act==='flip'){mode=1-mode;loadProblem();return}
+ if(act==='learn'){exam=false;streak=0;loadProblem();return}
+ if(act==='confirm'){passed=true;msg('老师已确认本轮掌握。预览版不写入全班掌握表。','good');actions('','again','再来一轮');return}
+ if(act==='again'){passed=false;streak=0;num=0;nextProblem();return}
+ if(act==='walk')walk();
+ if(act==='replay1'&&!playing)animate(1550,f=>paint('road',chase,f,{moving:true,hide:true}),()=>paint('road',chase,1,{hide:true}));
+ if(act==='speedCheck')speedCheck();
+ if(act==='solve'){completed=false;solveView()}
+ if(act==='watch'){completed=false;phase=2;clock=1;timeView()}
+ if(act==='play')advance(1,true);
+ if(act==='plus')advance();
+ if(act==='minus')advance(-1);
+ if(act==='submit')submit();
+ if(act==='finish')finish();
+ if(act==='both')both()
+});
+document.addEventListener('keydown',e=>{
+ if(!fields.length||e.ctrlKey||e.metaKey||e.altKey)return;
+ const key=({'+':'＋','-':'－','*':'×','/':'÷','(':'（',')':'）',Backspace:'退格',ArrowRight:'下一格'})[e.key]||e.key;
+ if(/^[0-9＋－×÷（）]$/.test(key)||['退格','下一格'].includes(key)){e.preventDefault();entry(key)}
+});
+new ResizeObserver(()=>{
+ if(playing||completed)return;
+ if(mode===2){for(let i=0;i<2;i++)paint('road'+i,!!i,clock,clock?{}:{arrows:[1,i?1:-1]})}
+ else if(phase===0||phase===3)paint('road',chase,0,{arrows:dirs});
+ else if(phase===1)paint('road',chase,1,{hide:true});
+ else if(phase===2)syncClock();
+}).observe($('#board'));
+let lastResize;
+window.addEventListener('resize',()=>{
+ clearTimeout(lastResize);lastResize=setTimeout(()=>{
+  if(playing)return;
+  if(mode===2){for(let i=0;i<2;i++)paint('road'+i,!!i,clock,clock?{}:{arrows:[1,i?1:-1]})}
+  else if(phase===0||phase===3)paint('road',chase,0,{arrows:dirs});
+  else if(phase===1)paint('road',chase,1,{hide:true});
+  else if(phase===2)syncClock()
+ },100)
+});
+const embedded=parent.motionOptions();
+mode=embedded.kind;exam=embedded.exam;streak=embedded.run;idx=embedded.v;num=embedded.n;
+if(embedded.dual){document.body.classList.add('half');parent.motionTouch(document)}
+$('#swap').hidden=exam;$('#gate').hidden=embedded.dual;
+$('#gate').onclick=()=>parent.motionLearn();$('#full').hidden=true;
+loadProblem()
+document.fonts.ready.then(()=>window.dispatchEvent(new Event('resize')))
+</script></body></html>

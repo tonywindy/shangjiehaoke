@@ -1,0 +1,99 @@
+﻿#overview{display:inline-flex;align-items:center;gap:.42em;min-height:2.4em;padding-inline:1em;font-size:.78em;box-shadow:0 .13em 0 #1748c3}
+#overview svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.9}
+#matrix,#teacherPanel{--gray:#647798;--rule:#dfe7f4;--soft:#f3f7fd}
+#matrix{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1.15em 1.45em .75em;border:none;border-radius:0;background:#f1f5fd;font-size:clamp(14px,min(1.2vw,2.03vh),23px)}
+#matrix[open]{display:flex;flex-direction:column;gap:.86em}
+#matrix button,#teacherPanel button{touch-action:manipulation}
+#matrix button,#matrix input,#matrix select{font-size:.96em}
+.sheetHeader,#classControls,.sheetEnd,#legend,.stat,#classSummary,.legendItem{display:flex;align-items:center;gap:.63em}
+.sheetHeader,#classControls,.sheetEnd{justify-content:space-between}
+.sheetHeader .row{gap:.82em;flex-wrap:wrap}
+.sheetHeader h2{font-size:1.52em;letter-spacing:.015em}
+#matrix select,#lookup,#teacherPanel input,#teacherPanel textarea{background:#fff;border:1px solid #c7d6ec;border-radius:.55em;padding:.51em .72em;line-height:1.42}
+#matrix select{cursor:pointer;color:#204985;min-height:2.48em}
+#csvClass{background:#2258df;color:#fff}
+#lookup{width:7.3em}
+#classSummary{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:white;border:1px solid var(--rule);padding:.82em .5em;border-radius:1em;box-shadow:0 3px 9px #28599a08}
+.stat{gap:.85em;padding:0 1em 0 1.35em;border-right:1px solid var(--rule)}
+.stat:last-child{border:0}
+.stat .stamp{flex:none;display:grid;place-items:center;background:#edf4ff;color:#2562dc;width:2.72em;height:2.72em;border-radius:.84em}
+.stat .stamp svg{width:1.6em;height:1.6em;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+.stat:nth-child(2) .stamp{background:#e0f7ef;color:#008362}
+.stat:nth-child(3) .stamp{background:#fff0db;color:#b25c0b}
+.stat:nth-child(4) .stamp{background:#f1edff;color:#7256c6}
+.stat strong{display:inline-block;font-size:1.74em;line-height:1.08;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
+.stat label{color:#587092;font-size:.9em}
+.stat small{margin-left:.44em}
+#legend{gap:1.05em;flex-wrap:wrap;color:#405777;font-size:.92em}
+.legendItem{gap:.35em}
+#matrix .sym{display:inline-flex;align-items:center;justify-content:center;width:1.52em;height:1.52em;border-radius:.46em;font:700 1em/1 Arial,sans-serif}
+.sym svg{width:1.14em;height:1.14em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.45}
+.okMark{color:#057653;background:#d5f5e7}
+.tryMark{color:#a45500;background:#ffebc3}
+.redMark{color:#cb402a;background:#ffe4df}
+.noMark{background:#eff3f9;color:#8a9bb6}
+#pending{color:#345785;border:1px solid #cfdef0;background:#fff}
+#pending[aria-pressed=true]{background:#2258df;color:white;border-color:#2258df}
+#sheetArea{min-height:0;flex:1;overflow:auto;background:white;border:1px solid #d4dff1;border-radius:.9em;overscroll-behavior:contain;position:relative;scrollbar-color:#b3c7e9 #f0f4fa}
+#sheetArea table{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;text-align:center;min-width:66em;font-size:.97em;font-variant-numeric:tabular-nums}
+#sheetArea col:first-child{width:5.5em}
+#sheetArea col:nth-child(2){width:6.55em}
+#sheetArea thead{position:sticky;top:0;z-index:4;box-shadow:0 2px 3px #17458013}
+#sheetArea td,#sheetArea th{padding:0;border-bottom:1px solid #e6edf7;border-right:1px solid #edf2fa;background:#fff}
+#sheetArea .grp{color:var(--shade);background:var(--wash);font-size:1.03em;padding:.42em;border-right:2px solid white;letter-spacing:.04em}
+#sheetArea .rowName,#sheetArea .rowCount{position:sticky;z-index:2;left:0}
+#sheetArea .rowCount{left:5.5em;border-right:2px solid #d7e3f5}
+#sheetArea thead .rowName,#sheetArea thead .rowCount{background:#e7eefb}
+#sheetArea table button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;min-height:2.56em;padding:.24em .1em;gap:.11em;background:none;color:inherit;border-radius:0}
+#sheetArea thead button{font-size:.92em;padding:.45em .04em .5em;background:#fafcff}
+#sheetArea thead button small{color:#416090;font-size:.93em;font-weight:700}
+#sheetArea tbody tr:nth-child(even)>*{background:#f9fbfe}
+#sheetArea tbody tr:hover>*{background:#edf4ff}
+#sheetArea tbody button:hover,#sheetArea thead button:hover{background:#deeaff}
+#sheetArea .divider{border-right:2px solid #dbe6f6}
+#sheetArea .isFocus,#sheetArea tbody tr:nth-child(even) .isFocus{background:#e8efff;box-shadow:inset 2px 0 #cadcf9,inset -2px 0 #cadcf9}
+#sheetArea thead .isFocus button,#sheetArea thead .isFocus small{background:#275dda;color:white}
+#sheetArea .rowCount b{color:#2358c5}
+#sheetArea .rowCount .complete{color:#007153}
+#sheetArea .rowCount small{font-size:.82em}
+#sheetArea .rowCount .track{height:.24em;width:66%;margin:.12em auto .31em;overflow:hidden;border-radius:1em;background:#e4ebf7}
+.track span{display:block;height:100%;background:#1fb189;border-radius:1em}
+.sheetEnd{color:#506789;font-weight:500;font-size:.92em;flex-wrap:wrap}
+.sheetEnd b{color:var(--ink)}
+.blank{padding:2em;text-align:center;margin:auto;max-width:38em}
+.blank h3{font-size:1.34em}
+.blank .stamp{display:block;width:4em;height:4em;margin:auto auto 1em;color:#2155da;background:var(--tint);border-radius:1em;padding:.92em}
+.blank svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#teacherPanel{max-width:92vw;width:31em;max-height:93dvh}
+#teacherPanel textarea{display:block;width:100%;resize:vertical;min-height:3.4em;max-height:7em;font:inherit;margin-top:.3em}
+#teacherPanel .numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:.42em;margin-top:.55em}
+#teacherPanel input{width:6.5em}
+#teacherPanel .numbers button{font-size:1.09em;min-height:2.45em;padding-inline:.3em}
+#teacherPanel .numbers .util{font-size:.94em}
+#teacherPanel .errText{margin-top:.52em;color:#b83d14;min-height:1.2em;font-size:.9em}
+#teacherPanel .activeField{outline:2px solid #5586ff;outline-offset:0}
+#teacherPanel .listErr{max-height:22vh;overflow:auto}
+#teacherPanel .hint{font-size:.86em}
+#teacherPanel .state{border-radius:.6em;display:inline-block;padding:.26em .64em}
+#teacherPanel h3{margin-top:1em}
+#teacherPanel .btns{flex-wrap:wrap}
+#teacherPanel .btns button{padding-inline:.6em}
+@media(max-width:1100px){#matrix{padding:.8em;gap:.64em}#classControls{flex-wrap:wrap}.stat{padding:0 .8em}.stat .stamp{display:none}#matrix .sheetHeader{flex-wrap:wrap}}
+@media(max-width:850px){#overview{font-size:12px}.sheetHeader h2{font-size:1.14em}#classSummary{grid-template-columns:repeat(2,1fr);row-gap:.7em}.stat:nth-child(even){border:0}.stat strong{font-size:1.3em}#matrix .row{flex-wrap:wrap}#legend{gap:.54em}}
+@media(max-width:650px){#matrix{font-size:13px;padding:.62em}.sheetEnd{font-size:.85em}#sheetArea table{min-width:75em}#matrix .sheetHeader .row{gap:.42em}#matrix .sheetHeader h2{font-size:1.08em}#classControls .row{gap:.35em}#matrix #lookup{width:5em}#focusTopic{max-width:12em}#classSummary{padding:.6em 0}.stat{gap:.2em}.stat label{display:block}#matrix .sheetEnd span:last-child{display:none}}
+.focused{padding:.92em 1.18em}
+.pile{padding:.88em 0;border-bottom:1px solid #e3eaf4}
+.pile h3{display:flex;align-items:center;gap:.45em;color:var(--ink)}
+.pile h3 b{font-size:.87em;color:#566c91}
+.ids{display:flex;gap:.5em;flex-wrap:wrap;margin-top:.55em}
+#sheetArea .ids button{min-width:4.1em;padding:.42em .65em}
+#teacherPanel .numbers button:last-child{grid-column:span 2}
+#teacherPanel .numbers button.util{background:#fff0d5;color:#99510c}
+#matrix .ids button:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+@media(max-height:650px){#teacherPanel{font-size:14px}#matrix{gap:.52em;padding:.55em}#classSummary{padding:.43em 0}}
+
+#sheetArea tbody .rowName button{color:#224ca6}
+#matrix .ids .noMark,#teacherPanel .ids .noMark{color:#4d6381}
+#teacherPanel .ids button{font-size:.91em}
+#teacherPanel .ids button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#sheetArea .rowName button,#sheetArea .rowCount button{background:transparent}

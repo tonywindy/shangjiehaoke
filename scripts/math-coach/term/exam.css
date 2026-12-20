@@ -1,0 +1,21 @@
+﻿.pick.chosen{border-color:var(--a);color:var(--a);background:var(--soft);outline:3px solid var(--a)}
+.examKeys{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:.62em}
+.examKeys.calc{grid-template-columns:repeat(4,1fr)}
+.examKeys .key{min-height:1.75em;background:#f1f6ff;color:#1d3e75}
+.examKeys .op{background:#dceaff;color:#134ec5;font-size:1.48em}
+.examKeys .op:nth-child(16){background:#ffe5ad;color:#864600}
+.examKeys .key.ok{grid-column:span 3;background:var(--a);color:white;font-size:1.4em}
+.examKeys .key.op:last-child:nth-child(15){border:1px solid #cedff0}
+section.formulaExam,section.calculatorExam{display:grid;grid-template-columns:minmax(0,1fr) 37%;gap:1.4em}
+.writeLine{width:96%;height:1.94em;min-width:0;font:700 min(5.4cqw,5.5vh) Arial;padding:.22em .55em;justify-content:flex-start;border-radius:.32em;background:#f6f9ff;color:var(--ink)}
+.writeLine b{color:#567498}.writeLine.focusLine{border:2px solid var(--a);background:var(--soft);color:var(--a)}
+.writeLine output{overflow-wrap:anywhere}.writeLine.focusLine output:after{content:'▏';color:var(--a)}
+#dots span{font-size:1.06em;color:var(--a)}#dots i{width:2.5em;height:.59em}
+#next{min-width:6em}
+#scene [data-hit]{cursor:default}.dual .top #dots{margin:auto}
+.dual .writeLine{height:1.84em;font-size:min(5.4cqw,5.2vh)}
+.dual .examKeys{gap:.43em;width:min(94%,31em)}
+.dual .examKeys .key{font-size:1.24em;min-height:2em}
+@media(max-width:760px),(max-aspect-ratio:11/10){section.formulaExam,section.calculatorExam{display:flex}.examKeys .key{font-size:1.32em;min-height:1.95em}}
+.dual section.formulaExam,.dual section.calculatorExam{display:flex}
+#scene .ink{pointer-events:none}

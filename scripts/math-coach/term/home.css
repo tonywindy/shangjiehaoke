@@ -1,0 +1,42 @@
+﻿
+#frame{width:min(95%,87em);padding:1.12em 0}
+header .tools{gap:.53em}header .tools>*{font-size:.93em;padding:.68em .94em}
+#blocks{margin:1.13em 0 1.05em}
+.block{padding:.94em .83em;gap:.76em;border:1px solid #dae6fa}
+.block.on:after{display:none}
+#actionsHome{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1em}
+#switcher{display:flex;gap:.4em}
+#switcher button{background:transparent;color:#4b658e;padding:.56em 1em;border-radius:.75em}
+#switcher .on{color:var(--tone);background:white;box-shadow:0 .15em .5em #26497115;outline:1px solid var(--line)}
+#query{width:min(25em,40%);font-size:.96em;padding:.64em 1em;border-radius:1.5em}
+#library main{grid-template-columns:20% 1fr;box-shadow:0 6px 28px #1747940c}
+#library aside{padding:.92em;background:#f8fbff}
+#packs{margin:0;gap:.2em}
+#packs button{font-size:.97em;padding:.54em .78em;color:#37567a;border-radius:.62em}
+#packs button.on,#packs button:hover{color:var(--tone);background:var(--wash)}
+#packs button.on b{font-weight:700}
+#library article{padding:1em 1.32em 1.3em}
+#library #cards,.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.85em;gap:.87em}
+.lessonCard{border:1px solid #d8e4f5;border-radius:1em;display:flex;flex-direction:column;overflow:hidden;min-width:0;background:white;box-shadow:0 .17em 0 #eef4fc}
+.lessonCard:hover{border-color:var(--tone)}
+.lessonCard .launch{display:flex;gap:.9em;align-items:center;text-align:left;justify-content:flex-start;flex:1;padding:1.03em 1em;border-radius:0}
+.thumb{display:grid;place-items:center;background:var(--wash);border-radius:.8em;color:var(--tone);min-width:4.82em;height:4.16em;font-weight:800;letter-spacing:-.03em;padding:0 .16em;white-space:nowrap}
+.thumb svg{width:3.25em;height:3.25em}
+.copy{flex:1}.copy b,.copy small{display:block}.copy b{font-size:1.16em;color:#193760;line-height:1.44}.copy small{margin-top:.26em;font-size:.85em;line-height:1.6;color:#536f90}
+.arr{color:var(--tone);font:700 1.65em/1 Arial}
+.goRow{display:flex;gap:.2em;align-items:stretch;justify-content:space-between;padding:.43em .1em;border-top:1px solid #e5edfa;margin:0 .67em}
+.goRow>a,.goRow>button{color:#3b567b;font-size:.91em;padding:.48em .65em;white-space:nowrap}
+.goRow>a:first-child,.goRow>button:first-child{background:var(--wash);color:var(--tone)}
+.goRow .clip,.quickCard .goRow a:nth-child(3){color:var(--tone)}
+#cards .resultsHead{grid-column:1/-1;font-size:1em;color:var(--tone)}
+#cards .resultsHead:not(:first-child){margin-top:.8em}
+.pkIntro{padding:.65em .42em}.pkIntro b{color:var(--tone);font-size:1.18em}
+.pkIntro p{font-weight:600;font-size:.95em;line-height:1.9;color:#405b86;margin:.95em 0}.pkIntro a{border-radius:.75em;background:var(--tone);color:#fff;width:100%;padding:.8em .2em}
+footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
+@media(max-width:1120px){#library article{padding:.8em}.goRow>a,.goRow>button{padding:.5em .38em;font-size:.85em}.lessonCard .launch{gap:.66em;padding:.8em}.copy b{font-size:1.07em}.goRow{margin:0 .44em}.arr{display:none}#library aside{padding:.72em}#packs button{padding-inline:.43em}}
+@media(max-width:920px){#library #cards,.shelf{grid-template-columns:minmax(0,1fr)}#library main{grid-template-columns:28% 1fr}.lessonCard .launch{padding:.65em 1em}.goRow{padding:.35em}.goRow>a,.goRow>button{padding:.54em .74em;font-size:.95em}#switcher button{padding:.54em .65em}.thumb{height:3.5em}}
+@media(max-width:740px){#actionsHome{flex-wrap:wrap;gap:.6em}#query{width:100%}#library main{display:block}#packs button{padding:.5em .8em}.pkIntro{padding:.2em;font-size:.9em}.pkIntro p{display:inline;margin-left:.66em}.pkIntro br{display:none}.pkIntro a{width:auto;margin-left:.5em;padding:.4em .65em}header .tools{display:flex;flex-wrap:wrap;gap:.44em}header .tools>*{font-size:1em;padding:.59em .55em}#switcher{width:100%;justify-content:space-between;font-size:.95em}.block small{font-size:.73em}.block{padding:.66em .4em;gap:.31em}.block b{font-size:.98em}.goRow>a,.goRow>button{font-size:.9em;padding:.56em .42em}.block svg{width:2.3em;height:2.3em}#blocks{gap:.4em}}
+@media(max-width:410px){.block svg{width:1.64em;height:1.64em}.block b{font-size:.89em}.goRow>a,.goRow>button{padding-inline:.3em}#switcher button{padding-inline:.26em}.block small{font-size:.68em}}
+
+@media(min-width:1024px) and (min-aspect-ratio:5/3){#frame{padding:.85em 0 .1em}#blocks{margin:.92em 0}#actionsHome{margin-bottom:.82em}#library footer{margin:.44em 0 0;padding:0}}
+#packQuiz[hidden],#more[hidden]{display:none!important}

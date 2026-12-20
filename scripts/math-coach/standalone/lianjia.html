@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>连加巧算 · 简便运算训练</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192e58;--muted:#536b92;--blue:#285ff2;--red:#f34739;--green:#009467;--line:#dce6f7;--num:'Arial Rounded MT Bold','Arial',sans-serif}
+body{margin:0;min-height:100vh;background-color:#edf4ff;background-image:linear-gradient(90deg,#cadaf551 1px,transparent 1px),linear-gradient(#cadaf551 1px,transparent 1px),linear-gradient(150deg,#f4f9ff,#e8f0ff 75%,#e7f6ff);background-size:32px 32px,32px 32px,cover;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;user-select:none;touch-action:manipulation;font-weight:700;transition:background .18s,box-shadow .18s,transform .18s,color .18s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:focus-visible,input:focus-visible{outline:4px solid #ffbd34;outline-offset:4px}
+button:disabled{cursor:default}
+.ico{height:1.25em;width:1.25em;flex-shrink:0;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,94%);margin:auto;padding:clamp(18px,4.4vh,54px) 0 28px}
+header,.bar,footer,.flex{display:flex;align-items:center;justify-content:space-between}
+header{display:grid;grid-template-columns:1fr auto 1fr;margin:0 4px clamp(19px,3.6vh,46px)}
+.brand,.tools,nav,.badge,.steps,.step,.left,.feedback{display:flex;align-items:center}
+.brand{gap:13px}
+.logo{width:54px;transform:rotate(-8deg);filter:drop-shadow(0 4px 0 #bfd4ff)}
+.brand b{font-size:clamp(22px,2.1vw,30px);font-weight:900;letter-spacing:1px}
+.brand small{display:block;font-size:13px;font-weight:bold;letter-spacing:3px;color:#5a7094;margin-top:2px}
+.tools{justify-content:flex-end;gap:14px}
+.round,nav{background:#ffffffed;border:1px solid #d8e3f7;box-shadow:0 3px 0 #dce7fc,0 4px 12px #3a5f9e09}
+.round{height:48px;width:48px;border-radius:16px;font-size:19px;color:#39557c}
+nav{padding:6px;border-radius:21px;gap:4px}
+nav button{color:#587094;font-size:18px;padding:0 clamp(16px,2vw,32px);height:48px;border-radius:15px}
+nav .on,.primary{background:linear-gradient(180deg,#3b77ff,#2259ed);color:white;box-shadow:0 3px 0 #1d4ecb,0 5px 10px #325ee229}
+main{position:relative;background:white;border-radius:34px;border:2px solid #d3e2fa;box-shadow:0 7px 0 #d2e1fb,0 16px 42px #30569e12;padding:0 clamp(22px,3.2vw,48px)}
+.bar{height:clamp(74px,11vh,106px);display:grid;grid-template-columns:1fr auto 1fr}
+.badge,.swap{font-size:17px;gap:8px;font-weight:bold}
+.badge{justify-self:start;color:#2e61d5;background:#edf4ff;padding:9px 15px;border-radius:14px}
+.swap{justify-self:end;color:#52698c;padding:10px 12px;border-radius:12px}
+.steps{justify-content:center;gap:14px}
+.step{gap:8px;font-size:16px;font-weight:bold;color:#7384a3}
+.step b{font:700 16px var(--num);display:grid;place-items:center;border-radius:50%;height:27px;width:27px;background:#edf1f8;color:#7186a9}
+.step.current{color:var(--blue)}
+.current b{color:white;background:var(--blue);box-shadow:0 0 0 4px #e4eeff}
+.past b{color:var(--blue);background:#e6efff}
+.steps i{height:3px;width:clamp(22px,3vw,45px);background:#e3eaf6;border-radius:4px}
+.steps i.past{background:#93b8ff}
+.stage{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:clamp(400px,60vh,650px);padding:16px 0 26px;position:relative}
+h1{font-size:clamp(31px,3.1vw,46px);margin:0;text-align:center;line-height:1.36;letter-spacing:1px;font-weight:900}
+em{color:var(--blue);position:relative;font-style:normal;display:inline-block;isolation:isolate}
+em:before{content:"";position:absolute;left:-3%;right:-4%;bottom:1px;height:22%;z-index:-1;background:#ffdf5f;border-radius:64% 29% 60% 27%;transform:rotate(-2deg)}
+.math{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700}
+.problem{position:relative;display:flex;align-items:center;justify-content:center;width:100%;font-size:min(10.1vw,15.6vh,142px);margin:clamp(52px,8vh,88px) auto clamp(36px,6vh,74px);isolation:isolate}
+.tile,.op{padding:0;position:relative;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
+.tile{color:var(--ink);width:1.62em;height:1.42em;background:linear-gradient(180deg,#fff,#f7faff);border:3px solid #cfdef5;border-radius:.23em;box-shadow:0 7px 0 #dce7fa,0 12px 18px #4665b312;letter-spacing:-.04em;padding-right:.04em}
+.tile.long{width:1.95em}
+.op{width:1.06em;font-size:.68em;color:#536e99}
+.tile span{position:relative;isolation:isolate;line-height:1;transition:color .25s}
+.tail .unit{color:var(--red);animation:pop .45s ease}
+.tail .unit:before{content:'';position:absolute;inset:8% -7% 4% 2%;border-radius:.1em;background:#fff0c2;z-index:-1;transform:rotate(-4deg)}
+.light .op{color:var(--red);animation:pulse .62s infinite alternate ease-in-out}
+.tile.hint{animation:glow .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.3);text-shadow:0 0 18px #f4493938}}
+@keyframes glow{to{border-color:#ffc02e;box-shadow:0 6px 0 #ffda78,0 0 0 7px #fff4cc}}
+@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.green{color:var(--green)}
+footer{min-height:clamp(96px,14vh,142px);border-top:2px dashed #dae5f6;gap:18px}
+.left{gap:12px;min-width:0}
+.mascot{width:clamp(76px,7.7vw,102px);flex:none;overflow:visible;transform:rotate(-5deg)}
+.feedback{color:#38527b;font-weight:bold;line-height:1.5;font-size:clamp(17px,1.53vw,21px)}
+.feedback.err{color:#c14a14}
+.feedback.ok{color:#00895e}
+.actions{display:flex;align-items:center;gap:13px}
+.btn{height:52px;border-radius:16px;font-size:18px;padding:0 22px}
+.soft{background:#f1f6ff;color:#3a5a95;border:1px solid #dce7fa;box-shadow:0 3px 0 #e0e9fa}
+.yellow{background:#fff4c8;color:#925300;border:1px solid #ffe183;box-shadow:0 3px 0 #f9df84}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.97)}.round:hover,.swap:hover,nav button:not(.on):hover{color:var(--blue);background:#ecf3ff}.tile:enabled:hover{border-color:#6196ff;transform:translateY(-5px)}}
+.work{display:flex;align-items:center;flex-direction:column;gap:clamp(18px,3vh,35px);width:100%}
+.lines{font:700 min(6.2vw,9.2vh,90px)/1.24 var(--num);display:flex;flex-direction:column;gap:.12em;animation:rise .28s}
+.line{display:flex;align-items:center;gap:.22em;white-space:nowrap;animation:rise .25s}
+.line:before{content:'=';width:.65em;display:inline-block;color:#62789c}
+.line:first-child:before{visibility:hidden}
+.line .blue{color:var(--blue)}
+.line.current{color:var(--green)}
+.answer{width:2.78em;border:3px dashed #588cfb;border-radius:.22em;text-align:center;font:inherit;line-height:1.15;background:#f2f7ff;padding:0;color:var(--blue)}
+.answer::placeholder{color:#a7bfef}
+.answer.bad{border-color:#ff7449;animation:shake .32s}
+.work .primary,.challenge .primary{min-width:155px}
+.challenge{text-align:center;width:100%;display:grid;gap:18px;justify-items:center}
+.challenge h1{font:700 min(8.5vw,11vh,106px) var(--num);letter-spacing:.04em}
+.clock{display:flex;align-items:center;gap:9px;font-size:22px;color:#526a92;font-variant-numeric:tabular-nums;font-weight:bold}
+.paper{width:100%;height:clamp(230px,38vh,430px);border-radius:20px;border:2px solid #dbe7fc;background:repeating-linear-gradient(transparent 0,transparent calc(33.333% - 1px),#ccdcf7 calc(33.333% - 1px),#ccdcf7 33.333%);position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.paper span{font-size:17px;position:absolute;top:14%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:#7387ab;white-space:nowrap}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;align-items:center}
+.compare .lines{font-size:min(3.2vw,6.4vh,54px);justify-self:center}
+.score{font:700 clamp(52px,8vw,116px) var(--num);color:var(--blue)}
+@media(max-width:900px){
+.wrap{width:96%}.brand{gap:8px}.logo{width:42px}.brand small{letter-spacing:2px;font-size:12px}
+nav button{padding:0 14px;font-size:16px;height:42px}
+.tools{gap:8px}.round{width:42px;height:42px;border-radius:14px;font-size:16px}
+.steps{gap:8px}.step{font-size:14px;gap:6px}.step b{width:23px;height:23px;font-size:14px}.steps i{width:17px}
+.badge,.swap{font-size:15px}.btn{font-size:16px;padding:0 16px;height:46px}
+}
+@media(max-width:720px){
+.wrap{padding:14px 0 22px;width:95%}
+header{grid-template-columns:1fr auto;margin:0 4px 16px;row-gap:16px}
+nav{grid-row:2;grid-column:1/-1;justify-self:center;width:min(100%,460px);padding:4px;border-radius:17px}
+nav button{flex:1;font-size:16px;padding:0 4px;gap:6px;border-radius:13px}
+main{padding:0 14px;border-radius:24px}
+.bar{grid-template-columns:1fr 1fr;height:auto;row-gap:12px;padding-top:12px}
+.steps{grid-row:2;grid-column:1/-1;gap:1.5vw}.step{font-size:clamp(12px,3.4vw,16px);gap:4px}.step b{width:1.55em;height:1.55em;font-size:.94em}.steps i{width:3vw}
+.badge,.swap{font-size:14px;padding:8px;gap:5px}
+.stage{min-height:clamp(315px,48svh,520px);padding:24px 0}
+h1{font-size:clamp(20px,5.75vw,32px)}
+.problem{font-size:12.4vw;margin:clamp(45px,8vh,70px) auto clamp(36px,6vh,64px)}
+.tile{border-width:2px;height:1.56em;width:1.68em}
+.tile.long{width:2.03em}
+.op{width:1em;font-size:.62em}
+
+
+
+footer{flex-direction:column;gap:10px;padding:12px 0 18px}
+.left{gap:6px;align-self:center}.mascot{width:60px}.feedback{font-size:15px}
+.btn{font-size:16px;height:44px;border-radius:13px;padding:0 18px}.actions{gap:14px}
+.lines{font-size:7.2vw;gap:.32em}
+.work{gap:28px}
+.compare{grid-template-columns:1fr;gap:12px}.compare .lines{font-size:5.5vw}
+.challenge .paper{height:clamp(168px,28svh,290px)}.challenge h1{font-size:9.3vw}
+.clock{grid-row:2;grid-column:1/-1;justify-self:center;font-size:17px}
+}
+@media(max-height:660px) and (min-width:721px){
+.wrap{padding:10px 0 18px}header{margin-bottom:14px}.bar{height:62px}.stage{min-height:340px;padding:6px 0 14px}
+.problem{font-size:min(14vh,10vw);margin:41px auto 26px}footer{min-height:78px}.mascot{width:64px}h1{font-size:28px}
+}
+
+@media(min-width:721px){
+ .wrap{padding:clamp(10px,3vh,50px) 0 16px}
+ header{margin-bottom:clamp(16px,2.7vh,36px)}
+ .bar{height:clamp(60px,10vh,105px)}
+ .stage{min-height:clamp(326px,60vh,660px);padding:10px 0 14px}
+ footer{min-height:clamp(70px,12.6vh,140px)}
+ .mascot{width:clamp(62px,10vh,102px)}
+ .lines{font-size:min(5.5vw,7.2vh,82px)}
+ .work{gap:2vh}
+ .work .btn{height:clamp(40px,6vh,54px)}
+ .compare .lines{font-size:min(3.2vw,6.4vh,54px)}
+}
+@media(min-width:721px) and (max-height:740px){
+ .wrap{padding:9px 0 13px}header{margin-bottom:13px}
+ .stage{min-height:57vh}.problem{font-size:min(14vh,10vw);margin:7vh auto 4vh}
+ h1{font-size:min(4.8vh,38px)}.work{gap:1.6vh}.lines{font-size:min(5vw,6.65vh)}
+}
+@media(max-width:720px) and (max-height:700px){
+ .wrap{padding:8px 0 14px}header{row-gap:9px;margin-bottom:9px}
+ .stage{min-height:43svh;padding:14px 0}.problem{margin:36px auto 29px}
+ footer{padding:7px 0 12px;gap:6px}.mascot{width:48px}.btn{height:41px}
+ .challenge .paper{height:26svh}
+}
+.problem{font-size:min(8.2vw,11.8vh,103px);margin:clamp(26px,5.5vh,56px) 0 clamp(34px,6.2vh,68px)}
+.problem .tile{touch-action:none;cursor:grab;width:1.74em;height:1.38em;gap:.08em;transition:background .2s,border-color .2s,box-shadow .2s}
+.problem .tile:active{cursor:grabbing}
+.problem .tile:disabled{cursor:default}
+.problem .tile.used{box-shadow:none;border-color:transparent;background:none;color:var(--tone)}
+.used .unit,.chosen .unit{color:inherit}
+.used .unit:before{display:none}
+.problem .tile.chosen,.problem .tile.moving{transform:none;background:#edf5ff;border-color:#5288ff;box-shadow:0 6px 0 #abc9ff;color:var(--blue)}
+.problem .tile.chosen:after,.problem .tile.used:after{content:"✓";position:absolute;top:-.34em;right:-.27em;color:white;background:var(--tone,#285ff2);font:bold .31em/1.25em Arial;width:1.25em;height:1.25em;border-radius:50%;border:2px solid white}
+.dropRow{display:flex;align-items:center;justify-content:center;gap:.16em;font-size:min(6.5vw,9vh,82px);line-height:1;white-space:nowrap}
+.dropRow>span{color:#526a95;font-size:.95em}
+.leftSet{--tone:#235de4;--edge:#9ebfff;--bg:#f0f6ff}
+.rightSet{--tone:#bd5809;--edge:#ffba72;--bg:#fff6e9}
+.group{display:flex;align-items:center;color:var(--tone);gap:.12em;position:relative}
+.group:before{content:"("}.group:after{content:")"}
+.group:before,.group:after{font-size:1.2em;font-weight:500}
+.drop{display:flex;align-items:center;justify-content:center;padding:0;line-height:1;height:1.52em;width:1.7em;border-radius:.21em;font-size:1em;border:3px dashed var(--edge);background:var(--bg);color:var(--tone)}
+.drop.filled{border-style:solid;border-color:var(--tone);animation:pop .28s}
+.drop.hot,.drop.target{box-shadow:0 0 0 4px var(--bg);border-color:var(--tone);transform:translateY(-3px)}
+.drop.hot{background:var(--tone);color:white;transform:scale(1.09)}
+.drop.rejected{border-color:var(--red);background:#fff0e7;animation:shake .34s}
+.group.paired:after,.group.paired:before{font-weight:bold}
+.floater{position:fixed;z-index:10;top:0;left:0;pointer-events:none;display:grid;place-items:center;color:var(--blue);border:3px solid #5183ff;background:#eff6ff;border-radius:.22em;box-shadow:0 8px 18px #254c983b;will-change:transform}
+.line .orange{color:#bd5809}
+.answer{width:2.4em}
+.answer.second{color:#bd5809;border-color:#ffa44d;background:#fff7ef}
+.answer.bad{border-color:var(--red);background:#fff4ef}
+.challenge h1{font-size:min(7.2vw,10vh,94px);white-space:nowrap}
+.compare .lines{font-size:min(3.2vw,6.4vh,43px)}
+@media(max-width:720px){
+ .problem{font-size:9.45vw;margin:clamp(30px,5vh,54px) 0}
+ .problem .tile{width:1.69em;height:1.54em}
+ .dropRow{font-size:7.3vw;gap:.1em}
+ .drop{border-width:2px;height:1.68em;width:1.72em}
+ .lines{font-size:7vw}
+ .compare .lines{font-size:min(6.5vw,3svh)}
+ .compare .paper{height:19svh}
+ .stage:has(.compare){padding:8px 0}
+ .group{gap:.08em}
+ .challenge h1{font-size:8.2vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* Touch panel and the writing area share one row on the classroom display. */
+.board{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.2vw,40px)}
+.stage{flex:1;min-width:0}
+.keys{flex:0 0 36%;background:#edf4ff;border:2px solid #dae7fc;border-radius:24px;padding:clamp(10px,1.1vw,21px);margin:8px 0 16px;user-select:none;touch-action:manipulation}
+.padTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:11px}
+.padTabs{display:flex;align-items:center;border-radius:13px;background:#dce8fc;padding:3px;gap:2px}
+.padTabs button{color:#526b98;border-radius:10px;font-size:clamp(14px,1.26vw,23px);min-height:36px;padding:4px .87em}
+.padTabs button.active{color:var(--blue);background:white;box-shadow:0 2px 4px #7196d52b}
+.padLabel{font-weight:700;color:#476595;font-size:clamp(14px,1.23vw,21px);white-space:nowrap}
+.readout{margin-bottom:clamp(10px,1.5vh,18px);display:flex;align-items:center;gap:8px}
+.readout output{display:block;flex:1;min-width:0;overflow:auto;white-space:nowrap;background:white;border:2px solid #cfdef7;border-radius:13px;font:bold clamp(26px,2.6vw,46px)/1.52 var(--num);padding:0 12px;color:#153b82;scrollbar-width:thin;text-align:right}
+.readout output:empty:before{content:attr(data-empty);font:500 .56em "Microsoft YaHei",sans-serif;color:#6781ad;vertical-align:middle}
+.keygrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.7vw,13px);row-gap:clamp(9px,1.35vh,17px)}
+.keys .key{font:700 clamp(25px,2.35vw,44px) var(--num);color:#1b365f;border:1px solid #d4e1f7;background:white;border-radius:clamp(10px,.95vw,18px);height:clamp(50px,min(5vw,8.4vh),96px);box-shadow:0 4px 0 #ccdbf4;line-height:1;padding:0}
+.keys .key.opkey{background:#dbe8ff;color:#1e59d4;border-color:#c9dcff;box-shadow:0 4px 0 #b9cff6}
+.keys .key.special{color:#a15112;background:#fff2cf;border-color:#ffe1a0;box-shadow:0 4px 0 #f4d69a;font:700 clamp(15px,1.3vw,25px) "Microsoft YaHei",sans-serif}
+.keys .key.submit{grid-column:span 2;color:white;background:#2e65f0;border-color:#2e65f0;box-shadow:0 4px 0 #174aca;font:700 clamp(17px,1.52vw,28px) "Microsoft YaHei",sans-serif}
+.keys .key:active{box-shadow:none;transform:translateY(4px)}
+.keys .equal{height:auto;align-self:stretch;flex:0 0 17.5%}
+.keys .key svg{width:1.45em;height:1.45em;stroke-width:2}
+.keys .key:disabled{opacity:.6}
+.drop.currentBox,.answer.currentBox,.typed.currentBox{outline:4px solid #ffb62c;outline-offset:3px}
+.drop.currentBox:empty:after{content:attr(data-entry);font-size:.94em}
+.drop.hot:after{opacity:0}
+.answer,.typed{caret-color:#285ff2}
+.answer:focus:not(.currentBox),.typed:focus:not(.currentBox){outline:none}
+.answer.bad{border:3px solid #f05d4d}
+.typedRows{height:100%;display:flex;flex-direction:column;justify-content:space-around;padding:0 4%;text-align:left;gap:0}
+.eqRow{height:30%;display:flex;align-items:center;gap:.3em;font:bold min(3.6vw,6vh,60px) var(--num)}
+.typed{min-width:0;height:84%;border-radius:12px;border:none;padding:0 .25em;color:#183665;background:transparent;flex:1;font:inherit}
+.typed::placeholder{font:normal .52em "Microsoft YaHei",sans-serif;color:#879abd}
+.typedRows.review{padding:0 3%}
+.review .eqRow{font-size:min(3.1vw,48px)}
+#stage .challenge{min-width:0;grid-template-columns:minmax(0,1fr)}
+#stage .paper{min-width:0;overflow:hidden}
+@media(min-width:901px){
+ .wrap{width:min(95%,1660px)}
+ main{padding-inline:clamp(22px,2.3vw,50px)}
+ .board.withKeys .problem{font-size:min(5.65vw,10.6vh,98px);margin:clamp(24px,4.7vh,62px) 0}
+ .board.withKeys .dropRow{font-size:min(4.34vw,8.1vh,76px);gap:.11em}
+ .board.withKeys h1{font-size:min(2.3vw,4.45vh,42px);white-space:nowrap}
+ .board.withKeys .lines{font-size:min(4.22vw,7.7vh,72px)}
+ .board.withKeys .challenge h1{font-size:min(5.2vw,8.3vh,88px)}
+ .board.withKeys .work{gap:3vh}
+ .board.withKeys .paper{height:min(39vh,440px)}
+ .bar{height:clamp(60px,9.7vh,105px)}
+}
+@media(min-width:721px) and (max-width:900px) and (orientation:landscape){
+ .board{gap:8px}.board.withKeys h1{font-size:2.3vw}
+ .board.withKeys .problem{font-size:5.65vw;margin:26px 0}
+ .board.withKeys .dropRow{font-size:4.3vw}
+ .board.withKeys .lines{font-size:4vw}
+ .board.withKeys .challenge h1{font-size:5vw}
+ .keys{padding:9px;flex-basis:37%}.keys .key{height:43px}.keys .equal{height:auto}
+ .keygrid{gap:7px}.padTabs button{padding:3px .62em}
+}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .board.withKeys{flex-direction:column;gap:0}
+ .board.withKeys .stage{min-height:0;width:100%;padding:16px 0 8px}
+ .board.withKeys .problem{margin:clamp(14px,2.2vh,32px) 0 clamp(20px,3vh,36px)}
+ .board.withKeys .work{gap:12px}
+ .board.withKeys .challenge{gap:10px}
+ .board.withKeys .paper{height:20svh;min-height:140px}
+ .eqRow{font-size:min(7vw,4.8vh)}
+ .review .eqRow{font-size:6vw}
+ .keys{width:min(100%,500px);margin:10px auto 12px;padding:10px 11px 13px;border-radius:18px}
+ .padTop{margin-bottom:7px}
+ .padTabs button{min-height:30px}
+ .readout{margin-bottom:8px}
+ .readout output{font-size:23px}
+ .keys .key{height:clamp(40px,5.6svh,62px)}
+ .keys .equal{height:auto}
+ .board.withKeys .dropRow{font-size:7.1vw}
+ .board.withKeys h1{font-size:min(5vw,34px)}
+ .keygrid{row-gap:8px}
+}
+@media(min-width:901px) and (max-height:680px){
+ .keys{padding:9px 13px 14px;margin:4px 0 11px}
+ .padTop{margin-bottom:6px}.readout output{font-size:27px}
+ .keys .key{height:clamp(42px,8vh,55px)}.keys .equal{height:auto}
+}
+@media(max-width:720px){
+ .wrap:has(.withKeys){padding:8px 0 12px}
+ .wrap:has(.withKeys) header{margin-bottom:9px;row-gap:8px}
+ .board.withKeys .work{gap:7px}
+ .board.withKeys .lines{font-size:6.6vw;gap:.17em}
+ .board.withKeys .drop.currentBox{outline-offset:1px;outline-width:3px}
+ .board.withKeys .stage{padding:12px 0 6px}
+ .board.withKeys .paper{height:17svh;min-height:122px}
+ .board.withKeys+footer{padding:6px 0 11px;gap:5px}
+ .board.withKeys+footer .mascot{width:42px}
+ .board.withKeys+footer .feedback{font-size:14px}
+ .board.withKeys .keys{margin:6px 0 9px}
+ .board.withKeys .keys .key:not(.equal){height:clamp(40px,5.15svh,58px)}
+}
+@media(min-width:721px) and (max-width:900px) and (orientation:portrait){
+ .board.withKeys .problem{font-size:8vw;margin:18px 0 24px}
+ .board.withKeys .dropRow{font-size:6.25vw}
+ .board.withKeys .lines{font-size:5vw}
+}
+.problem .tile{width:2.06em;gap:.02em}
+.dropRow .drop{width:2.03em}
+.lines .answer{width:2.9em}
+.board .problem{font-size:min(7.9vw,12vh,119px)}
+.board .dropRow{font-size:min(6vw,9.5vh,91px)}
+.board .lines{font-size:min(5.9vw,7.7vh,88px)}
+.board .compare .lines{font-size:min(3vw,5.8vh,56px)}
+.board.withKeys .problem{font-size:min(4.82vw,9.6vh,85px)}
+.board.withKeys .dropRow{font-size:min(3.64vw,7.9vh,65px)}
+.board.withKeys .lines{font-size:min(3.85vw,7vh,67px)}
+.board.withKeys .challenge h1{font-size:min(4.28vw,8vh,74px)}
+@media(max-width:720px),(max-width:900px) and (orientation:portrait){
+ .board.withKeys .problem{font-size:7.7vw}
+ .board.withKeys .dropRow,.board.withKeys .lines{font-size:5.8vw}
+ .board .compare .lines{font-size:min(5.8vw,3svh)}
+ .board.withKeys .challenge h1{font-size:6.7vw}
+}
+.dual{display:inline-flex;align-items:center;justify-content:center;min-height:42px;white-space:nowrap;text-decoration:none;color:#174fcf;background:white;border:2px solid #c6dafc;font-weight:800;border-radius:14px;padding:0 .65em;font-size:clamp(15px,1.15vw,21px)}
+.dual:hover{background:#e7f2ff}
+@media(min-width:721px) and (max-width:1050px){header{grid-template-columns:auto 1fr auto;column-gap:6px}nav{justify-self:center}nav button{font-size:16px;padding-inline:9px}.tools{gap:6px}.tools .round{width:38px;height:41px}.brand b{font-size:19px}}
+@media(max-width:520px){.brand .logo,.brand small{display:none}.brand b{font-size:18px}.tools{gap:4px}.dual{padding:0 .42em;font-size:14px;min-height:38px}.tools .round{width:35px;height:37px}header{grid-template-columns:auto 1fr}}
+.tableLink{color:white;background:#225bdd;border-color:#225bdd}
+.tableLink:hover{background:#174acb}
+@media(min-width:721px) and (max-width:1280px){
+ header{grid-template-columns:auto 1fr auto;column-gap:8px}
+ nav{justify-self:center}nav button{font-size:16px;padding-inline:9px}
+ .tools{gap:5px}.tools .dual{padding-inline:.45em}.tools .round{width:38px;height:41px}
+ .brand b{font-size:19px}
+}
+@media(min-width:721px) and (max-width:870px){.brand .logo,.brand small,nav .ico{display:none}.tools .dual{font-size:14px}}
+@media(max-width:720px){.tools{flex-wrap:wrap;justify-content:flex-end}.tools .dual{font-size:14px;padding-inline:.36em}.brand .logo,.brand small{display:none}}
+@media(max-width:440px){.brand b{font-size:16px}.tools .dual{font-size:13px;min-height:32px}.tools .round{width:30px;height:32px}}
+@media(max-width:365px){header{grid-template-columns:1fr}.brand{justify-content:center}header .tools{grid-row:2;justify-content:center}header nav{grid-row:3}}
+nav .gateJump{font-weight:800;text-decoration:none;white-space:nowrap;padding-inline:.65em} @media(min-width:721px) and (max-width:1230px){nav button{padding-inline:6px!important}nav .ico{display:none}.brand .logo,.brand small{display:none}.tools{gap:4px}.tools .dual{font-size:14px;padding-inline:5px}.gateJump{font-size:14px!important}}@media(max-width:720px){nav .gateJump{font-size:14px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6-2a1.85 1.85 0 0 1 3.7 0v2-1a1.75 1.75 0 0 1 3.5 0v2a1.7 1.7 0 0 1 3.3.5v3Q22 22 16 22h-2q-3 0-5.5-3l-5-6q-1-3.5 2-2.6L8 13Z" transform="translate(-.5 -.5)"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v4q0 9-6 9T6 7zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-13v6h6"/></symbol>
+<symbol id="lamp" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4m-2-4v-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="3"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1h4m-2 8v5h4"/></symbol>
+<symbol id="erase" viewBox="0 0 24 24"><path d="m3 13 10-10 8 8-10 10H8l-5-5zm5-5 8 8m-6 5h11"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+<a class="brand" href="review.html#0-0" title="返回复习菜单" style="text-decoration:none;color:inherit">
+<svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+<rect x="3" y="6" width="50" height="50" rx="15" fill="#194dcc"/><rect x="3" y="3" width="50" height="50" rx="15" fill="#326dff"/>
+<path d="M15 28h26M28 15v26" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path d="M49 0q1 10 11 11-10 2-11 12Q47 13 37 11 47 10 49 0" stroke="white" stroke-width="2" fill="#ffcc32"/>
+</svg>
+<div><b>连加巧算</b><small>‹ 返回复习菜单</small></div>
+</a>
+<nav aria-label="训练模式">
+<button data-mode="demo" data-i="play">看一看</button><button data-mode="practice" data-i="hand" class="on">练一练</button><button data-mode="test" data-i="cup">挑战赛</button>
+<a class="dual gateJump" style="color:#1f55ce" href="exam.html#0-0" onclick="this.href='exam.html#0-'+0">独立过关</a></nav>
+<div class="tools"><a class="dual tableLink" href="coach.html#class-0">全班掌握表</a><a class="dual" href="coach.html#0" title="按学号分屏辅导">双人辅导</a><button class="round" id="sound" data-i="audio" title="关闭音效" aria-label="关闭音效"></button><button class="round" id="fullscreen" data-i="full" title="进入全屏" aria-label="进入全屏"></button></div>
+</header>
+<main>
+<div class="bar">
+<div class="badge" id="number"></div><div class="steps" id="progress"></div>
+<button id="swapBtn" class="swap" data-i="swap">换一题</button>
+</div>
+<div class="board">
+<div class="stage" id="stage"></div>
+<aside class="keys" aria-label="大屏输入键盘" hidden>
+ <div class="padTop">
+  <div class="padTabs"><button id="answerMode">填空</button><button id="draftMode">草稿</button></div>
+  <span class="padLabel"></span>
+ </div>
+ <div class="readout"><output aria-label="输入内容"></output><button class="key opkey equal" data-key="=" aria-label="等号">=</button></div>
+ <div class="keygrid"></div>
+</aside>
+</div>
+<footer>
+<div class="left">
+<svg class="mascot" viewBox="0 0 116 102" aria-hidden="true">
+<ellipse cx="57" cy="94" rx="36" ry="5" fill="#dae8ff"/>
+<g stroke="#233d70" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M39 78q-16 15 2 15h9l1-12m12-1 1 13h10q10 0-1-14" fill="#417bff"/>
+<path d="M50 12Q56 1 63 12l13 20 21 5q13 3 5 13L86 67l2 17q2 12-11 8L56 82 36 92q-13 5-11-8l2-19-16-15q-9-9 4-13l22-5Z" fill="#ffcf41"/>
+<path d="M50 17 38 35l-20 5" stroke="#fff3a8" fill="none" stroke-width="5"/>
+<path d="M33 32Q55 20 78 32l5 8q-26-9-53 1Z" fill="#4278ff"/>
+<path d="M49 29q7-2 13-1" stroke="#fff"/>
+<path d="M25 66Q12 78 7 63q-1-4 4-4-3-6 4-7 5-1 9 9" fill="white"/>
+<g transform="rotate(24 94 61)">
+<path d="M88 50 95 35l7 15v37q0 6-7 6t-7-6Z" fill="#ff9753"/>
+<path d="M88 50h14l-7-15z" fill="#ffe6bd"/><path d="m95 35-3 7h6Z" fill="#203762"/>
+<path d="M88 81h14v6q0 6-7 6t-7-6Z" fill="#fc8e98"/><path d="M93 55v20" stroke="#ffdd6d"/>
+</g>
+<path d="M85 62q6-9 14-3 5 4 0 7 1 8-7 8-10 0-7-12Z" fill="white"/>
+<path d="M51 61q7 4 14-1-1 13-8 11-5-1-6-10Z" fill="#ff7665" stroke-width="2.5"/>
+</g>
+<g fill="#233d70"><ellipse cx="42" cy="52" rx="3.6" ry="6"/><ellipse cx="72" cy="52" rx="3.6" ry="6"/></g>
+<g fill="#ff9563"><ellipse cx="35" cy="60" rx="6" ry="3.5"/><ellipse cx="78" cy="60" rx="6" ry="3.5"/></g>
+<path d="M98 5q1 10 10 11-9 1-10 10-1-9-10-10 9-1 10-11" fill="#ffb822"/><path d="m11 26 8 2m-1-14 6 7" stroke="#5788ff" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<div id="feedback" class="feedback" role="status"></div>
+</div>
+<div class="actions" id="actions"></div>
+</footer></main></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const icon=s=>'<svg class="ico" aria-hidden="true"><use href="#'+s+'"/></svg>';
+all('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
+const stage=$('#stage'),progress=$('#progress'),actions=$('#actions'),swap=$('#swapBtn');
+let mode='practice',nums=[238,346,162,254],count=1,phase='',timers=[],sound=true,ctx,clockId,review=[],missed=[],round=1,limit=5,started,spent=0,ink=null;
+let placed=[],selected=-1,drag=null;
+const rand=n=>Math.floor(Math.random()*n);
+const pairs=[[8,2],[4,6],[5,5],[7,3],[9,1]];
+let bag=[2,3,4];
+const sumKey=a=>a.slice().sort((x,y)=>x-y).join(',');
+const seenSums=new Set([sumKey(nums)]);
+function generate(){
+ function take(except){
+  if(!bag.length)bag=[0,1,2,3,4];
+  const options=bag.filter(k=>k!==except),k=options[rand(options.length)];
+  bag.splice(bag.indexOf(k),1);return k;
+ }
+ function make(k){
+  let [a,b]=pairs[k];if(rand(2))[a,b]=[b,a];
+  // Three digits in each addend. Mix whole hundreds and whole tens.
+  const target=rand(2)?(4+rand(12))*100:(31+rand(135))*10;
+  const lo=Math.max(10,target/10-100),hi=Math.min(99,target/10-11);
+  let x;
+  do x=(lo+rand(hi-lo+1))*10+a;while(2*x===target);
+  return [x,target-x];
+ }
+ const one=take(),two=take(one);
+ let out;
+ do{
+  const [a,b]=make(one),[c,d]=make(two);
+  out=rand(2)?[a,c,b,d]:[a,c,d,b];
+ }while(seenSums.has(sumKey(out)));
+ seenSums.add(sumKey(out));return out;
+}
+const fits=(i,j)=>nums[i]%10+nums[j]%10===10;
+function order(){
+ const mate=nums.findIndex((v,i)=>i>0&&fits(0,i));
+ return [0,mate,...[1,2,3].filter(i=>i!==mate)];
+}
+function ordered(){
+ const indices=mode!=='test'&&placed.length===4&&!placed.includes(null)?placed:order();
+ return indices.map(i=>nums[i]);
+}
+function sums(){const [a,b,c,d]=ordered();return [a+b,c+d]}
+const total=()=>nums.reduce((a,b)=>a+b,0);
+function later(t,fn){timers.push(setTimeout(fn,t))}
+function stop(){hidePad();cancelDrag();all('.floater').forEach(el=>el.remove());timers.forEach(clearTimeout);timers=[];clearInterval(clockId)}
+function audioOn(){if(!sound||!window.AudioContext)return;try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}catch{}}
+function ding(...tones){
+ if(!sound||!ctx)return;
+ tones.forEach((hz,i)=>{const osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.105*i;
+ osc.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.072,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+ osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(t+.24)})
+}
+document.addEventListener('pointerdown',audioOn,{passive:true});
+document.addEventListener('keydown',audioOn);
+function tool(el,name,label){el.title=label;el.setAttribute('aria-label',label);el.innerHTML=icon(name)}
+$('#sound').onclick=function(){sound=!sound;tool(this,sound?'audio':'mute',sound?'关闭音效':'开启音效');if(sound){audioOn();ding(660)}};
+$('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('浏览器暂不支持全屏。')}};
+document.onfullscreenchange=()=>tool($('#fullscreen'),document.fullscreenElement?'exit':'full',document.fullscreenElement?'退出全屏':'进入全屏');
+function say(msg,state=''){const f=$('#feedback');f.textContent=msg;f.className='feedback '+state}
+function act(label,i,fn,style='soft'){
+ const b=document.createElement('button');b.className='btn '+style;b.innerHTML=(i?icon(i):'')+label;b.onclick=fn;actions.append(b);return b;
+}
+function step(n){
+ progress.innerHTML=['认连加','看尾数','凑整十','算结果'].map((s,i)=>
+ (i?'<i class="'+(i<n?'past':'')+'"></i>':'')+'<div class="step '+(i+1<n?'past':i+1===n?'current':'')+'"><b>'+(i+1<n?icon('tick'):i+1)+'</b>'+s+'</div>').join('');
+}
+// The keypad writes to the selected blank or line. Scratch work never supplies an answer.
+const pad=$('.keys'),board=$('.board'),padLabel=$('.padLabel'),display=$('.readout output');
+let focusBox=0,partial='',draft='',drafting=false,handwriting=false;
+const backIcon='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11q2 0 2 2v10q0 2-2 2H9l-7-7zM12 9l6 6m0-6-6 6"/></svg>';
+for(const key of ['1','2','3','+','−','4','5','6','×','÷','7','8','9','(',')','清空','0','退格','确定']){
+ const b=document.createElement('button');
+ b.dataset.key=key;b.className='key '+(key==='确定'?'submit':key==='清空'||key==='退格'?'special':/\d/.test(key)?'':'opkey');
+ b.innerHTML=key==='退格'?backIcon:key;b.setAttribute('aria-label',key);
+ $('.keygrid').append(b);
+}
+const keypadOK=$('.submit'),isPair=()=>phase==='intro'||phase==='pair';
+const padFields=()=>phase==='write'?all('.typed'):all('.answer');
+function hidePad(){
+ pad.hidden=true;board.classList.remove('withKeys');drafting=false;partial='';
+}
+function openPad(reset=false){
+ if(mode==='demo')return;
+ if(reset)draft='';
+ partial='';focusBox=0;drafting=false;pad.hidden=false;board.classList.add('withKeys');
+ $('#answerMode').textContent=phase==='write'?'列式':'填空';
+ syncPad();
+}
+function readPad(){
+ if(drafting)return draft;
+ if(isPair())return partial;
+ return padFields()[focusBox]?.value||'';
+}
+function syncPad(){
+ if(pad.hidden)return;
+ const busy=phase==='match',writing=phase==='write',pair=isPair();
+ $('#answerMode').classList.toggle('active',!drafting);$('#draftMode').classList.toggle('active',drafting);
+ all('.keys button').forEach(b=>b.disabled=busy);
+ all('.drop,.answer,.typed').forEach((el,i)=>{
+  el.classList.toggle('currentBox',!drafting&&!busy&&i===focusBox);
+  if(el.classList.contains('drop'))el.dataset.entry=i===focusBox?partial:'';
+ });
+ const label=writing?'第 '+(focusBox+1)+' 行':pair?'第 '+(focusBox+1)+' 格':phase==='sub'?(focusBox?'右边的和':'左边的和'):'最后结果';
+ padLabel.textContent=busy?'配对完成':drafting?'自由列式':label;
+ display.dataset.empty=busy?'两组都对了':drafting?'在这里列算式':writing?'输入这一步的算式':pair?'输入一个加数':'输入数字';
+ display.textContent=readPad();display.scrollLeft=display.scrollWidth;
+ keypadOK.textContent=busy?'已配对':drafting?'返回':writing?(focusBox<2?'下一行':'核对答案'):phase==='sub'&&focusBox===0&&!padFields()[1]?.value?'下一格':'确定';
+ keypadOK.setAttribute('aria-label',keypadOK.textContent);
+}
+function chooseField(i){
+ focusBox=i;drafting=false;partial='';syncPad();
+ const focused=document.activeElement;
+ if(focused.matches('.answer,.typed')&&padFields()[i]&&focused!==padFields()[i])padFields()[i].focus({preventScroll:true});
+}
+$('#answerMode').onclick=()=>{drafting=false;syncPad()};
+$('#draftMode').onclick=()=>{drafting=true;syncPad()};
+function padConfirm(){
+ if(drafting){drafting=false;syncPad();return}
+ if(isPair()){
+  if(!partial){say('先输入一个加数。');return}
+  const id=nums.indexOf(Number(partial));
+  if(id<0||placed.includes(id)){
+   say(id<0?'请填上面算式中的一个数。':'这个数已经用过了，换一个。','err');ding(220);partial='';syncPad();return;
+  }
+  const k=focusBox;partial='';place(id,k);syncPad();return;
+ }
+ if(phase==='write'){
+  if(focusBox<2)chooseField(focusBox+1);else checkTest();
+  return;
+ }
+ if(phase==='sub'&&focusBox===0&&padFields()[0].value&&!padFields()[1].value){chooseField(1);return}
+ if(phase==='sub'||phase==='total')submitWork();
+}
+function pressKey(key){
+ if(pad.hidden||phase==='match')return;
+ if(phase==='intro')tail();
+ if(key==='确定'){padConfirm();return}
+ const erase=key==='清空'||key==='退格';
+ if(!drafting&&phase!=='write'&&!erase&&!/^[0-9]$/.test(key)){
+  if(!draft)draft=readPad();
+  drafting=true;
+ }
+ let current=readPad();
+ const input=padFields()[focusBox];
+ if(!drafting&&input?.classList.contains('bad')&&!erase)current='';
+ let value=key==='清空'?'':key==='退格'?current.slice(0,-1):current+key;
+ const limit=drafting?60:phase==='write'?32:isPair()?3:4;
+ if(value.length>limit){say('已经填满了，可用退格键修改。');return}
+ if(drafting)draft=value;
+ else if(isPair()){partial=value;selected=-1;refresh()}
+ else if(input){
+  input.value=value;input.classList.remove('bad');input.scrollLeft=input.scrollWidth;
+ }
+ syncPad();
+}
+pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+pad.addEventListener('click',e=>{const btn=e.target.closest('[data-key]');if(btn)pressKey(btn.dataset.key)});
+function bindFields(){
+ padFields().forEach((el,i)=>{
+  el.setAttribute('inputmode','none');
+  el.onfocus=el.onclick=()=>chooseField(i);
+  el.oninput=()=>{
+   el.value=el.value.replace(/[０-９]/g,s=>s.charCodeAt(0)-65296).replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−').replace(phase==='write'?/[^0-9+−×÷()=]/g:/\D/g,'');
+   el.classList.remove('bad');chooseField(i);
+  };
+  el.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();padConfirm();if(!pad.hidden&&!drafting)padFields()[focusBox]?.focus({preventScroll:true})}
+  };
+ });
+}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||pad.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(!drafting&&e.target.matches('input'))return;
+ const key=({'*':'×','/':'÷','-':'−',Backspace:'退格',Delete:'清空',Enter:'确定'})[e.key]||e.key;
+ if(key==='确定'&&e.target.matches('button'))return;
+ if(/^[0-9+−×÷()=]$/.test(key)||['确定','退格','清空'].includes(key)){e.preventDefault();pressKey(key)}
+});
+let submitWork;
+function navigate(m){
+ mode=m;stop();all('nav button').forEach(b=>{let on=b.dataset.mode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ swap.hidden=false;swap.innerHTML=icon('swap')+'换一题';swap.onclick=next;
+ progress.className='steps';
+ if(mode==='test'){startTest();return}
+ run();
+}
+all('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.mode));
+function next(){count++;nums=generate();run()}
+function run(){
+ stop();phase='intro';selected=-1;placed=[null,null,null,null];step(1);
+ $('#number').textContent='第 '+String(count).padStart(2,'0')+' 题';
+ const source=nums.map((n,i)=>'<button class="tile" data-id="'+i+'" aria-label="'+n+'，尾数'+n%10+'"><span>'+Math.floor(n/10)+'</span><span class="unit">'+n%10+'</span></button>').join('<span class="op">+</span>');
+ const group=(name)=>'<div class="group '+name+'"><button class="drop"></button>+<button class="drop"></button></div>';
+ stage.innerHTML='<h1>看加号，认出<em>连加</em></h1><div class="problem light math">'+source+'</div><div class="dropRow math"><span>=</span>'+group('leftSet')+'<span>+</span>'+group('rightSet')+'</div>';
+ actions.innerHTML='';act('重来','repeat',run);
+ if(mode==='practice'){
+  act('提示','lamp',hint,'yellow');
+  all('.tile').forEach((tile,i)=>{
+   tile.onpointerdown=e=>beginDrag(e,i);
+   tile.onpointermove=moveDrag;
+   tile.onpointerup=endDrag;
+   tile.onpointercancel=tile.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancelDrag()};
+   tile.onclick=e=>{if(e.detail===0)selectTile(i)};
+   tile.oncontextmenu=e=>e.preventDefault();
+  });
+  all('.drop').forEach((box,k)=>box.onclick=()=>boxClick(k));
+ }else act('自己练','hand',()=>navigate('practice'),'primary');
+ refresh();openPad(true);say('三个加号，四个数连加！');
+ later(1350,tail);
+}
+function tail(){
+ if(phase!=='intro')return;
+ phase='pair';step(2);$('.problem').className='problem math tail';
+ $('h1').innerHTML=mode==='demo'?'看尾数，<em>两两凑十</em>':'把四个数拖到下一行，<em>两两凑十</em>';
+ say('看尾数，把凑十的两个数拖进同一个括号。');
+ if(mode==='demo')later(550,()=>demoDrag(0));
+}
+function refresh(){
+ all('.tile').forEach((t,i)=>{
+  const k=placed.indexOf(i);
+  t.className='tile'+(k>=0?' used '+(k<2?'leftSet':'rightSet'):'')+(i===selected?' chosen':'');
+  t.disabled=k>=0||mode==='demo'||phase==='match';
+  t.setAttribute('aria-pressed',String(i===selected));
+ });
+ all('.drop').forEach((el,k)=>{
+  const i=placed[k];el.className='drop'+(i!==null?' filled':'');
+  el.textContent=i===null?'':nums[i];el.disabled=mode==='demo'||phase==='match';
+  el.setAttribute('aria-label',(k<2?'左':'右')+'括号第 '+(1+k%2)+' 格'+(i===null?'，空':'，'+nums[i]+'，点击取回'));
+ });
+ all('.group').forEach((el,g)=>el.classList.toggle('paired',placed[g*2]!==null&&placed[g*2+1]!==null));
+}
+function selectTile(i){
+ if(phase==='intro')tail();
+ if(phase!=='pair'||placed.includes(i))return;
+ selected=selected===i?-1:i;refresh();
+ say(selected<0?'把凑十的两个数拖进同一个括号。':'选好了 '+nums[i]+'，再点下面的空格。');
+}
+function boxClick(k){
+ if(phase==='intro')tail();
+ if(phase!=='pair')return;
+ chooseField(k);
+ if(placed[k]!==null){placed[k]=null;selected=-1;refresh();say('取回了，重新拖一次。');return}
+ if(selected>=0)place(selected,k);else say('拖入一个数，或用键盘输入后按确定。');
+}
+function place(i,k){
+ if(phase!=='pair'||placed.includes(i)||placed[k]!==null)return;
+ const partner=placed[k^1],other=placed.findIndex((j,l)=>j!==null&&l!==k&&fits(i,j));
+ selected=-1;
+ if(partner!==null&&!fits(i,partner)||other>=0&&other!==(k^1)){
+  refresh();const slot=all('.drop')[k];slot.classList.add('rejected');
+  later(460,()=>slot.classList.remove('rejected'));
+  say(partner!==null?nums[partner]%10+' ＋ '+nums[i]%10+' ＝ '+(nums[partner]%10+nums[i]%10)+'，没凑成 10，再试试！':nums[i]+' 要和 '+nums[placed[other]]+' 放在同一个括号里。','err');
+  ding(220);return;
+ }
+ placed[k]=i;refresh();
+ if(mode==='practice')chooseField(Math.max(0,placed.indexOf(null)));
+ if(partner!==null){
+  say(nums[partner]%10+' ＋ '+nums[i]%10+' ＝ 10，配对成功！','ok');ding(659,880);
+ }else{say('尾数 '+nums[i]%10+' 和几凑成 10？');ding(523)}
+ if(!placed.includes(null)){
+  phase='match';step(3);refresh();syncPad();$('h1').innerHTML='两组都对了，<em>先算括号里</em>';
+  say('两组都凑成了整十数！','ok');later(1250,()=>work(3));
+ }
+}
+function floater(i){
+ const t=all('.tile')[i].getBoundingClientRect(),el=document.createElement('div');
+ el.className='floater math';el.textContent=nums[i];el.setAttribute('aria-hidden','true');
+ el.style.cssText='width:'+t.width+'px;height:'+t.height+'px;font-size:'+getComputedStyle($('.problem')).fontSize+';';
+ document.body.append(el);return {el,w:t.width,h:t.height,x:t.x,y:t.y};
+}
+function beginDrag(e,i){
+ if(drag||!e.isPrimary||e.button!==0)return;
+ if(phase==='intro')tail();
+ if(phase!=='pair'||placed.includes(i))return;
+ e.currentTarget.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,i,x:e.clientX,y:e.clientY,active:false};
+}
+function targetAt(x,y){
+ let best=-1,distance=Infinity;
+ all('.drop').forEach((el,k)=>{
+  if(placed[k]!==null)return;
+  const r=el.getBoundingClientRect(),dx=Math.abs(x-r.x-r.width/2),dy=Math.abs(y-r.y-r.height/2);
+  if(dx<=r.width*.66&&dy<=r.height*.76&&dx+dy<distance){distance=dx+dy;best=k}
+ });
+ return best;
+}
+function moveDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.active){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+  selected=-1;refresh();drag.active=true;drag.copy=floater(drag.i);partial='';drafting=false;syncPad();
+  all('.tile')[drag.i].classList.add('moving');
+ }
+ const {el,w,h}=drag.copy;
+ el.style.transform='translate('+(e.clientX-w/2)+'px,'+(e.clientY-h/2)+'px) scale(.76) rotate(-3deg)';
+ const k=targetAt(e.clientX,e.clientY);
+ all('.drop').forEach((b,n)=>b.classList.toggle('hot',n===k));
+}
+function cancelDrag(){
+ if(!drag)return;
+ drag.copy?.el.remove();drag=null;
+ all('.moving,.hot').forEach(el=>el.classList.remove('moving','hot'));
+}
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const {i,active}=drag,k=targetAt(e.clientX,e.clientY);
+ cancelDrag();
+ if(!active)selectTile(i);
+ else if(k>=0)place(i,k);
+ else say('拖到下面的空格里再松手。');
+}
+function demoDrag(k){
+ const i=order()[k],box=all('.drop')[k],r=box.getBoundingClientRect();
+ const {el,x,y,w,h}=floater(i);
+ const dx=r.x+(r.width-w)/2,dy=r.y+(r.height-h)/2;
+ box.classList.add('hot');
+ el.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.75)'}],{duration:600,easing:'ease-in-out',fill:'forwards'});
+ later(610,()=>{el.remove();place(i,k);if(k<3)later(k===1?620:300,()=>demoDrag(k+1))});
+}
+function lines(n){
+ const [a,b,c,d]=ordered(),[u,v]=sums(),demo=mode==='demo';
+ const box=(idx,label)=>'<input class="answer '+(idx===1?'second':'')+'" aria-label="'+label+'" placeholder="?" inputmode="none" type="text" maxlength="4" autocomplete="off">';
+ const rows=[nums.join(' + '),'<span class="blue">('+a+' + '+b+')</span> + <span class="orange">('+c+' + '+d+')</span>',
+ n===3&&!demo?box(0,'左边的和')+' + '+box(1,'右边的和'):'<span class="blue">'+u+'</span> + <span class="orange">'+v+'</span>',
+ n===4&&phase==='total'&&!demo?box(0,'最后的结果'):total()];
+ return '<div class="lines">'+rows.slice(0,n).map((s,i)=>'<div class="line '+(i===3?'current':'')+'">'+s+'</div>').join('')+'</div>';
+}
+function work(n){
+ phase=n===3?'sub':'total';step(n);
+ const demo=mode==='demo',[a,b,c,d]=ordered(),[u,v]=sums();
+ stage.innerHTML='<div class="work"><h1>'+(n===3?(demo?'两组分别凑整':'填出两个<em>整十数</em>'):'两个数相加，算出<em>结果</em>')+'</h1>'+lines(n)+'</div>';
+ if(demo){say(n===3?a+' ＋ '+b+' ＝ '+u+'，'+c+' ＋ '+d+' ＝ '+v+'。':'连加看尾数，两两凑整！');later(n===3?1580:880,()=>n===3?work(4):finish());return}
+ say(n===3?'左边算蓝色这组，右边算橙色这组。':'最后一步，把两个和相加！');
+ actions.innerHTML='';act('重来','repeat',run);act('提示','lamp',hint,'yellow');
+ bindFields();openPad();
+ const inputs=all('.answer'),targets=n===3?[u,v]:[total()];
+ submitWork=()=>{
+  const idx=inputs.findIndex((el,i)=>!el.value||Number(el.value)!==targets[i]);
+  if(idx>=0){
+   const input=inputs[idx];chooseField(idx);if(!input.value){say('先把空格填完整。');return}input.classList.add('bad');input.focus();input.select();
+   say('再算一次，'+(n===3?(idx===0?a+' ＋ '+b:c+' ＋ '+d):u+' ＋ '+v)+' 等于多少？','err');ding(220);return;
+  }
+  if(n===3){ding(784);work(4)}else finish();
+ };
+ if(matchMedia('(pointer:fine)').matches)inputs[0].focus({preventScroll:true});
+}
+function finish(){
+ hidePad();phase='done';step(5);ding(659,830,988);
+ stage.innerHTML='<div class="work"><h1 class="green">'+(mode==='demo'?'你也来试试！':'算对啦！')+'</h1>'+lines(4)+'</div>';
+ say('连加看尾数，两两凑整！','ok');actions.innerHTML='';
+ act('再看一遍','repeat',()=>navigate('demo'));
+ if(mode==='demo')act('自己练','hand',()=>navigate('practice'),'primary');
+ else act('下一题','arrow',next,'primary');
+}
+function hint(){
+ if(phase==='intro')tail();
+ if(phase==='pair'){
+  refresh();
+  const open=placed.findIndex((j,k)=>j!==null&&placed[k^1]===null);
+  let src,dest;
+  if(open>=0){
+   src=nums.findIndex((v,i)=>!placed.includes(i)&&fits(placed[open],i));dest=open^1;
+   say(nums[placed[open]]%10+' 和 '+nums[src]%10+' 凑十，把 '+nums[src]+' 拖到闪亮的空格。');
+  }else{
+   src=selected>=0?selected:nums.findIndex((v,i)=>!placed.includes(i));dest=placed.indexOf(null);
+   say('先拖 '+nums[src]+'，再找尾数是 '+(10-nums[src]%10)+' 的数。');
+  }
+  all('.tile')[src].classList.add('hint');all('.drop')[dest].classList.add('target');
+ }else if(phase==='sub'){
+  const [a,b,c,d]=ordered(),right=Number($('.answer').value)===a+b;
+  const x=right?c:a,y=right?d:b;
+  say((right?'右边':'左边')+'先算 '+(x-x%10)+' ＋ '+(y-y%10)+'，再加 10。');
+ }else if(phase==='total'){
+  const [u,v]=sums();say(u+' 是 '+u/10+' 个十，'+v+' 是 '+v/10+' 个十。');
+ }
+}
+function startTest(list=[]){
+ review=list.slice();round=1;limit=review.length||5;missed=[];spent=0;count++;
+ testQuestion();
+}
+function timeText(ms){const t=Math.floor(ms/1000);return [Math.floor(t/60),t%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function testQuestion(){
+ stop();phase='write';nums=review.length?review[round-1]:generate();
+ $('#number').textContent='第 '+round+' / '+limit+' 题';
+ progress.className='clock';progress.innerHTML=icon('time')+'<span></span>';
+ started=Date.now();const tick=()=>progress.lastElementChild.textContent=timeText(spent+Date.now()-started);
+ tick();clockId=setInterval(tick,300);
+ swap.innerHTML=icon('repeat')+'重新挑战';swap.onclick=()=>startTest();
+ stage.innerHTML='<div class="challenge"><h1>'+nums.join(' + ')+'</h1><div class="paper"><span>在这里写脱式，或写在练习本上</span><canvas aria-label="脱式书写区"></canvas></div></div>';
+ const rows=document.createElement('div');rows.className='typedRows';
+ rows.innerHTML=[1,2,3].map(n=>'<label class="eqRow">=<input type="text" class="typed" aria-label="第 '+n+' 行算式" inputmode="none" maxlength="32" autocomplete="off"></label>').join('');
+ $('.paper').append(rows);initInk();bindFields();draft='';showWriting();
+}
+function showWriting(){
+ const rows=$('.typedRows'),canvas=$('canvas');
+ rows.hidden=handwriting;canvas.hidden=!handwriting;
+ $('.paper span').hidden=!handwriting||ink.paths.length>0;
+ actions.innerHTML='';
+ if(handwriting){
+  hidePad();paint();say('在横线上写脱式，再核对答案。');
+  act('清空','erase',()=>{ink.paths=[];paint();$('.paper span').hidden=false});
+ }else{
+  openPad();say('逐行输入算式，再核对答案。');
+ }
+ act(handwriting?'用键盘':'手写','hand',()=>{handwriting=!handwriting;showWriting()});
+ act('核对答案','tick',checkTest,'primary');
+}
+function initInk(){
+ const canvas=$('canvas');ink={canvas,paths:[]};paint();
+ const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height]};
+ let id=null;
+ canvas.onpointerdown=e=>{if(id!==null||phase!=='write')return;id=e.pointerId;canvas.setPointerCapture(id);ink.paths.push([point(e)]);$('.paper span').hidden=true;paint()};
+ canvas.onpointermove=e=>{if(id===e.pointerId&&phase==='write'){ink.paths.at(-1).push(point(e));paint()}};
+ canvas.onlostpointercapture=()=>id=null;
+}
+function paint(){
+ if(!ink||!ink.canvas.isConnected)return;
+ const c=ink.canvas,w=c.clientWidth,h=c.clientHeight,s=Math.min(2,devicePixelRatio);
+ if(c.width!==Math.round(w*s)||c.height!==Math.round(h*s)){c.width=Math.round(w*s);c.height=Math.round(h*s)}
+ const g=c.getContext('2d');g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,w,h);g.lineWidth=3;g.strokeStyle='#173873';g.lineCap=g.lineJoin='round';
+ for(const path of ink.paths){g.beginPath();g.moveTo(path[0][0]*w,path[0][1]*h);for(const [x,y] of path)g.lineTo(x*w,y*h);g.stroke()}
+}
+function padFieldsForReview(){
+ const rows=$('.typedRows'),fields=all('.typed');
+ if(!fields.some(el=>el.value))return false;
+ rows.classList.add('review');
+ fields.forEach(el=>{el.readOnly=true;el.classList.remove('currentBox');el.onclick=el.onfocus=el.onkeydown=null;el.scrollLeft=0});
+ return true;
+}
+function checkTest(){
+ hidePad();phase='check';spent+=Date.now()-started;clearInterval(clockId);progress.lastElementChild.textContent=timeText(spent);
+ const paper=$('.paper');paper.querySelector('span').hidden=true;
+ const showAnswer=handwriting?ink.paths.length:padFieldsForReview();
+ if(showAnswer){const compare=document.createElement('div');compare.className='compare';compare.append(paper);compare.insertAdjacentHTML('beforeend',lines(4));stage.replaceChildren(compare);paint()}
+ else stage.innerHTML='<div class="work"><h1>对照你的写法</h1>'+lines(4)+'</div>';
+ say('对一对，先凑整了吗？结果对吗？');actions.innerHTML='';
+ act('还要练','repeat',()=>mark(false));act('写对了','tick',()=>mark(true),'primary');
+}
+function mark(ok){
+ if(!ok)missed.push(nums.slice());else ding(659,880);
+ if(round<limit){round++;count++;testQuestion();return}
+ phase='score';swap.hidden=true;progress.textContent='用时 '+timeText(spent);
+ stage.innerHTML='<div class="work"><h1>本轮完成</h1><div class="score">'+(limit-missed.length)+' / '+limit+'</div><strong>自评写对的题数</strong></div>';
+ say(missed.length?'再练练刚才没把握的题。':'全部过关！','ok');actions.innerHTML='';
+ if(missed.length)act('重练错题','repeat',()=>startTest(missed));act('再来 5 题','arrow',()=>startTest(),'primary');
+}
+window.addEventListener('resize',()=>{paint()});
+navigate('practice');
+</script>
+</body>
+</html>

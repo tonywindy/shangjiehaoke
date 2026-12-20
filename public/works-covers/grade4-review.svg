@@ -1,0 +1,34 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title">
+ <title id="title">四上数学 · 期末复习</title>
+ <defs>
+  <linearGradient id="bg" x2=".92" y2="1"><stop stop-color="#2258df"/><stop offset="1" stop-color="#113baf"/></linearGradient>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0h48" stroke="#a3dfff" stroke-width="2" fill="none" opacity=".21"/></pattern>
+  <g id="unit" stroke="#2654b1" stroke-width="4" stroke-linejoin="round">
+   <path fill="#80e9df" d="m0 0 63 31v74L0 74z"/><path d="M63 31 126 0v74l-63 31z" fill="#28baa9"/><path fill="#e0fff6" d="M0 0 63-31l63 31-63 31z"/>
+  </g>
+  <path id="mark" d="M0-142v21" stroke="#a66810" stroke-width="5" stroke-linecap="round"/>
+ </defs>
+ <path fill="url(#bg)" d="M0 0h960v600H0z"/><path fill="url(#grid)" d="M0 0h960v600H0z"/>
+ <path d="M541 0q-29 124 128 162t155 233q-10 152 136 163V0" fill="#679eff" opacity=".2"/>
+ <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="900">
+  <g transform="rotate(-3 249 297)">
+   <text x="60" y="245" fill="#fff" font-size="110" letter-spacing="3">四上数学</text>
+   <path d="M67 387Q255 347 501 384" fill="none" stroke="#1033a0" stroke-width="33" stroke-linecap="round"/>
+   <text x="60" y="388" font-size="110" letter-spacing="3" fill="#ffe074">期末复习</text>
+   <path d="M81 421q211-25 399 1" fill="none" stroke="#ffd355" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <text x="82" y="508" fill="#e4f5ff" font-size="36" letter-spacing="6">互动练习 · 双人对战</text>
+ </g>
+ <g transform="translate(731 238) rotate(13)">
+  <path d="M-164 12a164 164 0 0 1 328 0Z" fill="#ec9c32" stroke="#153eae" stroke-width="6"/>
+  <path d="M-164 0a164 164 0 0 1 328 0Z" fill="#ffda62" stroke="#fff2bd" stroke-width="7"/>
+  <path d="M-84-23a87 87 0 0 1 168 0Z" fill="#3262d1" stroke="#e79e29" stroke-width="6"/>
+  <use href="#mark"/><use href="#mark" transform="rotate(15)"/><use href="#mark" transform="rotate(30)"/><use href="#mark" transform="rotate(45)"/><use href="#mark" transform="rotate(60)"/><use href="#mark" transform="rotate(75)"/><use href="#mark" transform="rotate(-15)"/><use href="#mark" transform="rotate(-30)"/><use href="#mark" transform="rotate(-45)"/><use href="#mark" transform="rotate(-60)"/><use href="#mark" transform="rotate(-75)"/>
+ </g>
+ <g transform="translate(593 413)"><use href="#unit"/><use href="#unit" x="126"/><use href="#unit" x="63" y="31"/><use href="#unit" x="63" y="-43"/></g>
+ <g fill="none" stroke-linecap="round" stroke-width="14">
+  <path d="M104 65v51M79 90h50" stroke="#81f2e7"/><path d="m858 332 36 36m0-36-36 36" stroke="#fca187"/>
+  <path d="M523 80h48" stroke="#fff"/>
+ </g>
+ <g fill="#fff"><circle cx="547" cy="56" r="8"/><circle cx="547" cy="103" r="8"/><path d="M567 262q5 35 32 39-27 4-32 39-4-35-32-39 28-4 32-39M891 58q4 26 24 30-20 3-24 30-3-27-24-30 21-4 24-30"/></g>
+</svg>

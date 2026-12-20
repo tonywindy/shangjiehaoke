@@ -1,0 +1,30 @@
+﻿#matrix[open]{gap:.59em}
+#blocks{display:flex;gap:.45em;flex-wrap:wrap}
+#blocks button{background:#fff;color:#446188;padding:.48em 1.05em;border:1px solid #d9e5fa}
+#blocks [aria-pressed=true]{background:#225ce5;color:white;border-color:#225ce5}
+#blocks [data-block="1"][aria-pressed=true]{background:#00776a;border-color:#00776a}
+#blocks [data-block="2"][aria-pressed=true]{background:#7342c0;border-color:#7342c0}
+#blocks [data-block="3"][aria-pressed=true]{background:#a64c12;border-color:#a64c12}
+#matrix #classControls{flex-wrap:wrap;gap:.54em}
+#classControls .row{gap:.48em;flex-wrap:wrap}
+#classControls select{max-width:12em}
+#sheetArea .colHead{white-space:normal;line-height:1.22;min-height:4.18em;padding:.43em .35em}
+#sheetArea thead th{vertical-align:middle;background:#f2f6fc}
+#sheetArea .fraction{display:inline-flex;align-items:baseline;justify-content:center;gap:.25em;color:#1951c6;font-size:1.1em;min-width:4.3em;border-radius:.56em;background:#edf4ff;padding:.15em .55em;position:relative}
+#sheetArea .fraction.empty{color:#748bac;background:#edf2f8}
+#sheetArea .fraction.allDone{color:#007859;background:#e0f8ed}
+#sheetArea .fraction small{color:inherit}
+#sheetArea .fraction i{width:.5em;height:.5em;background:#ed6649;border-radius:50%;position:absolute;right:-.12em;top:-.1em}
+.miniPack{padding:.76em .32em;border-bottom:1px solid #dce7f6}
+.miniPack summary{cursor:pointer;color:#2c4c7e}
+.miniPack .again{color:#b03714}
+.miniPack[open] summary{margin-bottom:.72em}
+.topicList{gap:.55em}
+.topicList button{white-space:normal;min-height:3.4em}
+.browse{display:flex;flex-wrap:wrap;gap:.37em;margin:.7em 0}
+.browse button{font-size:.83em;padding:.42em .7em}
+.browse .active{background:var(--blue);color:white}
+@media(max-width:1020px){#matrix #legend{font-size:.88em}#blocks button{padding:.38em .57em}#matrix .sheetHeader button{padding:.38em .58em}}
+@media(max-width:580px){#matrix .sheetHeader button,#blocks button,#classControls button,#classControls select{font-size:.9em}#matrix .sheetHeader h2{display:none}#matrix .sheetHeader .row{gap:.4em}#matrix #legend{display:none}#classSummary{padding:.16em}#classSummary label{font-size:.8em}#matrix .sheetEnd span:last-child{display:none}}
+.readyMark{background:#eee6ff!important;color:#6436bd!important}
+#matrix .legendItem{white-space:nowrap}

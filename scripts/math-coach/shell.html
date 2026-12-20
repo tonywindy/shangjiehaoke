@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双人辅导 · 四上复习</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f59;--muted:#546d91;--blue:#2459e1;--tint:#edf4ff;--border:#cfdef8;--sz:clamp(15px,min(1.29vw,2.18vh),26px);font:700 var(--sz)/1.4 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:#edf4ff}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;padding:0 .85vw 1.1vh;gap:1vh;background:linear-gradient(116deg,#e9f0ff,#f5f9ff 48%,#e4f6f3)}
+button,input,select{font:inherit;color:inherit;border:0;min-width:0}
+button{cursor:pointer;border-radius:.68em;white-space:nowrap;background:var(--tint);color:var(--blue);padding:.48em .84em;touch-action:none;line-height:1.35;min-height:2.38em;user-select:none}
+button:active{transform:translateY(2px)}
+button:hover{filter:brightness(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb227;outline-offset:2px}
+button:disabled{opacity:.52;cursor:default}
+button.primary{background:var(--blue);color:white}
+button.plain{background:white;color:var(--ink);border:1px solid var(--border)}
+button.good{background:#dcf9eb;color:#046446}
+button.warn{color:#a15006;background:#fff1ce}
+[hidden]{display:none!important}
+header,header>div,.bar,.foot,.row,.between,.title,.btns,.total{display:flex;align-items:center;gap:.6em}
+header{justify-content:space-between;padding:.92vh .4vw 0}
+header button{background:#ffffffd6;color:#305382;font-size:.92em;border:1px solid #d2e2f6}
+header .brand{font-size:1.28em;letter-spacing:.03em}
+.logo{width:1.7em;height:1.7em;border-radius:.45em;background:linear-gradient(90deg,#2965ef 48%,transparent 48% 53%,#058979 53%);display:inline-flex;align-items:center;justify-content:space-around;color:white;font:800 1em Arial}
+.subtle,small{font-size:.84em;color:var(--muted);font-weight:500}
+#storageAlert{color:#b4480f;font-size:.83em}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1vw;flex:1;min-height:0}
+.seat{min-height:0;min-width:0;display:flex;flex-direction:column;position:relative;background:white;border-radius:1.18em;overflow:hidden;box-shadow:0 .18em .7em #335a8e13;border:2px solid var(--border);border-top:.32em solid var(--blue)}
+.seat[data-i="1"]{--blue:#007c70;--tint:#e5f8f3;--border:#b9e3db}
+.bar,.foot{padding:.5em .74em;gap:.55em;justify-content:space-between}
+.bar{border-bottom:1px solid #e2ebf9;background:linear-gradient(100deg,var(--tint),white)}
+.bar button{font-weight:800;min-width:0;padding:.45em .66em}
+.who{max-width:38%;overflow:hidden;text-overflow:ellipsis}
+.subject{flex:1;text-overflow:ellipsis;overflow:hidden}
+.subject:after{content:' ▾';color:var(--muted)}
+.num{color:var(--muted);font-size:.78em}
+.foot{border-top:1px solid #dfe8f6}
+.foot button{font-size:.94em}
+.foot .stats{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.foot .stats b{color:#ae4d12}
+iframe{display:block;width:100%;border:none;flex:1;min-height:0}
+.layer{position:absolute;z-index:2;inset:0;background:#eef4ff91;display:grid;place-items:center;padding:.7em;backdrop-filter:blur(5px)}
+.layer.intro{background:radial-gradient(ellipse at top,var(--tint),white 90%);backdrop-filter:none}
+.card{width:min(100%,32em);max-height:100%;overflow:auto;border-radius:1em;border:1px solid var(--border);background:white;padding:1.12em;box-shadow:0 .4em 2em #274e7b19}
+.intro .card{width:min(90%,26em);padding:1.35em}
+.between,.title,.total{justify-content:space-between}
+h2,h3,p{margin:0}
+h2{font-size:1.28em}
+h3{font-size:1.08em;color:var(--blue)}
+p{margin:.72em 0;font-weight:500;color:#476186}
+.tag{display:inline-flex;padding:.19em .6em;border-radius:3em;background:var(--tint);color:var(--blue);font-size:.87em}
+.close{font-size:.88em}
+.btns{margin-top:.7em;justify-content:flex-end}
+.btns button{flex:1}
+.idFields{display:grid;grid-template-columns:1fr 1.65fr;gap:.8em;margin:.9em 0}
+.idFields label{color:var(--muted);font-size:.94em}
+.idFields input{display:block;background:#f7faff;border:2px solid var(--border);letter-spacing:.04em;font-size:1.36em;padding:.4em .5em;border-radius:.52em;width:100%;margin-top:.22em}
+.idFields input.selected{background:var(--tint);border-color:var(--blue);outline:none;color:var(--blue)}
+.idGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.47em}
+.idGrid button{font-size:1.42em;min-height:0;height:clamp(42px,7.45vh,86px);border:1px solid var(--border);background:white;color:var(--ink);box-shadow:0 3px var(--border);padding:0}
+.idGrid button.util{font-size:.97em;background:var(--tint);color:var(--blue)}
+.msg{font-size:.84em;min-height:1.6em;color:#b14603;margin-top:.5em}
+.topicList{display:grid;grid-template-columns:1fr 1fr;gap:.48em;margin-top:.8em}
+.topicList button{font-size:.94em}
+.topicList button small{display:block;font-size:.78em}
+.topicList .primary small{color:white}
+.total{background:var(--tint);border-radius:.75em;margin:.85em 0;padding:.7em 1em}
+.line{padding:.65em 0;border-bottom:1px solid #dce6f1}
+.line>div{min-width:0;overflow-wrap:anywhere}
+.line button{font-size:.85em}
+.line .eq{font-family:Arial,"Microsoft YaHei",sans-serif;font-size:1.05em;color:var(--ink)}
+.line small{display:block}
+.chip{display:inline-block;padding:.24em .48em;margin:.34em .32em .34em 0;color:#08745e;background:#dff8ef;border-radius:.46em;font-size:.83em}
+dialog{border:1px solid #d1def6;border-radius:1em;color:var(--ink);width:min(89vw,48em);padding:1.3em;max-height:84vh;box-shadow:0 1em 3em #1e3f662b}
+dialog::backdrop{background:#102b5477}
+#search{background:var(--tint);border-radius:.55em;padding:.6em;width:100%;margin:.7em 0}
+@media(max-width:1110px){.subtle,.num{display:none}.bar,.foot{padding:.42em;gap:.35em}.bar button,.foot button{padding:.48em .53em}.stats{font-size:.83em!important}.intro .card{width:96%}.topicList{gap:.35em}}
+@media(max-height:690px){.intro .card{padding:.8em}.bar,.foot{padding-block:.23em}.idFields{margin:.48em 0}.idGrid{gap:.38em}}
+@media(max-width:850px){.seat{font-size:13px}header{font-size:13px}.bar button,.foot button{padding-inline:.35em}.topicList{grid-template-columns:1fr}.title{gap:.3em}.card{padding:.75em}.intro .card{padding:.75em}.tag{font-size:.75em}}
+@media(max-width:680px){body{height:auto}main{grid-template-columns:1fr}.seat{height:92dvh}header{flex-wrap:wrap}header>div{gap:.3em}header .brand{font-size:1.12em}}
+.catalog{font-size:.69em;color:#2155ca;text-decoration:none;background:white;border:1px solid #d2e2f6;padding:.5em .7em;border-radius:.65em;white-space:nowrap}
+@media(max-width:900px){header{flex-wrap:wrap}}
+.modeBar{display:flex;gap:.12em;padding:.18em;border-radius:.7em;background:var(--tint);font-size:.91em}.modeBar button{padding:.34em .52em}.bar .num{display:none}.bar{gap:.3em}.bar .subject{padding-inline:.22em}.foot .master{font-size:.88em}
+@media(max-width:1150px){.modeBar{font-size:.81em}.modeBar button{padding-inline:.36em}.bar .who{max-width:22%}.bar .subject{font-size:.9em}}
+/* CLASS STYLE */
+/* MATRIX STYLE */
+</style></head>
+<body>
+<header><div class="brand"><span class="logo"><i>+</i><i>×</i></span>双人辅导<button class="primary" id="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16M16 10v10"/></svg>全班掌握表</button><a class="catalog" href="review.html">复习进度</a></div>
+<div><span id="storageAlert" role="status" hidden>未能保存到本机，请及时导出</span><span class="subtle" id="storageNote">记录保存在本机浏览器</span><button id="roster">学生档案</button><button id="export">导出记录</button><button id="full">全屏</button></div>
+</header>
+<main></main><dialog id="book"></dialog>
+<dialog id="matrix" aria-labelledby="matrixTitle">
+ <div class="sheetHeader">
+  <div class="row"><button class="plain" id="returnCoach">‹ 双人辅导</button><h2 id="matrixTitle">全班掌握情况</h2><select id="classSelect" aria-label="选择班级"></select></div>
+  <div class="row"><button class="plain" id="setList">设置名单</button><button id="csvClass">导出分类表</button><button class="plain" id="exportAll">导出全部明细</button></div>
+ </div>
+ <div id="blocks" aria-label="按板块查看"></div><div id="classSummary"></div>
+ <div id="classControls">
+  <div class="row"><button id="upScope">返回总览</button><select id="packSelect" aria-label="选择专题"></select><select id="focusTopic" aria-label="筛选题型"></select><button id="pending" aria-pressed="false">只看未掌握</button>
+  <input id="lookup" aria-label="查学号" placeholder="查学号" type="search" inputmode="numeric" maxlength="10"></div>
+  <div id="legend"></div>
+ </div>
+ <div id="sheetArea" tabindex="0" aria-label="学生和题型对照表"></div>
+ <div class="sheetEnd"><span id="shown"></span><span id="sheetTip"></span></div>
+</dialog>
+<dialog id="teacherPanel" aria-labelledby="panelTitle"></dialog>
+<template id="panel">
+<section class="seat">
+<div class="bar"><button class="who primary" title="更换学生"></button><button class="subject plain"></button><span class="num"></span><div class="modeBar"><button class="study">分步练习</button><button class="exam">独立过关</button></div><button class="next">换一题</button></div>
+<iframe title="独立练习区"></iframe>
+<div class="foot"><button class="stats"></button><button class="manual warn">记错题</button><button class="master primary">老师确认掌握</button></div>
+<div class="layer" hidden><div class="card"></div></div>
+</section></template>
+<script>
+'use strict';
+const lessons=/* LESSONS */;
+/* CATALOG */
+const $=s=>document.querySelector(s),seats=window.seats=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=t=>new Date(t).toLocaleString('zh-CN',{hour12:false});
+const storageKey='grade4.simpleMath.coaching.v1';
+const nameOf=id=>{const [cls,num]=id.split('/');return (cls?cls+'班 · ':'')+num+'号'};
+const qualifies=t=>!!t?.gate&&new Set(t.gate.run).size>=3;
+const evidence=t=>t?.mastered&&!t.gateConfirmed?'原有老师确认':t?.gateConfirmed||qualifies(t)?'独立过关 3/3':'独立连对 '+(t?.gate?.run.length||0)+'/3';
+const oldQuick=location.hash.match(/^#(?:gate-|class-(?:pack-)?)?k(\d+)$/);
+if(oldQuick&&quickIds.includes(+oldQuick[1]))location.replace('duel.html#pool='+oldQuick[1]);
+const oldLine=location.hash.match(/^#(?:gate-|class-(?:pack-)?)?k(17|18|19|23|26|27|28)$/);
+if(oldLine)location.replace('duel.html#pool='+oldLine[1]+'&from=unit2');
+const orderBookmark=location.hash.match(/^#(?:gate-|class-(?:pack-)?)?k(46|47|48|55)$/);
+if(orderBookmark)location.replace('duel.html#pool='+orderBookmark[1]+'&from=unit5');
+const topicOf=key=>topics.find(t=>t.key===key)||retiredTopics.find(t=>t.key===key);
+for(const row of retiredTopics)row.name='历史记录 · '+row.name;
+const emptyTopic=()=>({completed:0,wrong:{},mastered:0});
+window.topicFromKey=topicOf;
+function warning(){ $('#storageAlert').hidden=false;$('#storageNote').hidden=true }
+let records={};
+try{records=JSON.parse(localStorage.getItem(storageKey)||'{}');if(!records||typeof records!=='object')records={}}catch{warning()}
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify(records))}
+ catch{warning()}
+}
+function student(id){return records[id]??={topics:{},last:Date.now()}}
+function summary(s){
+ const items=Object.values(s.topics);
+ return {done:items.reduce((v,t)=>v+t.completed,0),mastered:topics.filter(t=>s.topics[t.key]?.mastered).length,wrong:items.reduce((v,t)=>v+Object.keys(t.wrong).length,0)};
+}
+/* POINTERS */
+window.watchTouches=watchTouches;
+function profile(id,allowPractice){
+ const s=records[id],sum=summary(s);
+ const entries=Object.entries(s.topics).filter(([key])=>topicOf(key));
+ const groups=blocks.map((label,b)=>{
+  const rows=entries.filter(([key])=>topicOf(key).block===b);
+  if(!rows.length)return '';
+  const misses=rows.flatMap(([key,t])=>Object.values(t.wrong).map(m=>({...m,key}))).sort((a,b)=>b.last-a.last);
+  const done=rows.filter(([key,t])=>topics.some(x=>x.key===key)&&t.mastered).length;
+  return '<details class="miniPack" '+(new Set(entries.map(([k])=>topicOf(k).block)).size===1?'open':'')+'><summary>'+label+' · 已掌握 '+done+' · 错题 '+misses.length+'</summary>'+
+  (misses.length?'<h3>错题本</h3>'+misses.map(m=>'<div class="between line"><div><small>'+topicOf(m.key).name+' · '+date(m.last)+'</small><div class="eq">'+esc(m.text)+'</div><small>'+esc(m.msg)+' · 共 '+m.count+' 次'+(m.corrected?' · 已订正':' · 待订正')+'</small></div>'+
+  (allowPractice?'<button data-retry="'+m.key+'" data-expr="'+esc(m.text)+'">重练</button>':'')+'</div>').join(''):'')+
+  '<h3 style="margin-top:.8em">分项记录</h3>'+rows.map(([key,t])=>'<div class="between line"><div>'+topicOf(key).name+'<small>'+evidence(t)+'　'+(t.mastered?'✓ 老师确认掌握　'+date(t.mastered):states[getState(t)][0])+'</small></div><small>完成 '+t.completed+' 次</small></div>').join('')+'</details>'
+ }).join('');
+ return '<div class="total"><span>完成 '+sum.done+' 次</span><span>已掌握 '+sum.mastered+' 项</span><span>错题 '+sum.wrong+' 道</span></div>'+groups;
+}
+function title(label){return '<div class="title"><h2>'+esc(label)+'</h2><button class="close">关闭</button></div>'}
+class Seat{
+ constructor(index){
+  this.index=index;this.side=index?'右侧':'左侧';
+  this.el=$('#panel').content.firstElementChild.cloneNode(true);this.el.dataset.i=index;
+  $('main').append(this.el);
+  this.find=s=>this.el.querySelector(s);
+  this.frame=this.find('iframe');this.frame.dataset.seat=index;this.frame.title=this.side+'练习区';
+  this.layer=this.find('.layer');this.card=this.find('.card');
+  this.exam=location.hash.startsWith('#gate-');
+  this.find('.study').onclick=()=>{if(this.id&&this.exam)this.load(this.info,null,false)};
+  this.find('.exam').onclick=()=>{if(this.id&&(!this.exam||this.replay))this.load(this.info,null,true)};
+  const start=location.hash.slice(1).replace('gate-','').replace('class-','').replace('pack-','').replace('block-','').replace(/^k(13|15|16)$/,'k14').replace(/^k3[678]$/,'k39').replace(/^k2[012]$/,'k21a').replace(/^k2[45]$/,'k25a');
+  this.info=topics.find(t=>t.key===(classicLinks[start]||start))||topics.find(t=>t.group===Number(start))||topics[0];
+  this.find('.who').onclick=()=>this.login();
+  this.find('.subject').onclick=()=>this.choose();
+  this.find('.next').onclick=()=>this.frame.contentWindow.newExercise?.();
+  this.find('.master').onclick=()=>this.confirm();
+  this.find('.stats').onclick=()=>this.history();
+  this.find('.manual').onclick=()=>{if(this.current&&!this.data.wrong[this.current.text])this.miss('老师标记')};
+  this.login();
+ }
+ get data(){return student(this.id).topics[this.info.key]??=emptyTopic()}
+ otherSame(){const o=seats[1-this.index];return !!o?.id&&o.info.key===this.info.key}
+ pop(html,intro=false){
+  this.layer.hidden=false;this.layer.classList.toggle('intro',intro);
+  this.card.innerHTML=html;this.card.scrollTop=0;
+  const close=this.card.querySelector('.close');if(close)close.onclick=()=>this.hide();
+ }
+ hide(){this.layer.hidden=true;this.card.replaceChildren()}
+ login(){
+  const cls=this.id?.split('/')[0]||'';
+  this.pop('<div class="title"><h2>'+this.side+'同学</h2><span class="tag">'+(this.exam?'独立过关 · ':'')+this.info.name+'</span>'+(this.id?'<button class="close">取消</button>':'')+'</div>'+
+   '<div class="idFields"><label>班级（选填）<input aria-label="班级" maxlength="3" placeholder="班号" inputmode="none" value="'+esc(cls)+'"></label><label>学号<input class="selected" aria-label="学号" inputmode="none" maxlength="10" placeholder="输入学号"></label></div>'+
+   '<div class="idGrid">'+['1','2','3','4','5','6','7','8','9','清空','0','退格'].map(k=>'<button class="'+(k.length>1?'util':'')+'">'+k+'</button>').join('')+'</div>'+
+   '<div class="msg" role="status"></div><div class="btns"><button class="plain pick">选题型</button><button class="primary enter">开始练习</button></div>',!this.id);
+  const fields=[...this.card.querySelectorAll('input')],msg=this.find('.msg');
+  let active=fields[1];
+  for(const input of fields){
+   input.onpointerdown=input.onfocus=input.onclick=()=>{active=input;fields.forEach(el=>el.classList.toggle('selected',el===input))};
+   input.oninput=()=>{input.value=input.value.replace(/\D/g,'');msg.textContent=''};
+   input.onkeydown=e=>{if(e.key==='Enter')this.find('.enter').click()};
+  }
+  for(const b of this.card.querySelectorAll('.idGrid button'))b.onclick=()=>{
+   const k=b.textContent;active.value=k==='清空'?'':k==='退格'?active.value.slice(0,-1):(active.value+k).slice(0,active.maxLength);
+   msg.textContent='';
+  };
+  let chosen=this.info;
+  this.find('.pick').onclick=()=>this.pickTopic(t=>{chosen=t;this.find('.tag').textContent=t.name});
+  this.find('.enter').onclick=()=>{
+   if(!Number(fields[1].value)){msg.textContent='请先输入学号。';return}
+   const id=(Number(fields[0].value)||'')+'/'+Number(fields[1].value);
+   if(seats[1-this.index]?.id===id){msg.textContent='这位同学已经在另一侧，请核对班级和学号。';return}
+   if(this.id===id&&chosen===this.info){this.hide();return}
+   this.id=id;this.load(chosen);
+  };
+ }
+ /* PICK */
+ choose(){this.pickTopic(t=>{if(t===this.info)this.hide();else this.load(t)})}
+ load(t,replay=null,exam=replay?!!replay.gate:this.exam){
+  this.exam=exam;
+  this.find('.study').classList.toggle('primary',!exam);this.find('.exam').classList.toggle('primary',exam);
+  this.find('.next').hidden=exam;this.find('.manual').hidden=exam;
+  this.hide();this.info=t;this.replay=replay;this.current=null;this.n=0;this.active=null;
+  student(this.id).last=Date.now();this.update();save();
+  this.startVariant=this.otherSame()?((seats[1-this.index].current?.raw?.v??seats[1-this.index].startVariant??0)===0?1:0):0;
+  this.sourceDoc=null;
+  this.frame.srcdoc=exam?lessons.exam:(lessons[t.key]??lessons[t.group]);
+ }
+ receive(doc,type,raw,text,msg){
+  if(doc!==this.sourceDoc||!this.id)return;
+  if(type==='start'){
+   if(!this.current||text!==this.current.text){this.current={text,raw,done:false};this.n++}
+  }else if(type==='wrong'){this.miss(msg);return}
+  else if(type==='done'&&this.current){
+   if(!this.current.done){this.current.done=true;this.data.completed++}
+   const m=this.data.wrong[text];if(m)m.corrected=Date.now();
+   student(this.id).last=Date.now();save();
+  }
+  this.update();
+ }
+ miss(msg){
+  const {text,raw}=this.current;
+  const m=this.data.wrong[text]??={raw,text,count:0};
+  Object.assign(m,{msg,last:Date.now(),count:m.count+1,corrected:0});
+  student(this.id).last=m.last;save();this.update();
+ }
+ update(){
+  const data=this.data;
+  this.find('.who').textContent=nameOf(this.id)+' ▾';
+  this.find('.subject').textContent=this.info.id?this.info.title:this.info.name;
+  this.find('.num').textContent=this.replay&&this.n===1?'重练':'第 '+(this.n||1)+' 题';
+  this.find('.stats').innerHTML='档案 · 完成 '+data.completed+' · <b>错题 '+Object.keys(data.wrong).length+'</b>';
+  const m=this.current&&data.wrong[this.current.text];
+  this.find('.manual').textContent=m?(m.corrected?'已订正':'已记错题'):'记错题';
+  this.find('.manual').disabled=!!m||!this.current;
+  const btn=this.find('.master');btn.classList.toggle('good',!!data.mastered);btn.disabled=!data.mastered&&!qualifies(data);
+  btn.textContent=data.mastered?'✓ 已掌握':qualifies(data)?'老师确认掌握':evidence(data);
+  btn.title=btn.disabled?'无提示连续答对 3 道不同的题，才可确认掌握':'';
+ }
+ confirm(){
+  const mastered=this.data.mastered;
+  if(!mastered&&!qualifies(this.data))return;
+  this.pop(title('老师确认')+'<p>'+nameOf(this.id)+'　'+this.info.name+'</p><h3>'+(mastered?'撤销这项掌握记录？':'已能独立完成这种题型？')+'</h3><p>'+(mastered?'原确认时间 '+date(mastered):'只记录当前同学的这一项，错题本会保留。')+'</p><div class="btns"><button class="plain cancel">取消</button><button class="primary confirm">'+(mastered?'撤销掌握':'确认已掌握')+'</button></div>');
+  this.find('.cancel').onclick=()=>this.hide();
+  this.find('.confirm').onclick=()=>{
+   if(!mastered&&!qualifies(this.data))return;
+   this.data.mastered=mastered?0:Date.now();this.data.gateConfirmed=!mastered;this.data.reviewNeeded=false;
+   if(mastered&&this.data.gate)this.data.gate.run=[];student(this.id).last=Date.now();
+   save();this.update();this.hide();if(this.exam)this.load(this.info,null,!this.data.mastered);
+  };
+ }
+ history(){
+  this.pop(title(nameOf(this.id)+' · 个人档案')+profile(this.id,true));
+  for(const b of this.card.querySelectorAll('[data-retry]'))b.onclick=()=>{
+   const k=b.dataset.retry;this.load(topicOf(k),student(this.id).topics[k].wrong[b.dataset.expr].raw);
+  };
+ }
+}
+seats.push(new Seat(0),new Seat(1));
+const toolbar={};
+watchTouches(document,el=>{if(el.closest('#matrix,#teacherPanel'))return null;const pane=el.closest('.seat');return pane?seats[Number(pane.dataset.i)]:toolbar});
+const book=$('#book');
+function roster(){
+ book.innerHTML=title('学生档案')+'<input id="search" inputmode="numeric" placeholder="按学号查找" aria-label="按学号查找"><div id="rows"></div>';
+ book.querySelector('.close').onclick=()=>book.close();
+ function list(){
+  const ids=Object.keys(records).filter(id=>id.split('/')[1].includes($('#search').value.trim())).sort((a,b)=>records[b].last-records[a].last);
+  $('#rows').innerHTML=ids.map(id=>{
+   const stats=summary(records[id]);
+   return '<div class="between line"><div>'+esc(nameOf(id))+'<small>最近练习　'+date(records[id].last)+'</small></div><small>已掌握 '+stats.mastered+' 项　完成 '+stats.done+' 次　错题 '+stats.wrong+' 道</small><button data-id="'+esc(id)+'">查看</button></div>';
+  }).join('')||'<p>暂无匹配的学号。</p>';
+  book.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
+   const id=b.dataset.id;book.innerHTML=title(nameOf(id))+profile(id,false)+'<div class="btns"><button class="back">返回学生档案</button></div>';
+   book.querySelector('.close').onclick=()=>book.close();book.querySelector('.back').onclick=roster;
+  });
+ }
+ $('#search').oninput=list;list();if(!book.open)book.showModal();
+}
+$('#roster').onclick=roster;
+$('#export').onclick=()=>{
+ const rows=[['班级','学号','板块','专题','题型','累计完成次数','老师确认掌握','确认时间','独立过关记录','独立提交次数','独立正确次数','错题原式','出错次数','最近出错时间','最近提示','最近订正时间']];
+ for(const [id,s] of Object.entries(records))for(const [key,t] of Object.entries(s.topics)){
+  if(!topicOf(key))continue;
+  const line=[...id.split('/'),blocks[topicOf(key).block],topicOf(key).pack,topicOf(key).name,t.completed,t.mastered?'已掌握':'未确认',t.mastered?date(t.mastered):'',evidence(t),t.gate?.count||0,t.gate?.passed||0];
+  const wrong=Object.values(t.wrong);
+  if(!wrong.length)rows.push([...line,'','','','','']);
+  for(const m of wrong)rows.push([...line,m.text,m.count,date(m.last),m.msg,m.corrected?date(m.corrected):'']);
+ }
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+ a.download='四上复习辅导记录_'+new Date().toLocaleDateString('sv-SE')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#full').textContent='请按 F11'}};
+document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'退出全屏':'全屏';
+/* CLASS APP */
+</script></body></html>

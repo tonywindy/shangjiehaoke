@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
+<title>综合快答 · 单人训练与双人 PK</title>
+<style>/* CSS */</style></head>
+<body class="lobby">
+<header>
+ <a class="back" href="review.html" aria-label="返回复习菜单" title="返回复习菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></a>
+ <div class="brand"><svg viewBox="0 0 52 52"><path d="M14 10H4Q4 29 21 27M38 10H48Q48 29 31 27" stroke="#ff8a17" fill="none" stroke-width="5"/><path fill="#ffbd14" d="M10 4H42C42 24 38 29 29 32V39H38V44H14V39H23V32Q10 29 10 4"/><path fill="#ffdf4f" d="M10 4H27Q13 12 21 30Q10 24 10 4"/><path fill="#fff" d="M26 8 29 14 36 15 31 20 32 26 26 23 20 26 21 20 16 15 23 14Z"/><rect x="11" y="42" width="30" height="7" rx="2" fill="#193c8c"/></svg><span id="brandText">数学拔河赛</span></div>
+ <button id="scope" title="切换题库"></button>
+ <div class="counter"><b id="progress"></b></div>
+ <div class="tools">
+ <button id="sound" aria-label="音效" title="音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+ <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/></svg></button>
+ <button id="config"><svg viewBox="0 0 24 24"><path d="M3 7H8M12 7H21M3 17H13M17 17H21"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>设置</button>
+ </div>
+</header>
+<main>
+ <div id="arena">
+  <!-- STADIUM -->
+  <div id="center"><span>P</span><i>K</i></div>
+  <div class="score blue"><span></span><div class="points"><i>♥</i><strong>100</strong></div><div class="health"><div></div></div></div>
+  <div class="score red"><span></span><div class="points"><i>♥</i><strong>100</strong></div><div class="health"><div></div></div></div>
+ </div>
+ <div id="bar" aria-live="polite"><div id="notice"><span>答对　对方 <b>−20</b></span><i></i><span>答错　对方 <b>＋10</b></span></div></div>
+ <div id="boards">
+  <section class="blue"><div class="ribbon"><b></b><span class="pos"></span><span class="kind"></span></div><div class="prompt"></div><div class="answers"></div><div class="status" aria-live="polite"></div></section>
+  <section class="red"><div class="ribbon"><b></b><span class="pos"></span><span class="kind"></span></div><div class="prompt"></div><div class="answers"></div><div class="status" aria-live="polite"></div></section>
+ </div>
+</main>
+<dialog id="settings">
+<form id="setup">
+<div class="entryTop"><a class="back" href="review.html">‹ 主菜单</a><h2>B 类 · 综合快答</h2><button id="historyBtn" type="button">快答记录</button></div>
+<div class="toggle"><button type="button" id="solo">单人训练</button><button type="button" id="vs">双人 PK</button></div>
+<div id="enroll">
+<div class="enrollee blue"><label><span id="blueName">蓝方学号</span><input id="left" inputmode="none" maxlength="4" autocomplete="off" placeholder="输入学号"></label><div class="pad"></div></div>
+<div id="rules"><label>班级<select id="room"><option value="">不分班</option></select></label>
+<label>练习内容<select id="pool"></select></label>
+<label>题量<select id="amount"><option value="5">5 题</option><option value="7" selected>7 题</option><option value="0">本组全部</option></select></label>
+<label>换题速度<select id="pace"><option value="1200">1.2 秒后自动继续</option><option value="2500">2.5 秒后自动继续</option><option value="0">自己点下一题</option></select></label>
+</div>
+<div class="enrollee red"><label>橙方学号<input id="right" inputmode="none" maxlength="4" autocomplete="off" placeholder="输入学号"></label><div class="pad"></div></div>
+</div>
+<p id="rulesText"></p><div class="pair"><button type="button" id="cancel">继续本局</button><button class="primary" id="start">开始对战</button></div></form>
+</dialog>
+<dialog id="historyBox"><button id="closeLog">返回</button><h2>快答记录</h2><p>按班级和学号在本机保存，每人最近 30 轮。不计入掌握表。</p><div id="historyList"></div></dialog>
+<dialog id="result"><div id="report"></div><div class="pair"><button id="replace">换人 / 换题</button><button class="primary" id="again">再来一局</button></div><a class="back resultBack" href="review.html">返回复习菜单</a></dialog>
+<script>
+'use strict';
+/* QUESTIONS */
+/* APP */
+</script></body></html>
