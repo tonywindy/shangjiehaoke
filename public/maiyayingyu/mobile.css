@@ -57,9 +57,57 @@
 .mobile .profile-page { display:block; padding:0; min-height:0; background:transparent; }
 .mobile .reading-page .toolbar { top:calc(55px + env(safe-area-inset-top)); }
 .mobile .home-page { padding:0 16px; }
-.mobile .sky-art { height:auto; }
 .mobile .sky-list { width:max-content; }
-.mobile .sky-scroll { scrollbar-width:none; }
+.mobile .sky-scroll {
+  width:auto; margin-inline:-16px; user-select:none; -webkit-user-select:none; scrollbar-width:none;
+  overscroll-behavior-x:contain; touch-action:pan-x pan-y pinch-zoom; scroll-padding-inline:16px;
+}
+.mobile .sky-scroll .sky-list { padding-inline:16px; }
+.mobile .sky-scroll,.mobile .sky-scroll .sky-unit { cursor:grab; }
+.mobile .sky-scroll.is-dragging,.mobile .sky-scroll.is-dragging * { cursor:grabbing; }
+.mobile .home-page .sky-cover { border-radius:21px; }
+.mobile .home-page .sky-copy { padding:17px 0 20px 16px; width:56%; }
+.mobile .home-page .sky-title { margin:13px 0 6px; font-size:clamp(23px,6.8vw,32px); line-height:1.08; text-wrap:balance; }
+.mobile .home-page .sky-sub { font-size:13px; line-height:1.45; text-wrap:balance; }
+.mobile .home-page .sky-read { margin-top:20px; min-height:44px; font-size:15px; padding-inline:16px; }
+.mobile .home-page .sky-practice { gap:10px; }
+.mobile .home-page .sky-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center;
+  gap:3px 9px; padding:13px 10px; border-radius:16px; font-size:16px;
+}
+.mobile .home-page .sky-row img { grid-row:1/3; height:35px; width:35px; margin:0; object-fit:contain; }
+.mobile .home-page .sky-row .sky-chevron { display:none; }
+.mobile .home-page .sky-row .sky-track { grid-column:1/-1; margin-top:6px; }
+.mobile .sky-row .sky-score { margin:0; font-size:12px; }
+@media(max-height:720px) {
+  .mobile .home-page .sky-top { padding-block:3px; }
+  .mobile .home-page .sky-copy { padding:12px 0 16px 14px; }
+  .mobile .home-page .sky-title { margin:8px 0 4px; font-size:23px; }
+  .mobile .home-page .sky-read { margin-top:12px; }
+  .mobile .home-page .sky-head { font-size:16px; margin:9px 0 6px; }
+  .mobile .home-page .sky-row { padding-block:9px; }
+}
+@media(max-height:610px) {
+  .mobile .phone-header { padding-block:4px; }
+  .mobile .home-page .sky-cover { margin-top:4px; }
+  .mobile .home-page .sky-unit { padding-block:4px; }
+  .mobile .home-page .sky-sub { font-size:12px; line-height:1.35; }
+  .mobile .home-page .sky-copy { padding-block:9px 11px; }
+  .mobile .home-page .sky-title { font-size:21px; }
+  .mobile .home-page .sky-read { margin-top:9px; min-height:40px; }
+  .mobile .home-page .sky-practice { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .mobile .home-page .sky-practice .sky-row {
+    display:flex; align-items:center; justify-content:center; min-height:52px; padding:4px 1px; line-height:1.2;
+    gap:2px; border-radius:13px; font-size:13px;
+  }
+  .mobile .home-page .sky-practice .sky-row img { width:24px; height:24px; }
+  .mobile .home-page .sky-row :is(.sky-track,.sky-score) { display:none; }
+}
+@media(max-width:370px) {
+  .mobile .home-page .sky-row { padding-inline:7px; gap:3px 6px; font-size:15px; }
+  .mobile .home-page .sky-row img { width:27px; height:27px; }
+  .mobile .sky-row .sky-score { font-size:11px; }
+}
 @media(max-width:360px) {
   .mobile .sky-top button { font-size:12px; }
 }
@@ -139,21 +187,6 @@
   .mobile main { padding-left:12px; padding-right:12px; }
 }
 
-/* 单词页只留一排操作，轮播占用剩余高度。 */
-.mobile .phone-shell:has(.card-mode) .phone-header { display:none; }
-.mobile .phone-shell:has(.card-mode) {
-  padding-top:env(safe-area-inset-top);
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  height:100dvh;
-  min-height:0;
-}
-.mobile main[data-route="words"]:has(.card-mode) {
-  flex:1; min-height:0;
-  padding:6px 14px calc(80px + env(safe-area-inset-bottom));
-}
-.mobile .words-page.card-mode { position:relative; }
 .mobile .card-mode, .mobile .card-mode .words-deck-section, .mobile .words-deck {
   height:100%; display:flex; flex-direction:column; min-height:0;
 }
@@ -161,68 +194,28 @@
   flex:1; min-height:0; height:auto;
   grid-template-rows:minmax(80px,1fr) max-content;
 }
-.mobile .unit-sidebar:has(+main .card-mode) {
-  position:absolute;left:10px;top:calc(12px + env(safe-area-inset-top));padding:0;z-index:21;
-}
-.mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-pill { font-size:13px;gap:4px;padding:0 9px; }
-.mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-dot { display:none; }
-.mobile .card-mode .words-mini-bar {
-  margin:0 0 4px;
-  padding:0;
-  min-height:46px;
-  margin-inline:76px 132px;
-  gap:4px;
-}
-.mobile .card-mode .words-counter { padding:0 6px;white-space:nowrap; }
-.mobile .words-page .dictation-entry {
-  position:absolute;right:-4px;top:0;width:126px;gap:6px;font-size:15px;
-  padding:5px 6px;min-height:44px;justify-content:center;white-space:nowrap;
-}
-.mobile .words-page .sound-bars { width:30px;height:30px;border-radius:10px; }
-.mobile .words-page .dictation-hint { display:none; }
-.mobile .deck-menu>summary { list-style:none;cursor:pointer;height:34px;font-size:13px; }
-.mobile .deck-menu>summary::-webkit-details-marker { display:none; }
-.mobile .deck-menu[open] .words-mini-tools {
-  position:absolute; top:48px; right:-88px; padding:12px; width:252px;
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
-  background:white; border:1px solid var(--border-pine); border-radius:16px;
-  box-shadow:0 8px 22px #13312422;
-}
-.mobile .deck-menu .mini-tool-btn,.mobile .deck-menu .dictation-entry-btn {
-  justify-content:center; height:38px; padding:0 6px; font-size:13px; white-space:nowrap;
-}
-.mobile .deck-menu .words-skin-trigger { width:100%; }
-.mobile .deck-menu .deck-desktop-link {
-  grid-column:1/-1; padding:9px 0 0; border-top:1px solid var(--border-hairline);
-  text-align:center; font-size:14px; color:var(--brand-pine-dark);
-}
-.mobile .deck-menu .words-skin-menu .words-skins {
-  right:0; top:calc(100% + 6px); width:226px; justify-content:center;
-}
-@media (max-width:354px) {
- .mobile .card-mode .words-mini-bar { margin-inline:68px 110px; }
- .mobile .card-mode .dictation-entry { width:106px;gap:4px;font-size:14px; }
- .mobile .card-mode .dictation-entry>span:last-child { display:none; }
- .mobile .deck-menu .mini-tool-btn { padding:0 5px; }
- .mobile .unit-sidebar:has(+main .card-mode) .mobile-unit-pill { font-size:12px;padding:0 6px; }
-}
 .mobile .words-page .peek-art-stage {
   container-type:size;
   margin-inline:-14px;
   width:calc(100% + 28px);
   padding:3px 0 8px;
 }
-.mobile .words-page .peek-art-track { width:min(109%,139cqh);position:relative;left:50%;translate:-50% 0; }
-.mobile .words-page .peek-card-frame { flex:none;width:min(73vw,75cqh,320px);max-width:none;height:auto;aspect-ratio:3/4; }
-.mobile .words-page .peek-art-img { width:100%;height:100%;object-fit:contain; }
+.mobile .words-page .peek-art-track { width:min(123%,136cqh,548px); position:relative; left:50%; translate:-50% 0; }
+.mobile .words-page .peek-art-slide { align-items:center; padding-inline:2px; }
+.mobile .words-page .peek-card-frame {
+  flex:none; width:min(73vw,75cqh,320px); max-width:none; height:100%;
+  display:grid; place-items:center; border:0; border-radius:0; box-shadow:none; background:none; overflow:visible;
+}
+.mobile .words-page .peek-art-img {
+  width:100%; height:auto; max-height:100cqh; object-fit:contain; display:block; border-radius:15px;
+  box-shadow:0 4px 12px #10472e0d;
+}
 .mobile .words-page .peek-card-fallback { gap:4px; }
 .mobile .words-page .peek-fallback-en { font-size:clamp(13px,8cqh,20px); }
 .mobile .words-page .word-card { padding:7px;gap:5px; }
 .mobile .words-page .word-head-panel { padding:5px 9px; }
 .mobile .words-page .word-meaning-row { gap:4px; }
 .mobile .words-page .word-ipa-row { margin-top:1px; }
-.mobile .words-page .phonics-header-title { font-size:12px; }
-.mobile .words-page .blend-btn { font-size:12px;padding:4px 8px; }
 .mobile .words-page .example-box { padding:6px 8px;gap:6px; }
 .mobile .words-page .example-play-btn { padding:6px; }
 .mobile .words-page .example-play-label { position:absolute;clip-path:inset(50%); }
@@ -230,9 +223,6 @@
 .mobile .words-page .example-zh { font-size:13px;line-height:1.25; }
 .mobile .words-page .many-sounds .letter-tile,
 .mobile .words-page .many-sounds .phoneme-pill { min-width:28px;padding:0 3px; }
-.mobile .words-page .deck-dots { column-gap:3px;flex-wrap:nowrap;min-width:0; }
-.mobile .words-page .deck-arrow { width:38px;height:38px; }
-.mobile .words-page .words-deck-nav { margin-top:4px; }
 @media (max-height:725px) {
  .mobile .words-page .word-card { padding:5px;gap:3px; }
  .mobile .words-page .word-main { font-size:21px; }
@@ -257,8 +247,6 @@
  .mobile .words-page .word-detail { gap:3px; }
  .mobile .words-page .word-head-panel { padding:2px 6px; }
  .mobile .words-page .phonics-block { padding:3px; }
- .mobile .words-page .phonics-header { margin-bottom:2px; }
- .mobile .words-page .blend-btn { font-size:11px;padding:2px 6px; }
  .mobile .words-page .example-box { padding:4px 5px;position:relative; }
  .mobile .words-page .example-play-btn { display:none; }
  .mobile .words-page .example-en::before { content:"▶ ";color:var(--brand-pine);font-size:10px; }
@@ -269,44 +257,278 @@
 .mobile .word-head-panel .word-save { width:38px;height:40px;line-height:40px;font-size:24px; }
 .mobile .words-page .word-head-panel { gap:5px; }
 .mobile .words-page .short-phonics { display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px; }
-.mobile .words-page .short-phonics .phonics-header { order:1;margin:0; }
-.mobile .words-page .short-phonics .phonics-header-title { display:none; }
-.mobile .words-page .short-phonics .blend-btn { padding-inline:5px;white-space:nowrap; }
 .mobile .words-page .short-phonics .phonics-columns { gap:3px; }
 .mobile .words-page .short-phonics .letter-tile,
 .mobile .words-page .short-phonics .phoneme-pill { min-width:28px;padding-inline:4px; }
-.mobile .words-page .deck-arrow { width:32px;height:32px; }
 
-.mobile .reading-page .reading-stage { padding:0 14px 7px; border-radius:0 0 16px 16px; }
-.mobile .reading-page .reading-kicker,.mobile .reading-page .reading-sub { display:none; }
-.mobile .reading-page .reading-top-row { justify-content:flex-end; margin-top:-39px; height:39px; }
-.mobile .reading-page .reading-title { font-size:17px; margin:4px 2px 6px; }
-.mobile .reading-page .section-tabs { margin:0; gap:4px; padding:3px; border-radius:14px; }
-.mobile .reading-page .sec-tab { padding:7px 3px; }
-.mobile .reading-page .sec-tab-sub { display:none; }
-.mobile .reading-page .reading-content { padding-top:0; }
-.mobile .reading-page .toolbar { padding:8px 0; margin-bottom:2px; }
-.mobile .reading-page .story-seek { margin:6px auto 3px; }
-.mobile .reading-page .story-en { font-size:22px; margin:12px 3px 6px; }
-.mobile .story-book .story-scene { max-height:clamp(122px,calc(100dvh - 610px),239px); }
-.mobile .story-status { margin:12px 0 2px; }
-.mobile .story-book .story-actions .story-toggle { min-width:58px; padding:0 5px; }
-.mobile .quiz-progress .tag { font-size:14px; padding:6px 10px; background:#dfedff; color:#235992; }
-.mobile .quiz-card .quiz-ipa { font-size:14px; }
-.mobile .quiz-card .quiz-note { font-size:14px; }
-@media(max-width:360px) {
- .mobile .reading-page .story-skip { width:39px; }
- .mobile .reading-page .story-play { width:46px; height:46px; }
+/* 练习时让出系统安全区。阅读、词卡与听写共用一个简洁顶栏。 */
+.mobile.is-word-study .phone-header,.mobile.is-word-study .phone-shell::after { display:none; }
+.mobile.is-word-study .phone-shell { padding:0; }
+.mobile .study-exit { justify-content:center; min-width:44px; }
+.mobile .study-exit span { font-size:30px; }
+.mobile.immersive { overflow:hidden; }
+.mobile.immersive .phone-header,.mobile.immersive .phone-tabs,
+.mobile.immersive:not(.is-word-study):not(.is-pet-space) .phone-shell::after { display:none; }
+.mobile.immersive .phone-shell { background:#f5faf7; height:100vh; height:100dvh; min-height:0; padding:0; }
+.mobile.immersive main[data-route] {
+  height:100%; width:100%; min-height:0;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.mobile.immersive button:not(.dict-tile-btn) { touch-action:manipulation; }
+.mobile.immersive .pool-tile,.mobile.immersive .dict-tile-btn { touch-action:none; }
+.mobile.immersive button { font-family:inherit; cursor:pointer; }
+.mobile.immersive button:disabled { opacity:.42; }
+.mobile.immersive button:active:not(:disabled),.practice-options a:active { filter:brightness(.93); }
+.mobile.immersive button:focus-visible { outline:3px solid #2a9569; outline-offset:1px; }
+.practice-bar {
+  display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center;
+  flex:none; padding:5px 12px; background:transparent; border:0; color:#153b2d;
+}
+.practice-bar button,.practice-close,.line-star {
+  display:flex; align-items:center; justify-content:center;
+  height:44px; min-width:44px; border-radius:16px; color:#19563f;
+}
+.practice-bar svg,.dict-dock svg { width:23px; height:23px; flex:none; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.practice-bar .practice-title {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  margin:0 auto; max-width:100%; min-width:0;
+  font-size:16px; font-weight:700; white-space:nowrap; border:0; border-radius:14px;
+  background:transparent; box-shadow:none; color:#17382b;
+}
+.practice-title span { overflow:hidden; text-overflow:ellipsis; }
+.practice-title svg { width:18px; color:#167551; }
+.practice-bar .practice-count,.practice-bar .words-counter-cur { color:#10794e; font-size:16px; }
+.practice-bar button.practice-title { padding:0 10px; }
+.practice-sheet {
+  position:fixed; inset:auto 0 0; padding:0; margin:0 auto; max-width:100%;
+  width:min(500px,100%); max-height:92dvh; border:none; border-radius:26px 26px 0 0;
+  background:white; color:#153e2d; overflow:hidden;
+}
+.practice-sheet::backdrop { background:#0b322961; }
+.practice-sheet section { display:flex; flex-direction:column; max-height:90dvh; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); }
+.practice-handle { width:39px; height:4px; margin:auto; flex:none; border-radius:8px; background:#d6e4dc; }
+.practice-sheet-head { padding:5px 0 9px 6px; display:flex; justify-content:space-between; align-items:center; }
+.practice-sheet-head h2 { font-size:19px; margin:0; }
+.practice-close { font-size:25px; }
+.practice-scroll { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.practice-section { font-size:14px; font-weight:600; color:#50695e; margin:12px 4px 6px; }
+.practice-row {
+  width:100%; min-height:55px; padding:9px 12px; display:grid;
+  grid-template-columns:25px 1fr minmax(25%,38%); gap:10px; align-items:center;
+  text-align:left; color:#19382a; border-bottom:1px solid #ebf1ee; font-size:15px;
+}
+.practice-row strong { font-weight:550; font-size:17px; overflow-wrap:anywhere; }
+.practice-row .row-num { color:#527763; font-size:14px; }
+.practice-row span:last-child { font-size:14px; color:#52675c; text-align:right; }
+.practice-row.line-choice { grid-template-columns:25px 1fr; }
+.practice-row[aria-current] { border-radius:14px; background:#dff6e9; color:#05643f; }
+.practice-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:4px 2px; }
+.practice-options button, .practice-options a {
+  display:flex; align-items:center; justify-content:center; min-height:50px;
+  background:#eff7f3; color:#164f39; font-size:15px; font-weight:650;
+  padding:6px 9px; border-radius:14px; border:none; box-shadow:none;
+}
+.practice-options .practice-home,.practice-skins { grid-column:1/-1; }
+.practice-skins { display:flex; gap:6px; }
+.practice-skins button { flex:1; font-size:14px; }
+.practice-skins button[aria-pressed=true] { background:#10794e; color:white; }
+
+/* 课文整页只展示一句，文案再长也不挤走播放键。 */
+.mobile .reading-page.focus-reader { height:100%; display:flex; flex-direction:column; padding:0; }
+.read-meter,.card-track { border-radius:8px; height:4px; background:#dfece4; overflow:hidden; }
+.read-meter { margin:0 21px 8px; flex:none; }
+.read-meter div,.card-track div { height:100%; border-radius:8px; background:#14935e; transition:width .2s; }
+.focus-reader .story-book {
+  flex:1; min-height:0; margin:8px 14px 0; padding:8px 10px 16px;
+  background:white; border:1px solid #d8e9de; border-radius:24px;
+  box-shadow:0 6px 22px #0f674308; overflow:auto; display:flex; flex-direction:column;
+}
+.focus-reader .story-head { margin:0 0 7px 6px; flex:none; }
+.focus-reader .story-speaker { color:#08754b; font-size:17px; }
+.focus-reader .story-count { color:#628072; font-weight:500; font-size:15px; }
+.line-star { font-size:25px; color:#60796b; }
+.line-star.saved { color:#bd7600; }
+.focus-reader .story-scene { width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; flex:none; border-radius:17px; }
+.read-copy { margin:auto 0; padding:16px 6px 8px; }
+.mobile .focus-reader .story-en { font-weight:650; font-size:clamp(24px,7vw,32px); line-height:1.24; margin:0; text-wrap:balance; }
+.focus-reader .story-zh { font-size:17px; margin:16px auto 0; color:#4e665c; line-height:1.6; }
+.focus-reader button.story-zh { min-height:44px; }
+.reader-dock { flex:none; text-align:center; padding:16px 16px 22px; }
+.reader-dock .story-status { margin:0; min-height:22px; font-size:14px; color:#527868; }
+.reader-dock .story-status.turn { color:#0b7246; }
+.reader-dock .story-seek { display:block; margin:0 auto; height:38px; }
+.reader-dock .story-actions { justify-content:space-between; gap:4px; }
+.reader-dock .story-actions button { margin:0; height:48px; min-width:44px; }
+.reader-dock .story-actions .story-skip { width:46px; font-size:32px; }
+.reader-dock .story-actions .story-play { width:64px; height:64px; flex:none; }
+.reader-dock .story-play svg { width:32px; height:32px; fill:white; }
+.reader-dock .story-actions .story-toggle { font-size:15px; width:56px; padding:0 4px; color:#096441; }
+@media(max-height:740px) {
+  .reader-dock { padding:8px 12px 12px; }
+  .reader-dock .story-seek { height:30px; }
+  .reader-dock .story-actions .story-play { width:54px; height:54px; }
+  .focus-reader .story-book { margin-top:0; padding:4px 9px 10px; }
+  .focus-reader .story-head { margin-bottom:3px; }
+  .mobile .focus-reader .story-en { font-size:22px; }
+  .focus-reader .story-zh { margin-top:7px; font-size:15px; }
+  .read-copy { padding:10px 3px 4px; }
 }
 
-@media(max-height:730px) {
- .mobile .phone-shell:has(main[data-route="reading"]) .phone-header { position:static; padding-block:4px; }
- .mobile .reading-page .toolbar { top:0; gap:5px; padding:5px 0; }
- .mobile .reading-page .story-head { margin-bottom:4px; font-size:13px; }
- .mobile .reading-page .story-en { font-size:19px; margin:6px 0 2px; }
- .mobile .reading-page .story-zh { font-size:14px; }
- .mobile .reading-page .story-seek { margin:2px auto; }
- .mobile .reading-page .story-book { scroll-margin-top:107px; }
- .mobile .reading-page .story-status { margin-top:6px; font-size:12px; }
- .mobile .reading-page .story-scene { max-height:clamp(95px,calc(100dvh - 550px),172px); }
+/* 词卡的页码打开词表，底部进度条不再承担精确点按。 */
+.mobile.immersive .words-page { height:100%; display:flex; flex-direction:column; min-height:0; padding:0; }
+.mobile.immersive .words-deck-section { flex:1; padding:0 14px; }
+.mobile .words-page .words-deck-swipe-area { overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+.mobile .word-listen { grid-area:audio; display:flex; gap:9px; }
+.word-listen button { flex:1; min-height:44px; border-radius:12px; background:#e2f5eb; color:#125e40; font-size:15px; font-weight:700; }
+.word-listen button.active { background:#128457; color:white; }
+.mobile.immersive .words-page .deck-arrow { width:48px; height:48px; font-size:29px; }
+.mobile.immersive .words-page .words-deck-nav { flex:none; padding:4px 0 10px; gap:18px; margin:0; }
+.mobile .card-track { flex:1; }
+.mobile .words-page .phonics-columns { flex-wrap:wrap; }
+.mobile .words-page .phonics-pair { min-height:44px; justify-content:center; }
+.mobile .words-page .short-phonics .phonics-columns { width:100%; gap:10px; }
+.mobile .words-page .short-phonics .phonics-pair { flex:1; max-width:76px; }
+.mobile .words-page .short-phonics .letter-tile { width:100%; }
+.mobile .words-page .word-save { min-width:44px; min-height:44px; }
+.mobile .words-page .word-meaning-row .tag { display:none; }
+.mobile .words-page .word-card { border-radius:20px; }
+.mobile .words-page .word-head-panel { background:transparent; }
+.mobile.immersive .words-page:not(.card-mode) { background:#eef6ff; }
+.mobile .words-page:not(.card-mode) > div:last-child { flex:1; min-height:0; display:flex; flex-direction:column; }
+.mobile .quiz-card {
+  display:flex; flex-direction:column;
+  height:100%; overflow-y:auto; margin:0; padding:0;
+  border:0; border-radius:0; box-shadow:none;
+}
+.mobile .quiz-card > div { flex:none; }
+.mobile .quiz-progress { justify-content:center; margin:auto 0 18px; padding:12px 0 0; }
+.mobile .quiz-prompt { margin:0 0 22px; padding:0 14px; }
+.mobile .quiz-card .quiz-tip { min-height:46px; padding-inline:25px; font-size:17px; border-radius:22px; }
+.mobile .quiz-meaning { font-size:26px; }
+.mobile .quiz-ipa { font-size:16px; color:#435f76; }
+.mobile .quiz-slots { gap:8px; padding:0 12px; }
+.mobile .quiz-card .quiz-slot,.mobile .quiz-card .pool-tile {
+  min-width:clamp(52px,16vw,76px); min-height:clamp(55px,8.5dvh,77px);
+  padding:6px 9px; border-radius:15px; font-size:24px;
+}
+.mobile .quiz-note { padding:20px 10px; }
+.mobile .quiz-pool { padding:22px 12px; gap:13px 8px; margin:0; }
+.mobile .quiz-card .quiz-footer { margin:0; padding:12px 10px 24px; gap:8px; position:sticky; bottom:0; }
+.mobile .quiz-footer button { flex:1; max-width:238px; min-height:48px; padding:0 6px; font-size:16px; }
+.mobile .quiz-footer .quiz-check { flex:1.55; }
+.mobile .quiz-card::after { content:""; flex:auto; background:white; }
+.mobile .quiz-card::before { content:""; flex:auto; }
+@media(max-height:690px) {
+  .mobile .quiz-progress { margin:0 0 12px; padding-top:8px; }
+  .mobile .quiz-prompt { margin-bottom:12px; }
+  .mobile .quiz-note { padding:12px 6px; font-size:13px; }
+  .mobile .quiz-meaning { font-size:21px; }
+  .mobile .quiz-card .quiz-ipa { margin-top:2px; font-size:14px; }
+  .mobile .quiz-pool { padding:14px 12px; }
+  .mobile .quiz-card .quiz-footer { padding:8px 12px 16px; }
+  .mobile .quiz-card .quiz-slot,.mobile .quiz-card .pool-tile { min-width:49px; min-height:51px; font-size:20px; }
+}
+
+/* 听写工具和提示在可视区底部，编辑区单独滚动。 */
+body.mobile.immersive.is-dictation main[data-route] {
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  position:fixed; inset:auto 0; top:var(--usable-top,0);
+  width:min(100%,var(--phone-width)); margin-inline:auto;
+  height:var(--usable-height,100dvh); background:#fff;
+}
+.mobile.immersive .dictation-page { border-radius:0; border:0; box-shadow:none; background:#fff; backdrop-filter:none; }
+
+.mobile .dict-dock { flex:none; padding:8px 14px 14px; background:white; border-top:1px solid #dcebe3; }
+.dict-dock-buttons { display:flex; gap:8px; }
+.dict-dock-buttons button {
+  flex:1; display:flex; justify-content:center; align-items:center;
+  min-height:48px; gap:6px; border-radius:15px; background:#e9f6ef;
+  font-size:16px; font-weight:650; color:#126343;
+}
+.dict-dock-buttons .dict-check { flex:1.45; background:#0a8256; color:white; box-shadow:0 3px #07583d; }
+.dict-dock-buttons svg { width:18px; height:18px; }
+.dict-dock-info { display:flex; justify-content:center; align-items:center; gap:8px; font-size:13px; color:#586e65; text-align:center; }
+.dict-dock-info:not(:empty) { margin-bottom:8px; }
+.dict-clue { color:#84500a; font-size:14px; font-weight:600; }
+.part-index { flex:none; color:#10784e; font-weight:650; }
+.mobile .dict-stage { padding:16px 13px; overscroll-behavior:contain; scroll-padding:12px; }
+.mobile .dict-asking { gap:18px; }
+.mobile .dict-asking .dict-scene-box.is-wide { width:min(100%,54dvh); }
+.mobile .dict-asking .dict-zh-prompt { font-size:20px; line-height:1.5; text-wrap:balance; }
+.mobile .dict-asking .dict-prompt-head { gap:6px; }
+.mobile .dict-typing-line { gap:10px 6px; }
+.mobile .dict-segment.is-grouped {
+  width:100%; display:flex; align-items:flex-start; flex-wrap:wrap; justify-content:center;
+  padding:11px 7px; border-radius:16px; gap:8px 5px;
+  background:#fafbf9; border:1px solid transparent;
+}
+.mobile .dict-segment.is-grouped.is-current { background:#f0faf5; border-color:#a5dec1; }
+.mobile .dict-segment .dict-slot-input { touch-action:manipulation; font-size:21px; height:44px; padding:4px 2px; min-width:39px; border-bottom:2px solid #a2b4ad; border-radius:8px 8px 0 0; }
+.mobile .dict-segment .dict-slot.is-active .dict-slot-input { background:#e0f3e7; border-bottom:3px solid #0b8054; }
+.mobile .dict-segment .dict-slot.is-correct .dict-slot-input { border-color:#21a46e; background:#e1f6ea; }
+.mobile .dict-segment .dict-slot.is-wrong .dict-slot-input { background:#fff0e9; border-color:#c9422a; }
+.mobile .dict-segment .dict-slot[data-punct] { position:relative; margin-right:12px; }
+.mobile .dict-segment .dict-slot[data-punct]::after {
+  content:attr(data-punct); position:absolute; left:100%; top:2px;
+  color:#2f4d3e; font-size:19px; line-height:44px;
+}
+.mobile .dict-segment .dict-slot-ipa, .mobile .dict-segment .dict-slot-label { min-height:18px; line-height:18px; font-size:13px; }
+.mobile .dict-segment .dict-slot.is-correct { cursor:default; }
+.mobile .dict-segment .dict-slot.is-correct input { pointer-events:none; }
+.mobile .dict-revealed { padding:8px 4px; }
+.mobile .dict-sentence-reveal { padding-inline:8px; text-align:center; }
+.mobile .dict-sentence-reveal .story-en { text-wrap:balance; font-size:clamp(21px,6vw,28px); }
+.mobile .dict-reveal-info-col { align-items:center; gap:9px; }
+.mobile .dict-reveal-badge { align-self:center; }
+.mobile .dict-word-reveal { flex-direction:column; gap:14px; }
+.mobile .dict-word-reveal .dict-reveal-info-col { max-width:100%; }
+.mobile .dict-word-reveal .dict-reveal-card-frame { width:min(62vw,36dvh); }
+.mobile .dict-word-reveal .dict-reveal-word { text-align:center; overflow-wrap:anywhere; }
+.mobile .dict-phoneme-row { justify-content:center; }
+.mobile .editing .dict-scene-box, .mobile .editing .dict-speaker-tag, .mobile .editing .dict-pos-tag { display:none; }
+.mobile .editing .dict-asking { gap:12px; }
+.mobile .editing .dict-asking .dict-zh-prompt { font-size:16px; }
+.mobile .editing .dict-stage { padding:8px 10px; }
+.mobile .editing .dict-dock { padding:6px 10px 8px; }
+.mobile .editing .practice-bar { padding-block:0; }
+.mobile .editing .dict-dock-buttons button { min-height:44px; }
+.mobile .dict-dock:has(.dict-clue) { background:#fffaf0; }
+.mobile .dict-modal { max-height:100%; overflow:auto; }
+@media(max-height:500px) {
+  .mobile .dict-asking .dict-scene-box { display:none; }
+  .mobile .practice-bar { padding-block:0; }
+  .mobile .dict-dock-info:not(:empty) { margin-bottom:5px; }
+  .mobile .dict-dock-info { font-size:12px; }
+  .mobile .words-page .words-deck-swipe-area { grid-template-rows:100px max-content; }
+}
+
+/* 切换栏独立于横向滑卡区，输入过程中仍能直接切换。 */
+.mobile .practice-modes {
+  flex:none; display:flex; gap:3px; margin:0 14px 10px; padding:3px; border-radius:15px;
+  background:#e5f0eb; align-items:stretch;
+}
+.mobile .practice-modes a {
+  flex:1 1 auto; min-height:42px; display:grid; place-items:center; color:#425e52;
+  font-size:clamp(14px,3.9vw,16px); font-weight:650; line-height:1.2; padding:0 5px;
+  text-decoration:none; border-radius:12px; touch-action:manipulation;
+}
+.mobile .practice-modes a[aria-current] {
+  color:#086945; background:white; box-shadow:0 1px 4px #0d4f3620; font-weight:800;
+}
+.mobile .practice-modes a:active { background:#d2e6dd; }
+.mobile .practice-modes a:focus-visible { outline:2px solid #09865b; }
+.mobile .words-page:not(.card-mode) .practice-modes { background:#dcebf9; }
+.mobile .words-page:not(.card-mode) .practice-modes a[aria-current] { color:#1e5ea8; }
+.mobile .word-study { grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"header" "modes" "progress" "content" "actions"; }
+.mobile .word-study .practice-modes { grid-area:modes; margin:0; }
+.mobile .editing .practice-modes { margin-bottom:4px; }
+@media(max-height:690px) {
+  .mobile .practice-bar { padding-block:0; }
+  .mobile .practice-modes { margin:0 10px 5px; }
+  .mobile .practice-modes a { min-height:40px; }
+  .mobile .quiz-card .quiz-slot,.mobile .quiz-card .pool-tile { min-width:46px; min-height:46px; padding:3px 8px; }
+  .mobile .quiz-pool { padding:9px 10px; gap:8px 6px; }
+  .mobile .quiz-note { padding-block:8px; }
+  .mobile .word-study { --study-gap:5px; padding-top:max(0px,env(safe-area-inset-top)); }
 }

@@ -921,9 +921,6 @@ body.is-dictation {
 @media (max-width:720px) {
   .is-dictation main[data-route="dictation"] { padding:6px; }
 }
-.is-dictation.mobile main[data-route="dictation"] { padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
-.is-dictation.mobile .phone-header,.is-dictation.mobile .phone-shell::after { display:none; }
-.is-dictation.mobile .phone-shell { padding-top:env(safe-area-inset-top); }
 .is-dictation main { container-type:inline-size; }
 @container (max-width:720px) {
   .dictation-page { border-radius:16px; }
@@ -1011,3 +1008,5 @@ body.is-dictation {
  .dict-asking .dict-submit-row { grid-row:4; align-self:start; }
  .dict-asking:has(.dict-typing-line) .dict-slot-input,.dict-asking:has(.dict-typing-line) .dict-punct { font-size:clamp(24px,2.2vw,32px); }
 }
+
+.dict-segment { display:contents; }

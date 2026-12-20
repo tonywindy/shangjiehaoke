@@ -65,8 +65,6 @@ body:has(.sheet-mask,.modal-mask){overflow:hidden}
  .home-page .sky-score{font-size:12px}
 }
 @media(min-width:540px) and (max-width:899px){
- body:not(.mobile) .sky-art{width:33%;right:7%}
- body:not(.mobile) .sky-land{width:78%}
  body:not(.mobile) .sky-title{font-size:38px}
  body:not(.mobile) .sky-copy{padding:24px}
  body:not(.mobile) .sky-practice{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -181,8 +179,6 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .sky-unit:hover { background:var(--bg-pine-soft); }
  body:not(.mobile) .sky-meta { font-size:14px; margin-bottom:2px; }
  body:not(.mobile) .sky-cover { margin:0; border-radius:26px; }
- body:not(.mobile) .sky-land { width:80%; height:100%; }
- body:not(.mobile) .sky-art { width:38%; max-width:320px; right:7%; top:48%; transform:translateY(-50%); }
  body:not(.mobile) .sky-copy { padding:34px 0 38px 4.5%; width:55%; }
  body:not(.mobile) .sky-tag { font-size:15px; gap:14px; }
  body:not(.mobile) .sky-tag span:first-child { padding:4px 15px; font-size:16px; }
@@ -536,4 +532,34 @@ button,[role="button"],select{cursor:pointer}
  body:not(.mobile) .story-spread .sentence-zh { font-size:14px; }
  body:not(.mobile) .story-spread .action-ico { padding:0 6px; }
  body:not(.mobile) .reading-page .section-tabs { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+}
+
+/* 单元封面。前景图与文字各自占用一列，长标题可以自然换行。 */
+.home-page .sky-cover[data-theme] {
+  --sky:#afe4ff; --ridge:#92deeb; --hill:#4cc8c7; --ink:#164562;
+  background:var(--sky);
+  background:linear-gradient(115deg,color-mix(in srgb,var(--sky) 30%,white),var(--sky));
+  color:var(--ink); isolation:isolate;
+}
+.home-page .sky-cover[data-theme="peach"] { --sky:#ffcc9d; --ridge:#ffb371; --hill:#ff936b; --ink:#702f20; }
+.home-page .sky-cover[data-theme="honey"] { --sky:#ffe598; --ridge:#ffcf66; --hill:#f6b65b; --ink:#623c16; }
+.home-page .sky-cover[data-theme="mint"] { --sky:#adf0d4; --ridge:#82deae; --hill:#55c298; --ink:#105547; }
+.home-page .sky-cover[data-theme="lilac"] { --sky:#d5c6ff; --ridge:#b9a3f2; --hill:#a28ce1; --ink:#443578; }
+.home-page .sky-cover[data-theme="pink"] { --sky:#ffc5d9; --ridge:#f9acc8; --hill:#f589af; --ink:#773454; }
+.home-page .sky-cover[data-theme="blue"] { --sky:#b0c9fc; --ridge:#92b0e5; --hill:#6c92d1; --ink:#233d6c; }
+.home-page .sky-cover[data-theme="ice"] { --sky:#a3ddff; --ridge:#e2f8ff; --hill:#fff; --ink:#194568; }
+.home-page .sky-cover[data-theme="violet"] { --sky:#aeafff; --ridge:#948ee2; --hill:#7569be; --ink:#393072; }
+.unit-scenery,.unit-scenery svg { position:absolute; inset:0; height:100%; width:100%; pointer-events:none; }
+.unit-picture { position:absolute; width:44%; max-width:315px; aspect-ratio:1; right:1%; top:50%; transform:translateY(-50%); }
+.unit-picture img { object-fit:contain; position:absolute; aspect-ratio:1; filter:drop-shadow(0 7px 5px #3c325923); }
+.unit-object { width:72%; right:10%; bottom:17%; transform:rotate(8deg); }
+.unit-accent { width:44%; left:0; bottom:9%; transform:rotate(-13deg); }
+.home-page .sky-cover[data-theme] :is(.sky-tag,.sky-sub) { color:var(--ink); }
+@media(prefers-reduced-motion:no-preference) {
+  .unit-object,.unit-accent { animation:unit-arrive .26s ease-out both; }
+  .unit-accent { animation-delay:.05s; }
+  @keyframes unit-arrive { from { opacity:0; translate:0 7px; scale:.94; } }
+}
+@media(min-width:900px) {
+  body:not(.mobile) .unit-picture { right:3%; max-height:100%; width:auto; max-width:42%; height:100%; }
 }
