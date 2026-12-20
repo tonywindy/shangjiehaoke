@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'worker/.wrangler/**', 'public/langdu/**', 'public/maiyayingyu/**']),
+  // The classroom script fragments share a global scope. site.py checks the assembled scripts.
+  globalIgnores(['dist', 'worker/.wrangler/**', 'public/langdu/**', 'public/maiyayingyu/**',
+    'scripts/math-coach/**/*.js', 'public/grade4-review/revision/lesson.js']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

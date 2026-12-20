@@ -40,6 +40,14 @@ export const SITE_PAGES = [
 
 export const WORKS_DATA = [
   {
+    id: 'grade4-review',
+    title: '四上数学 · 期末复习',
+    cover: withBasePath('/works-covers/grade4-review.svg'),
+    path: withBasePath('/grade4-review/'),
+    pageType: PAGE_TYPES.TOOL,
+    tags: ['四年级上册', '互动练习', '双人 PK'],
+  },
+  {
     id: 'maiyayingyu',
     title: '麦芽英语 · 麦芽小电台',
     cover: withBasePath('/maiyayingyu/images/radio/broadcast.jpg'),

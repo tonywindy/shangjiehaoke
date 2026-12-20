@@ -1,0 +1,71 @@
+
+.mult .top{gap:.4em;padding:.65em 0;justify-content:space-between}
+.mult #round,.mult:not(.gate) #dots{display:none}
+.mult #dots{margin:0}.mult #dots i{display:none}
+.mult .mtabs{display:flex;gap:.25em;background:#eef4ff;border-radius:.95em;padding:.24em}
+.mult .mtabs a{font-size:.97em;padding:.5em .88em;color:#50668f;background:none;border:none}
+.mult .mtabs a[aria-current=true]{color:var(--a);background:white;box-shadow:0 .12em .4em #245eda26}
+.mult h1{font-size:min(2.15em,4.6vh);margin:.08em 0 .18em}
+.mult .mwork{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:1.5em;overflow:visible;padding:.45em 1.4em 1em;min-height:0}
+.mwork #scene{gap:.6em;height:auto;container-type:size;font-size:1em!important}
+.mwork #controls{background:#eef4ff;border-radius:1.3em;border:2px solid #d7e5ff;padding:1.15em;min-height:0;gap:0;min-width:0}
+.mhead{display:flex;gap:1.2em;align-items:center;color:var(--muted);font-size:min(3.9cqh,3cqw)}
+.mhead b{background:#eef4ff;padding:.13em .8em;color:#2159d9;border-radius:.42em;font:700 1.6em Arial}
+.mgrid{font:700 min(10.3cqh,10.7cqw)/1 Arial,"Microsoft YaHei";display:grid;gap:.13em;width:8.6em}
+.mrow{display:grid;grid-template-columns:.8em repeat(5,1fr);gap:.12em;align-items:center}
+.mrow>span{text-align:center;color:#355687;font-size:.85em}
+.mrow.rule{border-top:.07em solid #183561;padding-top:.12em}
+.mc,.zeroDrop{display:flex;align-items:center;justify-content:center;border-radius:.19em;position:relative;height:1.24em;color:#18345c;padding:0;min-width:0;background:#f6f9ff;border:none;font-family:Arial,sans-serif;touch-action:none}
+.mplaces .mc{font-size:.43em;background:none;color:#607aa1;font-family:inherit}
+.mplaces .nowCol{color:#bf4b06;background:#fff0c8}
+.mc.blue,.mc.inkBlue{color:#205ce4;background:#e9f1ff}
+.mc.inkMint{background:#e4f9f3;color:#057c69}
+.mc.inkFinal{color:#142f58;background:#edf2fe}
+.mc.spent{color:#b4c3dc;background:#f5f8fc}
+.mc.orange,.mc.hovered,.mc.movable,.zeroDrop.hovered{background:#ffebbe;color:#ba4605;border:.045em solid #ffb44a}
+.mc.movable{cursor:grab;box-shadow:0 .09em 0 #ffb553}
+.mc.selectable,.mc.target,.zeroDrop,.mc.free{color:#2361e7;background:#eef5ff;border:.05em dashed #8bb1fc}
+.mc.selectable{border-style:solid;box-shadow:0 .07em 0 #bfdaff}
+.mc.hovered,.zeroDrop.hovered{background:#ffe087;transform:scale(1.08)}
+.mc.writing,.mc.free.writing,.mc i.pending{background:#fff1cc;color:#b14704;border:.05em solid #fc9d20;animation:mFocus 1.2s ease-in-out infinite}
+.mc i{font:700 .52em/1 Arial;position:absolute;left:-.52em;top:-.3em;min-width:1.3em;height:1.3em;display:grid;place-items:center;background:#eff2f9;color:#8598b9;border-radius:50%;z-index:2}
+.mc i.fresh,.mc i.pending{background:#ffcc5e;color:#803205;animation:mFly .28s ease-out;box-shadow:0 0 0 .1em white}
+@keyframes mFly{from{transform:translate(2em,.5em) scale(.6)}}
+@keyframes mFocus{50%{box-shadow:0 0 0 .08em #ffbf5477}}
+.machine{height:100%;width:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.6em;text-align:center}
+.mlabel{font-size:1.12em;color:#526990}
+.mcalc{font:700 1.78em/1.45 Arial,"Microsoft YaHei";background:white;color:#154ccc;border:1px solid #c3d8ff;border-radius:.44em}
+.mkeys{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:.66em}
+.mkeys button{font-size:1.92em;padding:0;min-height:0;border-radius:.37em;box-shadow:0 3px 0 #c9daf8;color:#18345c;touch-action:none}
+.mkeys .go,.mkeys .undo{font-size:1.1em;border-radius:.6em;background:#235ce5;color:white}
+.mkeys .undo{color:#964007;background:#fff0c9}
+.mkeys button:disabled{opacity:.35}
+.mhelp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.1em}
+.mhelp b{font-size:1.72em}.mhelp span{font-size:1.14em;color:#48658d}
+.handIcon,.factorTile{font:700 4.45em/1 Arial;width:1.58em;height:1.58em;display:grid;place-content:center;border-radius:50%;background:#d9e7ff;color:#235ce5}
+.factorTile{width:2.24em;border-radius:.24em;height:1.45em}
+.mAnswerFinal{font-size:1.65em;color:#04785e}
+.msigns{display:grid;grid-template-columns:1fr 1fr;gap:.3em;font:700 2.7em Arial}
+.msigns button{width:1.65em}
+.factors,.mtail,.factors>div{display:flex;align-items:center;gap:.16em}
+.factors,.mtail,.smallMult,.manswer{font:700 min(14cqh,10cqw)/1.25 Arial,"Microsoft YaHei"}
+.factors{gap:.35em}.factors .mc,.zeroDrop{width:1em}
+.factors .plain,.factors .spent{cursor:default}
+.smallMult,.manswer{font-size:min(10cqh,7cqw)}
+.mtail{font-size:min(12cqh,9cqw)}
+.zeroDrop.got{border:0;background:#ffedc2;color:#b44705;animation:mFly .26s ease-out}
+.coreProduct{padding:.08em .25em;border-radius:.22em;background:#e5efff;color:#1f5be4}
+.mc.mghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-70%);font-size:min(7vw,10vh);width:auto;padding:.12em .25em;box-shadow:0 8px 20px #714b2938}
+.dragging{opacity:.32}
+@media(max-width:1050px){.mult .top{font-size:.9em}.mult .mtabs a{padding:.5em}.mult .mwork{padding-inline:.25em}}
+@media(max-width:830px){.mult .mtabs{order:5;width:100%;justify-content:space-between;font-size:clamp(10px,2.45vw,15px)}.mult .top{flex-wrap:wrap}.mult .mtabs a{padding:.5em .2em}.mult .mwork{gap:.5em;grid-template-columns:58% 42%}.mult .mwork #controls{padding:.54em}.mult .mkeys{gap:.4em}.mult .mcalc{font-size:1.4em}}
+@media(max-width:700px){.mult:not(.dual) .mwork{display:flex;flex-direction:column}.mult:not(.dual) .mwork #scene{height:min(87vw,45vh);flex:none}.mult:not(.dual) .mwork #controls{min-height:9em}.mult:not(.dual) .machine{height:34vh}.mult:not(.dual) .mhelp{font-size:.72em;gap:.4em}.mult:not(.dual) .mhead{font-size:min(4cqh,4cqw)}}
+.mult.dual .mwork{display:grid;grid-template-columns:57% 43%;padding:.3em .36em .7em;gap:.4em}
+.mult.dual .mkeys{gap:.4em}
+.mult.dual .mwork #controls{padding:.65em .46em;font-size:.95em}
+.mult.dual .mhelp{font-size:.84em}
+.mult.dual .mcalc{font-size:1.28em}
+.mult.dual #dots:empty{display:none}
+.mult.dual .mgrid{font-size:min(9.9cqh,11.4cqw)}
+.mult.dual .mhead{font-size:min(4cqh,4cqw)}
+@media(prefers-reduced-motion:reduce){.mult *{animation:none!important}}
