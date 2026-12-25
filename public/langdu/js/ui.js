@@ -220,9 +220,12 @@ export function readingClip(text) {
   return `audio/reading/${encodeURIComponent(text)}.mp3`;
 }
 
+// 预加载、带读和单字点读共用版本号，避免命中旧模型的浏览器缓存。
+const clipUrl = clip => `${clip}?v=f5-1`;
+
 export function preloadReading(text) {
   if (!text || navigator.connection?.saveData) return;
-  fetch(readingClip(text), { priority: 'low' }).catch(() => {});
+  fetch(clipUrl(readingClip(text)), { priority: 'low' }).catch(() => {});
 }
 
 function fallbackSpeak(text, wait, voice) {
@@ -290,7 +293,7 @@ export async function speak(text, { wait = false, clip = '', preferLocal = false
 
   // 使用点击事件直接启动静态 MP3，播放成功时无需请求语音服务。
   if (clip) {
-    const played = await playUrl(clip, wait);
+    const played = await playUrl(clipUrl(clip), wait);
     if (played || seq !== ttsSeq) return played;
   }
   if (preferLocal && s.asr !== 'demo') {

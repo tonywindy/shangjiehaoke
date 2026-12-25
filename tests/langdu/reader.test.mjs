@@ -71,10 +71,16 @@ async function mockSpeech(page) {
     window.spoken = [];
     window.clips = [];
     window.completedClips = [];
+    window.clipVersions = [];
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      this.addEventListener('playing', () => window.clips.push(decodeURIComponent(this.src.split('/').pop())), { once: true });
-      this.addEventListener('ended', () => window.completedClips.push(decodeURIComponent(this.src.split('/').pop())), { once: true });
+      const url = new URL(this.src);
+      const name = decodeURIComponent(url.pathname.split('/').pop());
+      this.addEventListener('playing', () => {
+        window.clipVersions.push(url.searchParams.get('v'));
+        window.clips.push(name);
+      }, { once: true });
+      this.addEventListener('ended', () => window.completedClips.push(name), { once: true });
       return play.call(this);
     };
     speechSynthesis.speak = u => {
@@ -92,6 +98,7 @@ test('轻点汉字或拼音直接读音，连续点按只高亮最后一个字�
   await page.waitForFunction(() => window.clips.includes('cao3.mp3'));
   await page.locator('#text .py').first().tap();
   await page.waitForFunction(() => window.clips.includes('tian1.mp3'));
+  assert.deepEqual(await page.evaluate(() => window.clipVersions), ['f5-1', 'f5-1']);
   assert.equal(await page.innerText('.pronouncing .hz'), '天');
   await page.waitForSelector('.pronouncing', { state: 'detached' });
   assert.deepEqual(await page.evaluate(() => window.spoken), []);
@@ -123,6 +130,7 @@ test('词语卡按原文播放本地 MP3，不改变跟读位置', async t => {
   await mockSpeech(page);
   await page.getByRole('button', { name: '东西', exact: true }).tap();
   await page.waitForFunction(() => window.completedClips.includes('东西.mp3'));
+  assert.deepEqual(await page.evaluate(() => window.clipVersions), ['f5-1']);
   assert.deepEqual(await page.evaluate(() => window.spoken), []);
   assert.equal(await page.locator('.ch.read').count(), 0);
 });
@@ -144,13 +152,16 @@ test('带读长句完整播放，点击再听这句复用同一段 MP3', async t
 test('同一个字依课文读音选择 MP3，文件缺失时仍能听读', async t => {
   const page = await reader(t, 'shei-de-shou-ming-chang');
   await mockSpeech(page);
+  assert.equal(await page.locator('.title-line .py').first().innerText(), 'shéi');
+  await page.locator('.title-line .hz').first().tap();
+  await page.waitForFunction(() => window.clips.includes('shei2.mp3'));
   await page.locator('.title-line .hz').last().tap();
   await page.waitForFunction(() => window.clips.includes('chang2.mp3'));
   await page.evaluate(() => { location.hash = '#/read/tian-he-di'; });
   await page.locator('.tb-title', { hasText: '天和地' }).waitFor();
   await page.locator('.para .hz', { hasText: '长' }).tap();
   await page.waitForFunction(() => window.clips.includes('zhang3.mp3'));
-  await page.route('**/audio/syllables/tian1.mp3', r => r.abort());
+  await page.route('**/audio/syllables/tian1.mp3?v=f5-1', r => r.abort());
   await page.locator('#text .hz').first().tap();
   await page.waitForFunction(() => window.spoken.includes('天'));
   await page.evaluate(() => window.utterance.onend());

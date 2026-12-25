@@ -1,161 +1,212 @@
-"""离线生成朗读小屋点读音频。用装有 kokoro==0.9.4、misaki[zh]==0.9.4、
-torch 的 Python 运行，需要本机的 Kokoro 中文模型、Node 和 lame。
-默认生成单字，可指定个别音节，如 python scripts/langdu-voice.py chang2 zhang3。
-python scripts/langdu-voice.py --reading 生成标题、正文和词语，可追加要重做的原文。
+"""用缓存的 F5TTS_v1_Base 和 Vocos 离线生成朗读小屋的 MP3。
+
+依赖 f5-tts==1.2.0、praat-parselmouth==0.4.7、Node、lame。
+python scripts/langdu-voice.py [chang2 zhang3 ...]       单字
+python scripts/langdu-voice.py --reading [乐器 ...]      标题、正文和词语
+--out 可指定试听目录。两个参考音来自原版《天和地》的合成语音，独立保存以免迭代失真。
 """
+import argparse
 import json
 import os
-import re
 from pathlib import Path
 import subprocess
-import sys
 
 os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 import numpy as np
+import parselmouth
+from parselmouth.praat import call
+import soundfile as sf
 import torch
-from kokoro import KModel
-from misaki.zh_frontend import ZH_MAP
-from pypinyin.contrib.tone_convert import to_finals, to_initials
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "public/langdu/audio"
-REPO = "hexgrad/Kokoro-82M-v1.1-zh"
-VOICE = "zf_001"
+HERE = Path(__file__).resolve().parent
 RATE = 24000
+HOP = 256
+# 模型词表没有部分轻声音节，先使用本调，在单字输出时单独调整轻声。
+NEUTRAL = {
+    "bao5": "bao3", "mao5": "mao2", "qi5": "qi4", "jing5": "jing1",
+    "liang5": "liang4", "fa5": "fa4", "xing5": "xing1", "ge5": "ge1",
+    "ling5": "ling2", "long5": "long2", "mei5": "mei4", "duo5": "duo3",
+    "hu5": "hu4", "gu5": "gu3",
+}
 
 
-def phonemes(key):
-    base = key[:-1].replace("v", "ü")
-    initial = to_initials(base, strict=True)
-    final = to_finals(base, strict=True).replace("ü", "v")
-    # 与 misaki.zh_frontend 对两组舌尖元音的处理一致。
-    if final == "i":
-        if initial in ("z", "c", "s"):
-            final = "ii"
-        elif initial in ("zh", "ch", "sh", "r"):
-            final = "iii"
-    return (ZH_MAP[initial] if initial else "") + ZH_MAP[final] + key[-1] + "."
+def phone(py):
+    # 这个版本的 F5 把 shei2 读成近似 xié，实际发出 shéi 的词元是 shui2。
+    if py == "shei2":
+        return "shui2"
+    return NEUTRAL.get(py, py.removesuffix("5"))
 
 
-def tone_guide(tone):
-    # 单字容易带上句末降调，保留模型的音色和时长，给有声段叠加普通话声调轮廓。
+def inputs(key, syllables):
+    """直接指定 F5 的带调拼音，避免模型重新分词后读错多音字。"""
+    if syllables is None:
+        return [" ", phone(key), "。"], 1
+    text = key.replace("“", "").replace("”", "").replace("：", "，").rstrip("，")
+    if text[-1] not in "。！？":
+        text += "。"
+    keys = syllables.split()
+    tokens = []
+    j = 0
+    for i, ch in enumerate(text):
+        if not "一" <= ch <= "鿿":
+            tokens.append(ch)
+            continue
+        py = keys[j]
+        j += 1
+        if i + 1 < len(text) and "一" <= text[i + 1] <= "鿿":
+            tone = keys[j][-1]
+            if ch == "一":
+                py = "yi2" if tone == "4" else "yi4"
+            if ch == "不" and tone == "4":
+                py = "bu2"
+            # 表演、送给我、水井让模型按上下文变调，强制二声会读错声母或韵母。
+            if py.endswith("3") and tone == "3" and py not in {"biao3", "gei3", "shui3"}:
+                py = py[:-1] + "2"
+        tokens.extend([" ", phone(py)])
+    if j != len(keys):
+        raise ValueError(f"课文与注音长度不同 {key}")
+    return tokens, j
+
+
+def load_model():
+    from f5_tts.api import F5TTS
+    from huggingface_hub import hf_hub_download, snapshot_download
+    torch.set_num_threads(4)
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    model = F5TTS(
+        ckpt_file=hf_hub_download("SWivid/F5-TTS", "F5TTS_v1_Base/model_1250000.safetensors",
+                                  local_files_only=True),
+        vocoder_local_path=snapshot_download("charactr/vocos-mel-24khz", local_files_only=True),
+        device=device,
+    )
+    if device == "mps":
+        model.ema_model.half()
+    return model
+
+
+def reference(model, alt):
+    from f5_tts.infer.utils_infer import convert_char_to_pinyin, preprocess_ref_audio_text
+    text = "大地是绿绿的，长满树和花草。" if alt else "天空是蓝蓝的，飘着朵朵白云。"
+    path = HERE / ("langdu-reference-alt.wav" if alt else "langdu-reference.wav")
+    wav, _ = preprocess_ref_audio_text(str(path), text)
+    x, sr = sf.read(wav, dtype="float32")
+    if sr != RATE or x.ndim != 1:
+        raise ValueError(path)
+    audio = torch.tensor(x, device=model.device).reshape(1, -1)
+    audio *= max(.1 / audio.square().mean().sqrt().item(), 1.)
+    mel = model.ema_model.mel_spec(audio).permute(0, 2, 1)
+    return mel, len(x) // HOP, convert_char_to_pinyin([text])[0]
+
+
+# 试听后选定的参考句、随机种子、时长倍率、采样步数。
+TAKES = {
+    "hai2": (True, 1234, 1., 16),
+    "zhang3": (True, 1234, 1., 14),
+    "只有鸭子的羽毛像雨衣一样不怕水，真神奇啊！": (False, 2026, 1.1, 20),
+}
+
+
+@torch.inference_mode()
+def synthesize(model, refs, key, syllables):
+    alt, seed, scale, steps = TAKES.get(key, (False, 1234, 1., 16))
+    if alt not in refs:
+        refs[alt] = reference(model, alt)
+    mel, offset, prompt = refs[alt]
+    tokens, count = inputs(key, syllables)
+    unknown = set(prompt + tokens) - model.ema_model.vocab_char_map.keys()
+    if unknown:
+        raise ValueError(f"词表缺少 {unknown} — {key}")
+    pauses = sum(t in "，、" for t in tokens)
+    frames = 68 if count == 1 else round((.34 + .267 * count + .19 * pauses) * RATE / HOP)
+    result, _ = model.ema_model.sample(
+        cond=mel, text=[prompt + tokens], duration=offset + round(frames * scale),
+        seed=seed, steps=steps, cfg_strength=2, sway_sampling_coef=-1,
+    )
+    wave = model.vocoder.decode(result[:, offset:].float().permute(0, 2, 1))
+    return wave.cpu().numpy().flatten()
+
+
+def tune(x, key):
+    # 独立单字易带上句尾降调。只调整有声段，保留声母，整句不进行声调处理。
+    tone = key[-1]
+    sound = parselmouth.Sound(x, RATE)
+    manip = call(sound, "To Manipulation", .005, 135, 410)
+    tier = call(manip, "Extract pitch tier")
+    n = call(tier, "Get number of points")
+    if n < 4:
+        raise ValueError(f"有声段过短 {key}")
+    times = np.array([call(tier, "Get time from index", i + 1) for i in range(n)])
+    pitch = np.array([call(tier, "Get value at time", t) for t in times])
+    start, end = times[0], times[-1]
+    change = np.median(pitch[-4:]) - np.median(pitch[:4])
+    if ((tone == "1" and abs(change) < 40 and np.median(pitch) > 260)
+            or (tone == "2" and change > 48) or (tone == "4" and change < -65)):
+        return x
     contour = {
-        "1": [290, 296, 298, 296, 293],
-        "2": [238, 230, 237, 275, 325],
-        "3": [243, 216, 181, 196, 277],
-        "4": [312, 325, 300, 236, 177],
-    }.get(tone)
-
-    def adjust(_, inputs):
-        if not contour:
-            return
-        features, pitch, noise, style = inputs
-        voiced = torch.where(pitch[0] > 180)[0]
-        if not len(voiced):
-            return
-        # 只调整主音节，跳过首尾静音区的预测值。
-        groups = np.split(voiced.numpy(), np.where(np.diff(voiced.numpy()) > 1)[0] + 1)
-        indices = max(groups, key=len)
-        target = np.interp(np.linspace(0, 4, len(indices)), np.arange(5), contour)
-        guided = pitch.clone()
-        guided[0, indices] = 0.22 * pitch[0, indices] + 0.78 * torch.tensor(target, dtype=pitch.dtype)
-        return features, guided, noise, style
-
-    return adjust
+        "1": [295, 300, 301, 298, 293], "2": [236, 230, 250, 297, 344],
+        "3": [251, 208, 169, 168, 218], "4": [334, 327, 286, 229, 178],
+        "5": [273, 268, 263, 253, 241],
+    }[tone]
+    call(tier, "Remove points between", 0, sound.duration)
+    target = np.interp(times, np.linspace(start, end, 5), contour)
+    for t, value in zip(times, target * .94 + pitch * .06):
+        call(tier, "Add point", t, value)
+    call([tier, manip], "Replace pitch tier")
+    if tone == "3" and end - start < .24:
+        duration = call(manip, "Extract duration tier")
+        factor = min(2.1, .26 / (end - start))
+        for t, v in [(start - .01, 1), (start + .005, factor), (end - .005, factor), (end + .01, 1)]:
+            call(duration, "Add point", t, v)
+        call([duration, manip], "Replace duration tier")
+    return call(manip, "Get resynthesis (overlap-add)").values[0]
 
 
-def encode(samples, path, count=1):
-    # 保留起音和尾音，裁去模型自带的前后静音，轻微淡入淡出。
-    active = np.flatnonzero(np.abs(samples) > 0.004)
-    if not len(active) or not np.isfinite(samples).all():
-        raise ValueError(f"合成失败 {path}")
-    # 去掉静音后偶发的低幅噪点。
-    gaps = np.flatnonzero(np.diff(active) > RATE * 0.12)
-    if count == 1 and len(gaps) and gaps[-1] > len(active) * 0.98:
-        active = active[:gaps[-1] + 1]
-    x = samples[max(0, active[0] - 720):active[-1] + 1440].copy()
-    if not 0.12 * count * RATE < len(x) < (1 + 0.6 * count) * RATE:
+def encode(samples, path, count):
+    if not np.isfinite(samples).all() or np.max(abs(samples)) < .025:
+        raise ValueError(f"无效音频 {path}")
+    active = np.flatnonzero(abs(samples) > .006 * np.max(abs(samples)))
+    x = samples[max(0, active[0] - 840):active[-1] + 1440].copy()
+    if not .12 * count * RATE < len(x) < (1 + .6 * count) * RATE:
         raise ValueError(f"音频长度异常 {path}")
     x[:120] *= np.linspace(0, 1, 120)
-    x[-360:] *= np.linspace(1, 0, 360)
-    x *= min(0.87 / np.max(np.abs(x)), 0.115 / np.sqrt(np.mean(x ** 2)))
-    pcm = np.rint(x * 32767).astype("<i2").tobytes()
+    x[-240:] *= np.linspace(1, 0, 240)
+    x *= min(.87 / np.max(abs(x)), .115 / np.sqrt(np.mean(x ** 2)))
     tmp = path.with_suffix(".tmp")
-    subprocess.run(["lame", "--silent", "-r", "-s", "24", "-m", "m", "-b", "80",
-                    "-", str(tmp)], input=pcm, check=True)
+    subprocess.run(["lame", "--silent", "-r", "-s", "24", "-m", "m", "-b", "80", "-", str(tmp)],
+                   input=np.rint(x * 32767).astype("<i2").tobytes(), check=True)
     tmp.replace(path)
 
 
-def reading_phones(frontend, text, keys):
-    # 采用模型的分词边界和停顿，逐字使用课文读音。只在连续语流中应用变调。
-    from misaki.zh import ZHG2P
-    clean = ZHG2P.map_punctuation(text).translate(str.maketrans("", "", "“” ")).rstrip(",")
-    if not clean.endswith((".", "!", "?")):
-        clean += "."
-    _, tokens = frontend(clean, with_erhua=False)
-    parts = []
-    pos = 0
-    for token in tokens:
-        if token.text in frontend.punc:
-            parts.append(token.text)
-            continue
-        tones = re.findall("[1-5]", token.phonemes or "")
-        if len(tones) != len(token.text):
-            raise ValueError(f"分词与读音不匹配 {text} {token.text}")
-        for char, tone in zip(token.text, tones):
-            key = keys[pos]
-            pos += 1
-            # 如“一遍”“不怕”“老鼠”。先排除模型把量词“只”读成三声引发的误变调。
-            if char in "一不" or (key.endswith("3") and tone == "2"
-                                  and pos < len(keys) and keys[pos].endswith("3")):
-                key = key[:-1] + tone
-            parts.append(phonemes(key)[:-1])
-        parts.append(token.whitespace)
-    if pos != len(keys):
-        raise ValueError(f"音节数不匹配 {text}")
-    return "".join(parts)
+def render(samples, output, key, syllables):
+    if syllables is None:
+        samples = tune(samples, key)
+    encode(samples, output / (key + ".mp3"), len(syllables.split()) if syllables else 1)
 
 
 def main():
-    reading = sys.argv[1:2] == ["--reading"]
-    args = sys.argv[2:] if reading else sys.argv[1:]
-    command = ["node", ROOT / "scripts/langdu-syllables.mjs"]
-    if reading:
-        from misaki.zh_frontend import ZHFrontend
-        frontend = ZHFrontend()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reading", action="store_true")
+    parser.add_argument("--out", type=Path, default=HERE.parent / "public/langdu/audio")
+    parser.add_argument("keys", nargs="*")
+    args = parser.parse_args()
+    command = ["node", HERE / "langdu-syllables.mjs"]
+    if args.reading:
         command.append("--reading")
     source = json.loads(subprocess.check_output(command))
-    keys = args or list(source)
-    if args:
-        unknown = set(args).difference(source)
-        if unknown:
-            raise ValueError(f"课文中未找到 {unknown}")
-    folder = Path.home() / ".cache/huggingface/hub" / ("models--" + REPO.replace("/", "--"))
-    revision = (folder / "refs/main").read_text().strip()
-    snapshot = folder / "snapshots" / revision
-    torch.set_num_threads(4)
-    model = KModel(repo_id=REPO, config=str(snapshot / "config.json"),
-                   model=str(snapshot / "kokoro-v1_1-zh.pth")).eval()
-    pack = torch.load(snapshot / "voices" / (VOICE + ".pt"), map_location="cpu", weights_only=True)
-    output = OUT / ("reading" if reading else "syllables")
+    if not args.reading:
+        source = dict.fromkeys(source)
+    keys = args.keys or list(source)
+    if set(keys) - source.keys():
+        parser.error(f"课文中未找到 {set(keys) - source.keys()}")
+    output = args.out / ("reading" if args.reading else "syllables")
     output.mkdir(parents=True, exist_ok=True)
-    for n, key in enumerate(keys, 1):
-        syllables = source[key].split() if reading else [key]
-        if reading and not re.fullmatch(r"[一-鿿、，。！？：“”]+", key):
-            raise ValueError(f"请检查文件名 {key}")
-        ps = reading_phones(frontend, key, syllables) if reading else phonemes(key)
-        if any(ch not in model.vocab for ch in ps):
-            raise ValueError(f"模型缺少音素 {key} {ps}")
-        torch.manual_seed(int.from_bytes(key.encode()[:8], "little"))
-        if len(syllables) == 1:
-            with model.decoder.register_forward_pre_hook(tone_guide(syllables[0][-1])):
-                audio = model(ps, pack[len(ps) - 1], speed=1.07 if key.endswith("5") else 0.84)
-        else:
-            # 整句一次合成，保留自然连读、语气和节奏。
-            audio = model(ps, pack[len(ps) - 1], speed=0.85 if len(syllables) <= 4 else 0.89)
-        encode(audio.numpy(), output / (key + ".mp3"), len(syllables))
-        if n % 20 == 0 or n == len(keys):
-            print(f"{n}/{len(keys)}", flush=True)
+    model = load_model()
+    refs = {}
+    for i, key in enumerate(keys, 1):
+        samples = synthesize(model, refs, key, source[key])
+        render(samples, output, key, source[key])
+        print(f"{i}/{len(keys)} {key}", flush=True)
 
 
 if __name__ == "__main__":
