@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四种模型混合练习 · 四上数学</title>
+<style>
+*{box-sizing:border-box}
+:root{font:600 clamp(16px,min(1.34vw,2.18vh),25px)/1.5 "Microsoft YaHei","PingFang SC",sans-serif;color:#1d3054;--purple:#6842be;--soft:#efeaff;--dim:#536684;--green:#087568}
+body{margin:0;min-height:100vh;background:linear-gradient(90deg,#6175b408 1px,transparent 1px),linear-gradient(#6175b408 1px,transparent 1px),linear-gradient(135deg,#f6f7ff,#edf3ff);background-size:1.55em 1.55em,1.55em 1.55em,cover}
+h1,h2,p{margin:0}
+a,button{color:inherit;font:inherit;cursor:pointer;text-decoration:none;border:0;padding:0;background:none;touch-action:manipulation;border-radius:.75em}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #3478e9;outline-offset:3px}
+[hidden]{display:none!important}
+header,main{width:min(95%,74em);margin:auto}
+header,.tools,.row,.step,.choice,.tiles,.progress,.bottom,.primary,.back,.summaryActions{display:flex;align-items:center;gap:.7em}
+header,.row,.bottom{justify-content:space-between}
+header{padding:1.25em 0}
+h1{font-size:1.32em}
+.back small{display:block;font-size:.8em;color:var(--purple)}
+.back>svg,.tools button{background:white;border:1px solid #dce4f8;padding:.68em;border-radius:.8em;box-shadow:0 .14em 0 #dbe4f9}
+.back>svg{width:2.65em;height:2.65em}
+.tools button{display:flex;align-items:center;gap:.35em;font-size:.9em;color:#40577e}
+.tools svg{width:1.35em;height:1.35em}
+main{background:white;border:1px solid #dfe5f6;border-radius:1.4em;padding:1.25em 1.45em;box-shadow:0 .6em 2em #2448880d;margin-bottom:1em}
+.row{color:var(--dim);font-size:.95em}
+#setPicker{font:inherit;color:var(--purple);background:var(--soft);border:1px solid #dcd1fb;border-radius:.65em;padding:.48em .56em;cursor:pointer}
+#count{margin-right:auto;white-space:nowrap}
+@media(max-width:370px){#count .countUnit{display:none}}
+@media(max-width:520px){.row .progress{display:none}#setPicker{font-size:.9em;padding:.46em .24em}.row{gap:.3em;font-size:.9em}}
+#count strong{font-size:1.35em;color:var(--purple)}
+.progress{gap:.32em;flex:1;max-width:15em}
+.progress span{flex:1;height:.46em;border-radius:1em;background:#e6ebf8}
+.progress .current{background:#9268e7}
+.progress .done{background:#1fa391}
+html{scrollbar-gutter:stable}
+#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(20.7em,31%);align-items:start;gap:1.55em;margin-top:1em}
+.paper{position:relative;padding:1.1em 1.45em 2.4em 2.5em;min-height:27.6em;border-radius:1em;background:repeating-linear-gradient(#fffbec 0 calc(2.12em - 1px),#f6efd9 calc(2.12em - 1px) 2.12em);border:1px solid #f0e4bf}
+.paper:before{content:"";position:absolute;left:1.25em;top:0;bottom:0;width:2px;background:#f6d4bf}
+#story{font-size:1.74em;line-height:2.58;font-weight:700;letter-spacing:.02em}
+#story .target{white-space:nowrap}
+.paper svg{position:absolute;right:1em;bottom:.85em;width:4.9em;opacity:.84}
+#story .hit{background:linear-gradient(transparent 78%,#a2e2cd 78% 94%,#119376 94%)}
+#story .miss{background:#ffe4c6;border-radius:.2em}
+#story .target:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+#story.picking{cursor:crosshair;user-select:none;touch-action:manipulation}
+.note{position:absolute;pointer-events:none;transform:translateX(-50%);white-space:nowrap;border-radius:.42em;padding:.03em .52em;color:#066652;background:#d6f5e9;font-size:1em;line-height:1.48;font-weight:700}
+.step{margin-bottom:.9em;flex-wrap:wrap}
+.step span{background:var(--soft);color:var(--purple);font-size:.9em;border-radius:.58em;padding:.32em .68em}
+h2{font-size:1.07em}
+#choices{display:grid;gap:.72em}
+.choice{border:2px solid #e0e7f6;box-shadow:0 .18em 0 #eef2fc;padding:.73em .83em;text-align:left;gap:.78em}
+.choice>svg{background:var(--bg);width:3em;height:3em;padding:.45em;border-radius:.86em;flex:none}
+.choice b{display:block;font-size:1.08em}
+.choice small{font-size:.9em;display:block;color:var(--dim);margin-top:.15em}
+.choice:after{content:'›';font:1.65em Arial;margin-left:auto;color:var(--ink)}
+@media(hover:hover){.choice:hover,.tools button:hover{border-color:var(--ink,var(--purple));background:var(--bg,var(--soft))}}
+.choice.wrong{border-color:#e8994a;background:#fff6ea}
+.bottom{flex-direction:column;align-items:stretch;margin-top:1em;border-top:1px solid #e5eaf4;padding-top:.82em;font-size:.96em;line-height:1.65}
+#message{color:var(--dim)}
+#message.warn{color:#a34b11}
+#message.ok{color:var(--green)}
+.primary{background:var(--purple);color:white;padding:.65em 1.25em;box-shadow:0 .16em 0 #452396;white-space:nowrap;justify-content:center}
+.primary:hover{background:#5530ab}
+#modelName{color:var(--purple);background:var(--soft);border-radius:.58em;text-align:center;padding:.58em;font-weight:700}
+.tiles{flex-direction:column;align-items:stretch;gap:.85em;margin:1.15em 0 .6em}
+.tile{background:#f5f0ff;border:2px solid #b7a1ef;color:#552eaa;padding:.66em .94em;box-shadow:0 .18em 0 #d9cbfa;display:inline-flex;gap:.42em;justify-content:center;align-items:center;font-size:1.2em;min-width:6em;cursor:grab;touch-action:none;user-select:none}
+.tile:before{content:'';width:.6em;height:1em;background:radial-gradient(circle,#9978e0 1.6px,transparent 2px) 0 0/.3em .33em}
+.tile[aria-pressed=true],.ghost{background:#6945bb;border-color:#6945bb;color:white}
+.tile:disabled{background:#f2f5fb;border-color:#e1e7f2;color:#8695ac;box-shadow:none}
+.tile:disabled:before{background:none;content:'✓';height:auto;width:auto}
+.ghost{position:fixed;line-height:1.3;font-size:1em;padding:.38em .65em;pointer-events:none;z-index:5;transform:translate(-50%,-115%) rotate(-3deg);box-shadow:0 .3em .8em #40209033}
+#recap{background:#e7f8f3;border-radius:.85em;padding:.8em 1em;margin-top:1em;text-align:center;color:#126755}
+#recap b{display:block;font-size:1.22em;margin-bottom:.2em}
+#summary{text-align:center;padding:2em 0}
+#summary h2{font-size:1.75em;color:var(--purple)}
+#summary p{margin:1em 0 1.5em}
+.summaryActions{justify-content:center;flex-wrap:wrap}
+#retry{background:var(--soft);color:var(--purple);padding:.65em 1em}
+@media(max-width:1050px){
+ main{padding:1em}#work{gap:1em;grid-template-columns:minmax(0,1fr) 18.6em}
+ .paper{padding:1em 1em 3.8em 1.68em;min-height:26em}.paper:before{left:.82em}.paper svg{width:3.4em;bottom:.45em;right:.6em}
+ #story{font-size:1.5em;line-height:2.55}.note{font-size:.94em}
+ .choice{gap:.65em;padding:.72em .68em}.choice:after{display:none}.choice b{font-size:1.03em}.choice>svg{width:2.7em;height:2.7em}
+ .choice small{font-size:.84em}.step{gap:.52em}.step span{font-size:.83em}h2{font-size:1em}
+}
+@media(max-width:720px){
+ header{padding:.68em 0}.back{gap:.48em}h1{font-size:1.06em}.back small{font-size:.72em}.tools{gap:.42em}.tools button{padding:.62em}.tools span{display:none}
+ main{padding:.86em .78em;border-radius:1.1em}#work{grid-template-columns:minmax(0,1fr);gap:1em;margin-top:.68em}
+ .paper{min-height:0;padding:.18em .64em 1.35em 1.2em}.paper:before{left:.56em}.paper svg{display:none}
+ #story{font-size:1.22em;line-height:2.58}.note{font-size:.82em}.step{margin-bottom:.62em}
+ #choices{gap:.5em}.choice{padding:.5em .7em;gap:.75em}.choice:after{display:block}
+ .choice small{font-size:.8em}.progress{max-width:9em}.bottom{font-size:.93em;margin-top:.86em}
+ .tiles{flex-direction:row;gap:.45em;flex-wrap:wrap;margin:.88em 0 .55em}.tile{flex:auto;min-width:0;font-size:1.06em;padding:.64em .54em;gap:.3em}.tile:before{display:none}
+ #recap{padding:.66em;font-size:.94em}#recap b{font-size:1.1em}
+}
+@media(max-height:740px) and (min-width:721px){
+ header{padding:.65em 0}main{padding-block:.85em}#work{margin-top:.65em}.bottom{margin-top:.85em}.choice{padding-block:.59em}.paper{min-height:24.5em}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="review.html#A2" title="返回数量关系与解决问题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+  <div><small>数量关系与解决问题</small><h1>四种模型混合练习</h1></div>
+ </a>
+ <div class="tools">
+  <button id="reset" aria-label="重做本题" title="重做本题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg><span>重做本题</span></button>
+  <button id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+ </div>
+</header>
+<main>
+ <div class="row">
+  <select id="setPicker" aria-label="选择练习组"></select>
+  <div id="count"></div><div class="progress" aria-hidden="true"></div>
+ </div>
+ <div id="work">
+  <div class="paper">
+   <p id="story" tabindex="-1"></p>
+   <div id="notes" aria-hidden="true"></div>
+   <svg viewBox="0 0 120 112" aria-hidden="true">
+    <g transform="rotate(10 60 55)" stroke-linejoin="round" stroke-linecap="round">
+     <rect x="21" y="15" width="75" height="89" rx="8" fill="#f0dfb3"/>
+     <rect x="17" y="11" width="75" height="89" rx="8" fill="#9174df" stroke="#6748b9" stroke-width="3"/>
+     <rect x="24" y="11" width="66" height="83" rx="6" fill="#fff" stroke="#6748b9" stroke-width="3"/>
+     <path d="M15 25h14m-14 17h14m-14 17h14m-14 17h14" stroke="#553d9d" stroke-width="5"/>
+     <path d="M41 32h35M41 46h27M41 60h18M41 74h12" stroke="#c9bbf9" stroke-width="5"/>
+    </g>
+    <g transform="rotate(34 90 54)" stroke="#92521b" stroke-width="2.5" stroke-linejoin="round">
+     <path d="M82 24h16v53l-8 16-8-16Z" fill="#ffcd58"/><path d="M82 77h16l-8 16Z" fill="#fff2cd"/><path d="M88 88h4l-2 5Z" fill="#653912"/>
+     <rect x="82" y="14" width="16" height="16" rx="5" fill="#ff9074"/><path d="M82 25h16v8H82z" fill="#f8f4fd"/>
+    </g>
+   </svg>
+  </div>
+  <aside>
+   <div id="choose">
+    <div class="step"><span>第 1 步</span><h2>这道题属于哪种模型？</h2></div>
+    <div id="choices"></div>
+   </div>
+   <div id="match" hidden>
+    <div class="step"><span>第 2 步</span><h2 id="instruction" tabindex="-1">把名称拖到原题中</h2></div>
+    <div id="modelName"></div>
+    <div class="tiles"></div>
+    <div id="recap" hidden></div>
+   </div>
+   <div class="bottom">
+    <p id="message" role="status"></p>
+    <button class="primary" id="next" hidden></button>
+   </div>
+  </aside>
+ </div>
+ <div id="summary" hidden>
+  <h2 tabindex="-1">本轮练习完成！</h2>
+  <p></p>
+  <div class="summaryActions"><button id="retry">再练错题</button><button class="primary" id="again">再来一组</button></div>
+ </div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const models=[
+ {
+  title:'总量与分量',names:['总量','分量','分量'],rule:'总量 ＝ 分量 ＋ 分量',
+  clue:'找找看，哪两部分合起来是一个整体？',
+  hints:['看这句话说的是不是两部分合起来的全部。','想一想，这句话说的是其中的一部分，还是全部？','想一想，这句话说的是其中的一部分，还是全部？'],
+  ink:'#6745bc',bg:'#f1ebff',
+  icon:'<path d="M5 17v-6h38v6M24 11V7"/><rect x="4" y="23" width="40" height="14" rx="3" fill="#d7c7ff"/><path d="M21 23v14M7 30h11" stroke-width="3"/>'
+ },
+ {
+  title:'总价、数量与单价',names:['总价','数量','单价'],rule:'总价 ＝ 数量 × 单价',
+  clue:'看看题目有没有把每件的价钱、买了几件和一共花的钱联系起来。',
+  hints:['这笔钱是全部物品的价钱，还是其中一件的价钱？','这里说的是买卖了多少物品，还是多少钱？','看看这里的价钱是按什么单位算的，比如每件、每米或每千克。'],
+  ink:'#ad580a',bg:'#fff0d7',
+  icon:'<path d="M6 9a3 3 0 0 1 3-3h16l18 18-19 19L6 25Z" fill="#ffda93"/><circle cx="14" cy="14" r="2" fill="white"/><path d="m21 18 5 6 5-6m-10 7h10m-10 5h10m-5-6v11"/>'
+ },
+ {
+  title:'总数、份数与每份个数',names:['总数','份数','每份个数'],rule:'总数 ＝ 份数 × 每份个数',
+  clue:'想一想，是不是分成了几份，每份都一样多？',
+  hints:['看这句话说的是所有的物品，还是其中一份。','想一想，一组算一份，这里说的是有几组吗？','把一组看作一份，看看这一份里有多少个。'],
+  ink:'#08796b',bg:'#def7ef',
+  icon:[4,26].map(x=>`<rect x="${x}" y="7" width="18" height="34" rx="6" fill="#b6eddf"/><path d="M${x+9} 15v.1m0 9v.1m0 9v.1" stroke-width="5"/>`).join('')
+ },
+ {
+  title:'路程、速度与时间',names:['路程','速度','时间'],rule:'路程 ＝ 速度 × 时间',
+  clue:'看看题目怎样把走了多远、走得多快和用了多久联系起来。',
+  hints:['这里说的是全程有多远，还是每秒、每分钟或每小时走多远？','看单位时间里走了多远，比如每秒、每分钟或每小时走多远。','想一想，“用多久”可以用什么单位表示？'],
+  ink:'#2458be',bg:'#e4efff',
+  icon:'<path d="M6 36h24a5 5 0 0 0 0-10H17a5 5 0 0 1 0-10h8" stroke-dasharray="3 5"/><circle cx="7" cy="36" r="4" fill="#8cbcff"/><path d="M35 26S26 16 26 12a9 9 0 0 1 18 0q0 5-9 14Z" fill="#92bfff"/><circle cx="35" cy="12" r="3" fill="white"/>'
+ }
+];
+// Each row is one question type. Column n supplies one item for set n.
+// The leading digit indexes model.names. Stars mark drop areas in the original text.
+const bank=[
+ // 总量与分量
+ [
+  ['1图书角有故事书 *36 本*，','2还有科普书 *24 本*。','0这两种书*一共有多少本*？'],
+  ['1小晴买文具花了 *18 元*，','2买书花了 *32 元*。','0她*一共花了多少钱*？'],
+  ['1学校合唱团有男生 *26 人*，','2女生有 *38 人*。','0合唱团*一共有多少人*？'],
+  ['2从学校到邮局要走 *460 米*，','1从邮局再走 *320 米*就到公园。','0沿这条路从学校到公园*共要走多少米*？'],
+  ['1小安读一本书，第一天读了 *35 页*，','2第二天读了 *42 页*。','0两天*一共读了多少页*？'],
+  ['2运动会上午用了 *95 分钟*，','1下午用了 *80 分钟*。','0上午和下午的比赛*共用时多少分钟*？'],
+  ['1果园里有梨树 *128 棵*，','2苹果树 *156 棵*。','0这两种树*合起来有多少棵*？'],
+  ['1义卖会上，四（1）班卖书收入 *215 元*，','2卖玩具收入 *168 元*。','0这两项收入*合计多少元*？'],
+  ['2水箱里原有 *350 升*水，','1又注入 *125 升*，没有水流出。','0水箱里现在*有多少升水*？'],
+  ['1一列火车到站，部分乘客下车后，车上还有 *286 人*，','2又有 *74 人*上车。','0火车开出时车上*有多少人*？']
+ ],
+ [
+  ['0一条步道全长 *900 米*，','1小林已经走了 *350 米*。','2还*剩多少米*没走？'],
+  ['0学校买来 *84 个*球，','2其中足球有 *36 个*，其余都是篮球。','1篮球*有多少个*？'],
+  ['0美术组有 *120 张*彩纸，','1做贺卡用去 *48 张*。','2还*剩多少张*彩纸？'],
+  ['0从家到图书馆的路长 *1500 米*，','2其中有 *600 米*是上坡路，其余是平路。','1平路*长多少米*？'],
+  ['0一本故事书有 *186 页*，','1小文读完了前 *79 页*。','2还有*多少页没有读*？'],
+  ['0一场球赛连同中场休息共用 *55 分钟*，','2中场休息了 *15 分钟*。','1实际比赛*用了多少分钟*？'],
+  ['0一筐橙子连筐重 *32 千克*，','1空筐重 *2 千克*。','2筐里的橙子*重多少千克*？'],
+  ['0小冬买文具时递给店员 *100 元*，','1买的文具一共要 *67 元*。','2店员*应找回多少元*？'],
+  ['0一条彩带长 *240 厘米*，','2剪成两段，较短的一段长 *85 厘米*。','1较长的一段*长多少厘米*？'],
+  ['0校车上有 *42 名*同学，','1到第一站时有 *16 名*同学下车，没有人上车。','2车上还*有多少名同学*？']
+ ],
+ [
+  ['1水果店上午卖出苹果 *48 千克*，','0上、下午共卖出苹果 *95 千克*。','2下午*卖出多少千克*苹果？'],
+  ['2读书会有女生 *19 人*，','0男生和女生一共有 *42 人*。','1男生*有多少人*？'],
+  ['1手工课用掉了 *28 米*丝带，','2还剩下 *17 米*。','0原来*有多少米丝带*？'],
+  ['2一辆客车从起点到服务区行驶了 *135 千米*，','0从出发地到终点全程 *360 千米*。','1从服务区到终点还*有多少千米*？'],
+  ['1图书室借出 *83 本*杂志后，','2还剩 *117 本*。','0借出前图书室*有多少本杂志*？'],
+  ['1接力赛中，小鹏跑了 *200 米*，','0他和小齐两人共跑了 *600 米*。','2小齐*跑了多少米*？'],
+  ['2农场把一批鸡蛋分两次运走。第二次运走 *450 个*，','0两次一共运走 *980 个*。','1第一次*运走多少个*？'],
+  ['1小芸买完画笔后，钱包里还剩 *26 元*，','2买画笔花了 *34 元*。','0买画笔前她*有多少钱*？'],
+  ['1工人给围栏刷漆，已经刷了 *85 米*，','0这段围栏全长 *210 米*。','2还*有多少米没刷*？'],
+  ['2仓库调入 *125 箱*牛奶后，','0现在有 *380 箱*牛奶。','1调入前仓库里*有多少箱*牛奶？']
+ ],
+ // 总价、数量与单价
+ [
+  ['2笔记本*每本 6 元*，','1小华买了 *8 本*。','0他*一共花了多少元*？'],
+  ['1李老师买了 *12 个*同样的排球，','2*每个 45 元*。','0买这些排球*共需多少钱*？'],
+  ['1学校为合唱团买了 *24 条*同样的领带，','2*每条 15 元*。','0买领带*共要多少元*？'],
+  ['2儿童车票*每张 18 元*，','1老师为同学们买了 *32 张*。','0这些车票*共花多少钱*？'],
+  ['2《科学画报》*每本定价 12 元*，','1图书室按原价买了 *25 本*。','0图书室*应付多少元*？'],
+  ['1学校新买进 *16 副*羽毛球拍，','2*一副 48 元*。','0这批球拍*一共要多少钱*？'],
+  ['2菜场的西红柿*每千克 6 元*，','1食堂买了 *35 千克*。','0买西红柿*要付多少元*？'],
+  ['2义卖摊上的书签*每张卖 3 元*，','1小组卖出了 *56 张*。','0卖书签*共收入多少元*？'],
+  ['1小组做风筝需要买 *18 米*竹条，','2竹条的价格是 *4 元/米*。','0买这些竹条*一共要多少元*？'],
+  ['2商店里一款台灯原价 80 元，今天*每盏卖 65 元*。','1学校今天买了 *12 盏*。','0实际*共付了多少钱*？']
+ ],
+ [
+  ['0小亮买同样的钢笔一共花了 *72 元*，','2*每支 9 元*。','1他*买了几支*钢笔？'],
+  ['2电影票*每张 25 元*，','0全家买票共花了 *100 元*。','1他们*买了几张*票？'],
+  ['2毛笔*每支卖 8 元*，','0书法小组买毛笔正好花了 *96 元*。','1他们买了*多少支毛笔*？'],
+  ['0参观科技馆，四年级买学生票一共用了 *480 元*，','2学生票*每张 15 元*。','1四年级买了*多少张学生票*？'],
+  ['2旧书摊上的连环画*一本 5 元*，','0小北买连环画花了 *45 元*。','1小北*买了几本*连环画？'],
+  ['0体育老师用 *216 元*买同一种跳绳，','2这种跳绳*每根 12 元*，钱正好用完。','1老师买了*多少根跳绳*？'],
+  ['2苹果的价格是 *9 元/千克*，','0妈妈买苹果花了 *63 元*。','1她买了*多少千克苹果*？'],
+  ['0义卖会上，卖手工花一共收入 *144 元*。','2手工花*每朵售价 6 元*。','1一共*卖出了多少朵*？'],
+  ['2布店的蓝布*每米 16 元*，','0妈妈买这种蓝布做窗帘，花了 *192 元*。','1买了*多少米蓝布*？'],
+  ['0小青带了 100 元，买同样的水彩笔花了 *84 元*。','2水彩笔*每盒 14 元*。','1她一共买了*几盒水彩笔*？']
+ ],
+ [
+  ['1小雨买了 *6 个*同样的文件夹，','0一共花了 *42 元*。','2*每个文件夹多少钱*？'],
+  ['0妈妈买葡萄花了 *48 元*，','1一共买了 *4 千克*。','2葡萄*每千克多少元*？'],
+  ['1音乐老师买了 *9 个*同样的铃鼓，','0一共花了 *162 元*。','2*一个铃鼓多少钱*？'],
+  ['0一家人买同样的船票共付了 *108 元*，','1一共买了 *6 张*。','2船票*每张多少元*？'],
+  ['1班里订了 *15 本*同样的词典，','0总共花了 *375 元*。','2*每本词典多少元*？'],
+  ['0学校花 *420 元*买了同一种篮球，','1一共买了 *7 个*。','2这种篮球*一个多少元*？'],
+  ['1食堂买来 *24 千克*大米，','0货款是 *144 元*。','2大米*每千克多少钱*？'],
+  ['0义卖时，同一种扇子按相同的价格售出，共收入 *180 元*，','1一共卖了 *20 把*。','2扇子*每把卖多少元*？'],
+  ['1奶奶在布店买了 *8 米*花布，','0一共付了 *136 元*。','2这种花布*每米多少元*？'],
+  ['0商店促销，爸爸买同款水杯实际付了 *168 元*，','1一共买了 *8 个*水杯。','2平均*每个水杯多少元*？']
+ ],
+ // 总数、份数与每份个数
+ [
+  ['1美术室里有 *8 盒*彩笔，','2*每盒 12 支*。','0一共有*多少支彩笔*？'],
+  ['2教室里*每排有 6 把*椅子，','1一共摆了 *7 排*。','0教室里*共有多少把椅子*？'],
+  ['1合唱队站成 *5 排*，','2*每排有 12 人*。','0合唱队*一共有多少人*？'],
+  ['2同学们分组参观博物馆，*每组有 8 人*，','1一共分成 *9 组*。','0参观的同学*一共有多少人*？'],
+  ['1阅览室有 *12 个*书架，','2*每个书架放 80 本*书。','0这些书架上*一共有多少本书*？'],
+  ['2运动会上，*每个班派 16 名*运动员，','1有 *18 个*班参加。','0参加比赛的运动员*共有多少名*？'],
+  ['1果农装满了 *35 箱*梨，','2*每箱装 24 个*。','0这些箱子里*共有多少个梨*？'],
+  ['2同学们做手链，*每条用 18 颗*珠子。','1他们做了 *26 条*同样的手链。','0共用了*多少颗珠子*？'],
+  ['1电影院的 2 号厅有 *15 排*座位，','2*每排 24 个*座位。','0这个厅*共有多少个座位*？'],
+  ['2印刷厂把卡片装袋，*每袋有 50 张*。','1一箱里装着 *28 袋*这样的卡片。','0这一箱*共有多少张卡片*？']
+ ],
+ [
+  ['0把 *72 颗*糖果装袋，','2*每袋装 8 颗*。','1正好能*装几袋*？'],
+  ['2同学们排队，*每队 9 人*。','0一共有 *54 人*。','1正好能*排成几队*？'],
+  ['2手工课上做纸花，*每朵用 5 张*彩纸，','0现有 *65 张*彩纸。','1这些彩纸正好能*做多少朵花*？'],
+  ['0参加春游的师生一共 *180 人*，','2*每辆车坐 45 人*，刚好都坐满。','1一共需要*几辆车*？'],
+  ['0图书室要把 *168 本*图书放上书架，','2*每层放 28 本*。','1正好要用*多少层*？'],
+  ['2接力比赛规定*每队 4 人*，','0四年级共有 *48 人*报名，正好分完。','1可以*组成几队*？'],
+  ['0农场收了 *360 个*鸡蛋，','2按*每盒 12 个*包装。','1正好能*装多少盒*？'],
+  ['2手工小组做相框，*每个用 8 根*木条。','0现有 *120 根*木条。','1正好能*做几个相框*？'],
+  ['0礼堂里要摆 *288 把*椅子，','2要求*每排摆 18 把*。','1正好可以*摆几排*？'],
+  ['2拼图比赛用的零件*每套有 36 块*，','0收回的 *432 块*零件刚好配成整套。','1可以配成*多少套拼图*？']
+ ],
+ [
+  ['0老师有 *56 本*练习本，','1要平均分给 *7 个*小组。','2*每组分到多少本*？'],
+  ['1桌上有 *6 个*花瓶，','0把 *48 枝*花平均插在这些花瓶里。','2*每瓶插几枝*花？'],
+  ['0合唱团有 *72 名*同学，','1要站成 *6 排*，每排人数相同。','2*每排站多少人*？'],
+  ['1研学活动分成 *8 组*，各组人数相同。','0参加活动的学生有 *104 人*。','2*每组有多少人*？'],
+  ['0把 *135 本*书平均放到书架上，','1正好放满 *5 层*。','2*每层有多少本*？'],
+  ['1体育老师把羽毛球平均装进 *12 个*球筒里，','0一共装了 *144 个*羽毛球。','2*每筒有几个*羽毛球？'],
+  ['0果农把 *420 个*苹果全部装箱，','1装了 *15 箱*，每箱同样多。','2*每箱有多少个*苹果？'],
+  ['1同学们要做 *18 份*相同的礼物，','0把 *216 张*贴纸平均分到这些礼物里。','2*每份有几张贴纸*？'],
+  ['0舞台上方挂着 *240 盏*小灯，','1排成 *16 行*，各行灯数相同。','2*每行挂几盏灯*？'],
+  ['1学校把树苗平均分给 *14 个*班，','0这批树苗一共有 *350 棵*。','2*每班分到多少棵*？']
+ ],
+ // 路程、速度与时间
+ [
+  ['1汽车*每小时行驶 65 千米*，','2照这样的速度行驶了 *3 小时*。','0汽车*一共行驶了多少千米*？'],
+  ['2小佳跑了 *8 分钟*，','1平均*每分钟跑 150 米*。','0她一共*跑了多少米*？'],
+  ['2校车从学校到活动中心开了 *2 小时*，','1平均*每小时行 48 千米*。','0这段路*长多少千米*？'],
+  ['1游船的速度是 *24 千米/时*，','2按这个速度航行了 *3 小时*。','0游船*行驶了多少千米*？'],
+  ['2小宁从家走到书店用了 *12 分钟*，','1平均*每分钟走 65 米*。','0从家到书店的路*有多少米*？'],
+  ['1短跑训练时，小杰平均*每秒跑 6 米*，','2一共跑了 *15 秒*。','0小杰*跑了多少米*？'],
+  ['1一台收割机在田间直线前进，*每分钟行 45 米*。','2照这样走 *8 分钟*，','0它能*前进多少米*？'],
+  ['2快递员骑车送货用了 *18 分钟*，','1平均速度是 *250 米/分*。','0这次送货他*骑了多少米*？'],
+  ['1一列动车以 *220 千米/时*的速度行驶，','2从甲站到乙站用了 *2 小时*。','0两站间的铁路*长多少千米*？'],
+  ['2小亮在操场上跑了 *6 分钟*，','1平均*每分钟跑 160 米*。操场一圈长 400 米。','0这段时间他*共跑了多少米*？']
+ ],
+ [
+  ['0一辆列车行驶了 *360 千米*，','2用了 *3 小时*。','1平均*每小时行驶多少千米*？'],
+  ['2小晨步行 *6 分钟*，','0一共走了 *420 米*。','1小晨平均*每分钟走多少米*？'],
+  ['2小青骑车 *4 小时*，','0一共骑行 *60 千米*。','1他平均*每小时骑多少千米*？'],
+  ['0轮船从甲港到乙港走了 *168 千米*，','2航行了 *6 小时*。','1这艘船平均*每小时行多少千米*？'],
+  ['2小兰从学校步行到图书馆用了 *15 分钟*，','0这段路长 *1050 米*。','1她平均*每分钟走多少米*？'],
+  ['0运动员跑完 *100 米*，','2用时 *20 秒*。','1他平均*每秒跑多少米*？'],
+  ['0一只信鸽飞回鸽舍，飞行路程是 *270 千米*，','2一共用了 *3 小时*。','1信鸽平均*每小时飞多少千米*？'],
+  ['2配送车行驶了 *5 小时*，','0送货路程是 *325 千米*。','1配送车平均*每小时行多少千米*？'],
+  ['0一架飞机飞行了 *2400 千米*，','2飞行时间为 *3 小时*。','1这架飞机平均*每小时飞多少千米*？'],
+  ['2机器人沿直道前进 *12 秒*，','0一共前进了 *96 厘米*。','1它平均*每秒前进多少厘米*？']
+ ],
+ [
+  ['0探险队沿山路走了 *5 千米*，','1*平均每小时走 1 千米*。','2走完这段山路*用了几小时*？'],
+  ['1小宇骑车*每小时行 15 千米*，','0一共骑了 *45 千米*。','2他*骑了几小时*？'],
+  ['1小雨上学时*每分钟走 70 米*，','0她家到学校的路长 *840 米*。','2从家走到学校*要几分钟*？'],
+  ['0景区观光车的路线全长 *36 千米*，','1观光车平均*每小时行 12 千米*。','2走完全程*需要几小时*？'],
+  ['1小奇骑车去图书馆，平均*每分钟骑 180 米*，','0一共骑了 *1440 米*。','2他骑车*用了多少分钟*？'],
+  ['0泳道全长 *50 米*，','1小雅平均*每秒游 2 米*。','2她游完这条泳道*要多少秒*？'],
+  ['0农场到市场的公路长 *150 千米*，','1货车的速度是 *50 千米/时*。','2货车跑完全程*需要几小时*？'],
+  ['1送餐机器人以 *40 米/分*的速度前进，','0要走的路长 *320 米*。','2到达目的地*需要几分钟*？'],
+  ['0两座城市间的铁路长 *960 千米*，','1一列高铁平均*每小时行 240 千米*。','2按这个速度跑完全程*要多少小时*？'],
+  ['1一辆大巴上午 8 时出发，平均*每小时行 72 千米*，','0全程共 *288 千米*。','2大巴跑完全程*共用了几小时*？']
+ ],
+];
+function shuffle(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy
+}
+const setPicker=$('#setPicker');
+const setCount=bank[0].length;
+for(let n=1;n<=setCount;n++){
+ setPicker.add(new Option(`第 ${n} 组 / 共 ${setCount} 组`,n))
+}
+// Keep membership fixed so the teacher can assign a group by number.
+function newRound(n){
+ setPicker.value=String(n);
+ const mixed=bank.map((items,i)=>{
+  const model=models[Math.floor(i/3)];
+  const rows=items[n-1].map(line=>({role:Number(line[0]),text:line.slice(1)}));
+  return {model,rows}
+ });
+ start(n===1?[mixed.pop(),...shuffle(mixed)]:shuffle(mixed))
+}
+function openSet(){
+ const n=Number(location.hash.match(/^#set=(\d+)$/)?.[1]);
+ newRound(n>=1&&n<=setCount?n:1)
+}
+setPicker.onchange=()=>{location.hash='set='+setPicker.value};
+window.addEventListener('hashchange',openSet);
+let deck,index,current,missed,selected,drag;
+function start(items){
+ deck=items;
+ index=0;
+ missed=new Set();
+ $('#summary').hidden=true;
+ $('#work').hidden=$('#reset').hidden=false;
+ showQuestion()
+}
+function feedback(text,style=''){
+ $('#message').textContent=text;
+ $('#message').className=style
+}
+function progress(complete=false){
+ $('#count').innerHTML=`${complete?'已完成':'第'} <strong>${index+1}</strong><span class="countUnit"> 题</span> / ${deck.length} 题`;
+ $('.progress').innerHTML=deck.map((_,i)=>`<span class="${i<index||complete&&i===index?'done':i===index?'current':''}"></span>`).join('')
+}
+function showQuestion(){
+ cancelDrag();
+ current=deck[index];
+ progress();
+ $('#choose').hidden=false;
+ $('#match').hidden=$('#next').hidden=$('#recap').hidden=true;
+ selected=null;
+ story.classList.remove('picking');
+ $('#notes').replaceChildren();
+ // Keep the same inline text and line breaks throughout both steps.
+ story.innerHTML=current.rows.map(({text},i)=>text.replace(/\*(.+?)\*/,`<span class="target" data-row="${i}">$1</span>`)).join('');
+ $('#choices').innerHTML=models.map((m,i)=>`
+  <button class="choice" data-id="${i}" style="--ink:${m.ink};--bg:${m.bg}">
+   <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" style="color:var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+   <span><b>${m.title}</b><small>${m.rule}</small></span>
+  </button>`).join('');
+ feedback('读一读，题目告诉了你什么？要你求什么？');
+ window.scrollTo(0,0);
+ $('#story').focus({preventScroll:true})
+}
+$('#choices').onclick=e=>{
+ const btn=e.target.closest('.choice');
+ if(!btn)return;
+ const model=models[btn.dataset.id];
+ if(model!==current.model){
+  missed.add(current);
+  $('#choices .wrong')?.classList.remove('wrong');
+  btn.classList.add('wrong');
+  feedback('再想一想。'+current.model.clue,'warn');
+  return
+ }
+ $('#choose').hidden=true;
+ $('#match').hidden=false;
+ $('#modelName').textContent=model.title;
+ story.querySelectorAll('.target').forEach(target=>{
+  target.setAttribute('role','button');
+  target.tabIndex=0
+ });
+ $('.tiles').hidden=false;
+ $('.tiles').innerHTML=shuffle(model.names).map(name=>`<button class="tile" aria-pressed="false">${name}</button>`).join('');
+ selected=null;
+ feedback('在原题里找一找。可以直接拖动，也可以先点名称，再点对应的文字。');
+ $('#instruction').focus({preventScroll:true})
+};
+function selectTile(tile){
+ selected?.setAttribute('aria-pressed','false');
+ selected=tile;
+ story.classList.toggle('picking',!!tile);
+ selected?.setAttribute('aria-pressed','true');
+ $('.target.miss')?.classList.remove('miss')
+}
+function place(target){
+ if(target.classList.contains('hit'))return;
+ if(!selected){
+  feedback('先选数量名称，再点原题里对应的文字。');
+  return
+ }
+ const {model,rows}=current;
+ const row=rows[target.dataset.row];
+ $('.target.miss')?.classList.remove('miss');
+ if(selected.textContent!==model.names[row.role]){
+  missed.add(current);
+  target.classList.add('miss');
+  feedback('再读一读。'+model.hints[row.role],'warn');
+  return
+ }
+ target.classList.add('hit');
+ target.setAttribute('aria-disabled','true');
+ target.tabIndex=-1;
+ selected.disabled=true;
+ const label=document.createElement('span');
+ label.className='note';
+ label.textContent=selected.textContent;
+ label.dataset.row=target.dataset.row;
+ $('#notes').append(label);
+ positionNotes();
+ selectTile(null);
+ if($('.tile:enabled')){
+  const phrase=row.text.split('*')[1];
+  feedback(`“${phrase}”表示${model.names[row.role]}。继续找一找。`,'ok');
+  return
+ }
+ $('.tiles').hidden=true;
+ const [a,b,c]=rows.map(r=>model.names[r.role]);
+ $('#recap').hidden=false;
+ $('#recap').innerHTML=`<b>${model.rule}</b>已知${a===b?'两个'+a:a+'和'+b}，要求${c}。`;
+ feedback('三个名称都放对了！','ok');
+ progress(true);
+ $('#next').textContent=index+1===deck.length?'查看结果':'下一题　→';
+ $('#next').hidden=false;
+ $('#next').focus({preventScroll:true})
+}
+const story=$('#story');
+// Anchor each note below the longest visible fragment, even after a line wrap.
+// The notes are outside the paragraph so none of them changes its layout.
+function positionNotes(){
+ const paper=$('.paper');
+ const origin=paper.getBoundingClientRect();
+ for(const note of $('#notes').children){
+  const target=story.querySelector('[data-row="'+note.dataset.row+'"]');
+  const line=[...target.getClientRects()].sort((a,b)=>b.width-a.width)[0];
+  if(!line)continue;
+  const center=line.left+line.width/2-origin.left-paper.clientLeft;
+  const edge=note.offsetWidth/2+4;
+  note.style.left=Math.max(edge,Math.min(paper.clientWidth-edge,center))+'px';
+  note.style.top=(line.bottom-origin.top-paper.clientTop+3)+'px'
+ }
+}
+new ResizeObserver(positionNotes).observe(story);
+story.onclick=e=>{
+ if($('#match').hidden||!$('.tile:enabled'))return;
+ const target=e.detail===0?e.target.closest('.target'):dropAt(e);
+ if(target)place(target);
+ else feedback('请点原题中表示这个量的具体文字。')
+};
+story.onkeydown=e=>{
+ if(e.target.matches('.target')&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();
+  place(e.target)
+ }
+};
+const tiles=$('.tiles');
+tiles.onclick=e=>{
+ const tile=e.target.closest('.tile');
+ if(!tile||tile.disabled)return;
+ selectTile(tile===selected?null:tile);
+ feedback(selected?'在原题里点出表示“'+selected.textContent+'”的文字。':'把名称拖到原题里的对应文字上。')
+};
+// Pointer capture keeps the same drag gesture on touchscreens and desktop.
+// Test the actual text fragments, not the bounding box of a wrapped phrase.
+function dropAt(e){
+ const margin=e.pointerType==='touch'?12:7;
+ for(const target of story.querySelectorAll('.target:not(.hit)')){
+  for(const rect of target.getClientRects()){
+   if(e.clientX>=rect.left-margin&&e.clientX<=rect.right+margin&&
+      e.clientY>=rect.top-margin&&e.clientY<=rect.bottom+margin)return target
+  }
+ }
+ return null
+}
+function cancelDrag(){
+ drag?.ghost?.remove();
+ drag=null
+}
+tiles.onpointerdown=e=>{
+ const tile=e.target.closest('.tile');
+ if(!tile||tile.disabled||drag||e.button!==0)return;
+ drag={tile,id:e.pointerId,x:e.clientX,y:e.clientY};
+ tile.setPointerCapture(e.pointerId)
+};
+tiles.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(!drag.ghost){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  selectTile(drag.tile);
+  const ghost=document.createElement('span');
+  ghost.className='tile ghost';
+  ghost.textContent=selected.textContent;
+  ghost.setAttribute('aria-hidden','true');
+  document.body.append(ghost);
+  drag.ghost=ghost
+ }
+ drag.ghost.style.left=e.clientX+'px';
+ drag.ghost.style.top=e.clientY+'px';
+};
+tiles.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return;
+ const moved=!!drag.ghost;
+ const target=dropAt(e);
+ cancelDrag();
+ if(!moved)return;
+ // Ignore the click synthesized on the captured button after a drag.
+ const suppress=click=>click.stopImmediatePropagation();
+ tiles.addEventListener('click',suppress,{capture:true,once:true});
+ setTimeout(()=>tiles.removeEventListener('click',suppress,true),0);
+ if(target)place(target);
+ else feedback('请拖到原题中表示这个量的文字上。')
+};
+tiles.onlostpointercapture=tiles.onpointercancel=e=>{
+ if(drag?.id===e.pointerId)cancelDrag()
+};
+$('#reset').onclick=showQuestion;
+$('#next').onclick=()=>{
+ if(++index<deck.length){showQuestion();return}
+ $('#work').hidden=$('#reset').hidden=true;
+ $('#summary').hidden=false;
+ $('#summary p').textContent=`一次答对 ${deck.length-missed.size} 题`+(missed.size?`，有 ${missed.size} 题可以再练一遍。`:'，全部正确！');
+ $('#retry').hidden=!missed.size;
+ $('#again').textContent=Number(setPicker.value)===setCount?'回到第 1 组':`练习第 ${Number(setPicker.value)+1} 组　→`;
+ $('#summary h2').focus()
+};
+$('#retry').onclick=()=>start(shuffle([...missed]));
+$('#again').onclick=()=>{location.hash='set='+(Number(setPicker.value)%setCount+1)};
+$('#full').hidden=!document.fullscreenEnabled;
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+openSet();
+</script>
+</body>
+</html>

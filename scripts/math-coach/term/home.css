@@ -40,3 +40,9 @@ footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
 
 @media(min-width:1024px) and (min-aspect-ratio:5/3){#frame{padding:.85em 0 .1em}#blocks{margin:.92em 0}#actionsHome{margin-bottom:.82em}#library footer{margin:.44em 0 0;padding:0}}
 #packQuiz[hidden],#more[hidden]{display:none!important}
+
+.modelCard{grid-column:1/-1;display:flex;gap:1em;padding:.86em 1.1em;text-align:left;background:linear-gradient(105deg,#f7f4ff,#eee8ff);border:1px solid #d5c6fb;border-radius:1em;margin-bottom:.15em}
+.modelCard svg{width:2.7em;flex:none}.modelCard .copy b{color:#58319f}
+.modelCard .startModels{padding:.6em 1em;background:var(--tone);border-radius:.7em;color:white}
+.modelCard:hover{border-color:var(--tone)}
+@media(max-width:600px){.modelCard{gap:.65em;padding:.8em}.modelCard svg{width:2em}.modelCard .startModels{padding:.55em;font-size:.9em}}

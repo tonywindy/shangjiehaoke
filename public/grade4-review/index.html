@@ -210,6 +210,12 @@ footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
 @media(min-width:1024px) and (min-aspect-ratio:5/3){#frame{padding:.85em 0 .1em}#blocks{margin:.92em 0}#actionsHome{margin-bottom:.82em}#library footer{margin:.44em 0 0;padding:0}}
 #packQuiz[hidden],#more[hidden]{display:none!important}
 
+.modelCard{grid-column:1/-1;display:flex;gap:1em;padding:.86em 1.1em;text-align:left;background:linear-gradient(105deg,#f7f4ff,#eee8ff);border:1px solid #d5c6fb;border-radius:1em;margin-bottom:.15em}
+.modelCard svg{width:2.7em;flex:none}.modelCard .copy b{color:#58319f}
+.modelCard .startModels{padding:.6em 1em;background:var(--tone);border-radius:.7em;color:white}
+.modelCard:hover{border-color:var(--tone)}
+@media(max-width:600px){.modelCard{gap:.65em;padding:.8em}.modelCard svg{width:2em}.modelCard .startModels{padding:.55em;font-size:.9em}}
+
 .drillPage{grid-column:1/-1}
 .drillHead{display:flex;justify-content:space-between;gap:.76em;background:linear-gradient(100deg,#edf4ff,#f8fbff);padding:.66em 1em;border-radius:0}
 .drillHead b{font-size:1.15em;color:#18345f}
@@ -340,6 +346,15 @@ function lessonCard(t){
  <div class="goRow"><a href="${path(t)}">分步练习</a><a href="exam.html#${t.key}">独立过关</a><a href="coach.html#${t.key}">双人辅导</a>${mediaIndex?`<a class="clip" aria-label="${t.title} 视频" href="${mediaIndex}#${t.key}">▷ 视频</a>`:''}</div></div>`
 }
 function renderCards(list){return list.map(lessonCard).join('')}
+// Mixed reading practice is separate from the assessed topics in the class report.
+const modelTitle='四种模型混合练习';
+const modelKeywords=modelTitle+' 数量关系与解决问题 总量 分量 加减法 总价 数量 单价 总数 份数 每份个数 路程 速度 时间 已知 未知 购物 行程';
+function modelCard(){
+ return `<a class="modelCard" href="models.html" style="${shade(2)}">
+ <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="19" height="19" rx="5" fill="#7951ce"/><circle cx="35" cy="12" r="10" fill="#ef9945"/><path d="M13 25 24 45H2Z" fill="#219c90"/><path d="m35 24 12 12-12 12-12-12Z" fill="#5186ed"/></svg>
+ <span class="copy"><b>${modelTitle}</b><small>10 组共 120 题 · 先选模型，再把数量名称拖到原题中</small></span>
+ <span class="startModels">开始练习　›</span></a>`
+}
 const quickPacks=[
  [[0,'数位与计数'],[1,'大数概念'],[9,'生活中的编码'],[3,'估算与计算器'],[5,'运算顺序与辨析'],[46,'先算哪一步'],[47,'小括号与中括号'],[48,'交换律与验算'],[55,'选对运算律']],
  [[100,'线与距离'],[101,'认识角'],[2,'线与角综合'],[4,'观察范围与位置'],[6,'立体图形'],[10,'数图形'],...[17,18,19,23,26,27,28,42,44,45,56,59,60,64].map(n=>[n])],
@@ -365,7 +380,7 @@ function render(){
  const q=$('#query').value.trim().toLowerCase(),fast=category==='B',items=quickItems(),pool=items.filter(x=>x.block===block),packs=allPacks.filter(p=>topics.some(t=>t.block===block&&t.pack===p));
  $('#frame').style=shade(block);
  $('#blocks').innerHTML=blocks.map((name,i)=>{
-  const n=topics.filter(t=>t.block===i).length;
+  const n=topics.filter(t=>t.block===i).length+Number(i===2);
   return `<button class="block ${!q&&block===i?'on':''}" data-b="${i}" style="${shade(i)}"><svg viewBox="0 0 72 72"><rect width="72" height="72" rx="21" fill="${colors[i][1]}"/>${icon[i]}</svg><div><b>${name}</b><small>${n} 项互动　${items.filter(x=>x.block===i).length} 组快答</small></div></button>`
  }).join('');
  $('#switcher').innerHTML=['A　动手练习','B　判断与选择'].map((s,i)=>`<button data-kind="${i}" class="${!q&&i===Number(fast)?'on':''}">${s}</button>`).join('')+'<button data-kind="2">按单元找题　›</button>';
@@ -373,12 +388,13 @@ function render(){
  ['本板块精选',...packs].map((p,j)=>`<button class="${!q&&(featured?j===0:p===pack)?'on':''}" data-pack="${j?p:''}">${p}<b>${j?topics.filter(t=>t.pack===p).length:'✦'}</b></button>`).join('');
  const list=q?topics.filter(t=>[t.title,t.info,t.pack,t.key,t.unit,blocks[t.block],descriptions[t.id||t.key],t.serial].join(' ').toLowerCase().includes(q)):fast?[]:featured?picks[block].map(getTopic):topics.filter(t=>t.pack===pack);
  const qs=q?items.filter(t=>[t.title,t.old?.info,t.old?.pack,blocks[t.block],t.old?.key].join(' ').toLowerCase().includes(q)):fast?pool:[];
- $('#label').textContent=q?'全册搜索 · '+(list.length+qs.length)+' 项':fast?'判断与选择':featured?'本板块精选':pack;
+ const showModels=q?modelKeywords.includes(q):block===2&&!fast&&featured;
+ $('#label').textContent=q?'全册搜索 · '+(list.length+qs.length+Number(showModels))+' 项':fast?'判断与选择':featured?'本板块精选':pack;
  $('#report').hidden=!!q||fast;$('#report').style.display=q||fast?'none':'inline-flex';
  $('#report').textContent=featured?'本板块掌握表　›':'本专题掌握表　›';
  if(list.length)$('#report').href='coach.html#class-'+(featured?'block-':'pack-')+list[0].key;
  const part=(s)=>`<h3 class="resultsHead">${s}</h3>`;
- $('#cards').innerHTML=((q&&list.length?part('A　动手练习'):'')+renderCards(list)+(q&&qs.length?part('B　判断与选择'):'')+qs.map(duelCard).join(''))||'<p id="noMatch">没有找到。试试“画角”“相遇”或“竖式”。</p>';
+ $('#cards').innerHTML=((q&&(list.length||showModels)?part('A　动手练习'):'')+(showModels?modelCard():'')+renderCards(list)+(q&&qs.length?part('B　判断与选择'):'')+qs.map(duelCard).join(''))||'<p id="noMatch">没有找到。试试“画角”“相遇”或“竖式”。</p>';
  const next=featured?packs[0]:allPacks[(allPacks.indexOf(pack)+1)%allPacks.length];
  $('#more').textContent='下一专题 · '+next+'　→';$('#more').href='#'+topics.find(t=>t.pack===next).key;$('#more').hidden=!!q||fast;
  $('#duel').href='duel.html#pool=12&from='+(fast?'B'+block:featured?'A'+block:topics.find(t=>t.pack===pack).key)
@@ -390,7 +406,7 @@ $('#blocks').onclick=e=>{let b=e.target.closest('button');if(b)select(+b.dataset
 $('#packs').onclick=e=>{let b=e.target.closest('button');if(b)select(block,b.dataset.pack)};
 function buildLedger(){
  const items=quickItems(),quickByUnit={'1-1':[0],'1-5':[0],'1-6':[9],'1-9':[3],'1-10':[46,47],'1-12':[48,55],'2-1':[17,18],'2-2':[2],'2-3':[2],'2-4':[26,27,28],'2-6':[19,23],'2-7':[56],'2-8':[42,44,45],'2-9':[59,60],'2-10':[64],'3-5':[79,81],'4-2':[75],'4-4':[78]};
- $('#details').innerHTML=units.map((u,i)=>'<h3 style="color:'+colors[i][0]+'">'+u.title+' · '+topics.filter(t=>t.block===i).length+' 项动手练习</h3>'+u.items.map(([name],j)=>{
+ $('#details').innerHTML=units.map((u,i)=>'<h3 style="color:'+colors[i][0]+'">'+u.title+' · '+(topics.filter(t=>t.block===i).length+Number(i===2))+' 项动手练习</h3>'+(i===2?modelCard():'')+u.items.map(([name],j)=>{
  let k=(i+1)+'-'+(j+1),links=topics.filter(t=>t.milestones.includes(k)).map(t=>`<a href="${path(t)}">A · ${t.title}</a>`).join('')+(quickByUnit[k]||[]).map(id=>`<a href="duel.html#pool=${id}">B · ${items.find(t=>t.id===id).title}</a>`).join('');
  return '<div class="line"><b>'+k+'　'+name+'</b><div class="row">'+links+'</div></div>'
  }).join('')).join('');
@@ -783,6 +799,7 @@ function showChapter(i){
  }).join('')}</div></div>`).join('');
  $('#quick').innerHTML=`<div><h3>概念快练 <small>判断 · 选择</small></h3><p>${desc}</p></div><div class="quickButtons"><button>开始快练　${bank[i].length} 题 ›</button><a class="duelLink" href="${i===1?'duel.html#pool=100&from=unit2':i===4?'duel.html#pool=5&from=unit5':i===8?'duel.html#pool=9&from=unit9':'duel.html#pool='+(i+1)+'&from=unit'+(i+1)}">${i===1?'B 类 · 线与距离':i===4?'B 类 · 运算顺序与辨析':i===8?'B 类 · 编码快答 / PK':'本单元快答 / PK'}</a></div>`;
  if(i===1)$('#quick .quickButtons').insertAdjacentHTML('beforeend','<a class="duelLink" href="duel.html#pool=101&from=unit2">B 类 · 认识角</a>');
+ if(i===6&&!independent)$('#hands').insertAdjacentHTML('afterbegin',modelCard());
  $('#all').open=false;
  $('#all summary').textContent='本章全部练习（'+items.length+' 项） · 双人练习'+(mediaIndex?'与视频':'');
  $('#all .shelf').innerHTML=renderCards(items);

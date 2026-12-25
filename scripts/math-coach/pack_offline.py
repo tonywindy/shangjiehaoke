@@ -3,7 +3,7 @@ from pathlib import Path
 from term.compile_term import catalogue
 import sys, re
 
-pages={'lianjia':'连加巧算','lianjian':'连减巧算','liancheng':'连乘巧算','fenpeilv':'乘法分配律',
+pages={'models':'四种模型混合练习','lianjia':'连加巧算','lianjian':'连减巧算','liancheng':'连乘巧算','fenpeilv':'乘法分配律',
        'protractor':'读量角器','exam':'独立过关','coach':'双人辅导','review':'四大板块复习进度','duel':'数学拔河赛_双人PK','draw-angle':'用量角器画角'}
 public=Path(__file__).resolve().parents[2]/'public'
 

@@ -79,6 +79,7 @@ function showChapter(i){
  }).join('')}</div></div>`).join('');
  $('#quick').innerHTML=`<div><h3>概念快练 <small>判断 · 选择</small></h3><p>${desc}</p></div><div class="quickButtons"><button>开始快练　${bank[i].length} 题 ›</button><a class="duelLink" href="${i===1?'duel.html#pool=100&from=unit2':i===4?'duel.html#pool=5&from=unit5':i===8?'duel.html#pool=9&from=unit9':'duel.html#pool='+(i+1)+'&from=unit'+(i+1)}">${i===1?'B 类 · 线与距离':i===4?'B 类 · 运算顺序与辨析':i===8?'B 类 · 编码快答 / PK':'本单元快答 / PK'}</a></div>`;
  if(i===1)$('#quick .quickButtons').insertAdjacentHTML('beforeend','<a class="duelLink" href="duel.html#pool=101&from=unit2">B 类 · 认识角</a>');
+ if(i===6&&!independent)$('#hands').insertAdjacentHTML('afterbegin',modelCard());
  $('#all').open=false;
  $('#all summary').textContent='本章全部练习（'+items.length+' 项） · 双人练习'+(mediaIndex?'与视频':'');
  $('#all .shelf').innerHTML=renderCards(items);
