@@ -1,8 +1,8 @@
 // Generated per static release. Only these three URLs are needed to mount a page.
 const scope = self.registration.scope
 const prefix = 'maiya-shell:' + scope + ':'
-const cacheName = prefix + 'my49nkx1'
-const script = scope + 'app.js?v=my49nkx1'
+const cacheName = prefix + 'my4ifj83'
+const script = scope + 'app.js?v=my4ifj83'
 const pages = [scope, scope + 'mobile/']
 
 async function installShell() {
@@ -11,11 +11,11 @@ async function installShell() {
   // Keep the previous worker active unless the entire new release matches.
   const responses = await Promise.all(pages.map(url => fetch(url, {cache:'no-cache'})))
   for (const response of responses) {
-    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my49nkx1"')) {
+    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my4ifj83"')) {
       throw new Error('Incomplete app release')
     }
   }
-  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-PWBQ/duRB9KjnQ/tadJzv4LubgIgXmdQCb7rrDNh6ek='}))
+  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-thyiXN6HY/9xzIT6o3YOdmZwWK7UAV9uBs4H8phLNSQ='}))
   await Promise.all(pages.map((url, i) => cache.put(url, responses[i])))
   await self.skipWaiting()
 }
