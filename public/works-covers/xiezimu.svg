@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title">
+  <title id="title">小飞船写字母 · 26个字母笔顺</title>
+  <defs>
+    <linearGradient id="skyBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DDF2FF" />
+      <stop offset="52%" stop-color="#F7FBFF" />
+      <stop offset="100%" stop-color="#FFF2D6" />
+    </linearGradient>
+    <linearGradient id="trailGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF7A59" />
+      <stop offset="50%" stop-color="#FFB830" />
+      <stop offset="100%" stop-color="#34C759" />
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#1E3A5F" flood-opacity="0.12" />
+    </filter>
+    <filter id="rocketShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1E293B" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- 温暖天空背景 -->
+  <rect width="960" height="600" fill="url(#skyBg)" />
+  <circle cx="110" cy="95" r="78" fill="#FFFFFF" opacity="0.55" />
+  <circle cx="170" cy="112" r="56" fill="#FFFFFF" opacity="0.55" />
+  <circle cx="860" cy="96" r="70" fill="#FFE8B6" opacity="0.48" />
+
+  <!-- 左侧标题文案区 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <rect x="64" y="96" width="188" height="44" rx="22" fill="#FFF0C2" stroke="#F5C251" stroke-width="3" />
+    <text x="158" y="125" text-anchor="middle" font-size="22" font-weight="800" fill="#9A5B00">🚀 规范笔顺 · 不断笔</text>
+
+    <text x="64" y="242" font-size="78" font-weight="900" fill="#243047" letter-spacing="2">小飞船</text>
+    <text x="64" y="336" font-size="78" font-weight="900" fill="#FF6F47" letter-spacing="2">写字母</text>
+
+    <text x="68" y="406" font-size="28" font-weight="700" fill="#4D617A">26 个英文字母 · 四线三格互动</text>
+
+    <!-- 特点标签 -->
+    <g transform="translate(64 446)">
+      <rect width="126" height="44" rx="22" fill="#FFFFFF" stroke="#B9DCFA" stroke-width="2.5" />
+      <text x="63" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#175C94">起笔引导</text>
+
+      <rect x="142" width="126" height="44" rx="22" fill="#FFFFFF" stroke="#FFD180" stroke-width="2.5" />
+      <text x="205" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#B55A00">真人语音</text>
+
+      <rect x="284" width="126" height="44" rx="22" fill="#FFFFFF" stroke="#9CE5B4" stroke-width="2.5" />
+      <text x="347" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#157A3B">全屏触控</text>
+    </g>
+  </g>
+
+  <!-- 右侧四线三格互动书写卡片 -->
+  <g transform="translate(508 66)" filter="url(#cardShadow)">
+    <rect width="396" height="468" rx="34" fill="#FFFEFA" stroke="#D7E7F8" stroke-width="4" />
+
+    <!-- 四线三格 -->
+    <rect x="24" y="76" width="348" height="106" rx="6" fill="#E8F5FF" opacity="0.45" />
+    <rect x="24" y="182" width="348" height="106" fill="#FFF2CE" opacity="0.65" />
+    <rect x="24" y="288" width="348" height="106" rx="6" fill="#E8FAF0" opacity="0.45" />
+
+    <line x1="24" y1="76" x2="372" y2="76" stroke="#B8CDE4" stroke-width="2.5" />
+    <line x1="24" y1="182" x2="372" y2="182" stroke="#9CBBE0" stroke-width="2.5" stroke-dasharray="10 8" />
+    <line x1="24" y1="288" x2="372" y2="288" stroke="#F39B85" stroke-width="3.2" />
+    <line x1="24" y1="394" x2="372" y2="394" stroke="#B8CDE4" stroke-width="2.5" />
+
+    <!-- 大写 A 柔和背影 -->
+    <g opacity="0.32" stroke="#8FB2D9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M 118 90 L 66 274 M 118 90 L 170 274 M 84 218 L 152 218" />
+    </g>
+
+    <!-- 小写 a 发光跑道 + 彩虹轨迹 -->
+    <g transform="translate(46 15)">
+      <path
+        d="M 244 196 C 236 178 218 171 196 171 C 162 171 142 196 142 224 C 142 254 162 276 196 276 C 224 276 246 256 248 224 L 248 176 L 248 258 Q 248 276 266 276 L 278 272"
+        fill="none"
+        stroke="#FFE5B4"
+        stroke-width="38"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 244 196 C 236 178 218 171 196 171 C 162 171 142 196 142 224 C 142 254 162 276 196 276 C 224 276 246 256 248 224 L 248 176 L 248 258 Q 248 276 266 276 L 278 272"
+        fill="none"
+        stroke="url(#trailGrad)"
+        stroke-width="22"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 244 196 C 236 178 218 171 196 171 C 162 171 142 196 142 224 C 142 254 162 276 196 276"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="5"
+        stroke-linecap="round"
+        opacity="0.55"
+      />
+
+      <!-- 起飞点 1 徽章 -->
+      <circle cx="244" cy="196" r="30" fill="#FF7A59" opacity="0.2" />
+      <g transform="translate(274 168)">
+        <circle r="15" fill="#FF6B3D" stroke="#FFFFFF" stroke-width="3.5" />
+        <text x="0" y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF" font-family="system-ui, sans-serif">1</text>
+      </g>
+
+      <!-- 终点小星星 -->
+      <g transform="translate(278 272)">
+        <circle r="16" fill="#FFF8D6" stroke="#F59E0B" stroke-width="3" stroke-dasharray="4 3" />
+        <path d="M 0 -9 L 2.8 -3 L 9.5 -2.2 L 4.5 2.4 L 5.8 9 L 0 5.6 L -5.8 9 L -4.5 2.4 L -9.5 -2.2 L -2.8 -3 Z" fill="#F59E0B" />
+      </g>
+
+      <!-- 可爱小飞船 -->
+      <g transform="translate(242 195) rotate(-122) scale(1.25)" filter="url(#rocketShadow)">
+        <path d="M -24 -5 Q -37 0 -24 5 Q -29 0 -24 -5 Z" fill="#FF9F1C" />
+        <path d="M -18 -9 L -25 -17 L -10 -12 Z" fill="#FF595E" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M -18 9 L -25 17 L -10 12 Z" fill="#FF595E" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M -21 -10 C -8 -14 10 -12 24 0 C 10 12 -8 14 -21 10 C -25 4 -25 -4 -21 -10 Z" fill="#FFFFFF" stroke="#243047" stroke-width="2.2" />
+        <path d="M 8 -9 C 15 -7 20 -4 24 0 C 20 4 15 7 8 9 C 11 3 11 -3 8 -9 Z" fill="#FF595E" />
+        <circle cx="-1" cy="0" r="6.5" fill="#38BDF8" stroke="#243047" stroke-width="2" />
+        <circle cx="1.2" cy="-1.8" r="2.2" fill="#FFFFFF" />
+      </g>
+    </g>
+
+    <!-- 星星点缀 -->
+    <g fill="#FFB830">
+      <path d="M 326 42 l 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" />
+      <path d="M 70 422 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#38BDF8" />
+    </g>
+  </g>
+</svg>

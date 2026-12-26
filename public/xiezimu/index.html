@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#E6F4FF" />
+  <title>小飞船写字母 · 26个英文字母笔顺练习</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="immersive-shell" id="immersiveShell">
+    <!-- 顶部精简悬浮 HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <button type="button" class="hud-pill alphabet-trigger" id="openDrawerBtn" aria-haspopup="dialog" aria-controls="alphabetDrawer">
+          <span class="trigger-icon">🔤</span>
+          <span class="trigger-label">字母站</span>
+          <span class="trigger-stars" id="starCountText">⭐ 0/52</span>
+        </button>
+
+        <div class="case-segment" role="tablist" aria-label="切换大小写">
+          <button type="button" class="seg-btn" id="upperTabBtn" role="tab" aria-selected="false">
+            <span class="seg-char" id="upperTabChar">A</span>
+            <span class="seg-sub" id="upperTabStrokes">3笔</span>
+            <span class="seg-star" id="upperTabStar" aria-hidden="true">★</span>
+          </button>
+          <button type="button" class="seg-btn active" id="lowerTabBtn" role="tab" aria-selected="true">
+            <span class="seg-char" id="lowerTabChar">a</span>
+            <span class="seg-sub" id="lowerTabStrokes">1笔</span>
+            <span class="seg-star" id="lowerTabStar" aria-hidden="true">★</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button type="button" class="hud-pill word-pill" id="speakWordBtn" title="点击听英文读音">
+          <span class="word-emoji" id="wordEmoji">🍎</span>
+          <span class="word-en" id="wordEn">Apple</span>
+        </button>
+
+        <div class="mascot-bar" role="group" aria-label="选择小领航员">
+          <button type="button" class="mascot-btn active" data-mascot="rocket" title="小飞船">🚀</button>
+          <button type="button" class="mascot-btn" data-mascot="plane" title="小飞机">✈️</button>
+          <button type="button" class="mascot-btn" data-mascot="bee" title="小蜜蜂">🐝</button>
+          <button type="button" class="mascot-btn" data-mascot="car" title="小赛车">🚗</button>
+        </div>
+
+        <button type="button" class="hud-icon-btn" id="modeToggleBtn" title="切换领航模式与挑战模式" aria-label="切换引导模式">
+          <span id="modeToggleIcon">🌟</span>
+          <span class="hud-btn-text" id="modeToggleLabel">领航</span>
+        </button>
+
+        <button type="button" class="hud-icon-btn active" id="soundToggleBtn" title="开关音效与语音" aria-label="开关语音">
+          <span id="soundToggleIcon">🔊</span>
+        </button>
+
+        <button type="button" class="hud-icon-btn" id="fullscreenBtn" title="进入或退出全屏" aria-label="切换全屏">
+          <span id="fullscreenIcon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 全屏沉浸式四线三格书写主舞台 -->
+    <main class="stage-viewport" id="boardWrap">
+      <!-- 顶部悬浮动态反馈胶囊（不挤压画板高度） -->
+      <div class="floating-top-info">
+        <div class="status-banner" id="statusBanner" data-tone="ready" role="status" aria-live="polite">
+          <span class="status-dot" id="statusEmoji">🚀</span>
+          <span class="status-message" id="statusMessage">按住发光的「1」起飞！一笔写完 a，中途不能松手哦～</span>
+        </div>
+        <div class="stroke-steps" id="strokeSteps" aria-label="笔画进度"></div>
+      </div>
+
+      <!-- 全景四线三格 SVG 画板（四线水平延展至全屏边缘，字母居中超大清晰） -->
+      <svg
+        id="letterSvg"
+        class="letter-svg"
+        viewBox="0 0 440 440"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label="英文字母全屏四线三格书写练习板"
+      >
+        <defs>
+          <linearGradient id="activeTrailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF7A59" />
+            <stop offset="50%" stop-color="#FFB830" />
+            <stop offset="100%" stop-color="#34C759" />
+          </linearGradient>
+          <linearGradient id="doneStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="100%" stop-color="#6366F1" />
+          </linearGradient>
+          <filter id="mascotShadow" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <!-- 全景四线三格：水平方向超宽延展，在平板/电脑横屏下铺满整个舞台 -->
+        <g class="four-line-grid">
+          <rect x="-800" y="43" width="2040" height="118" class="grid-band-top" />
+          <rect x="-800" y="161" width="2040" height="118" class="grid-band-mid" />
+          <rect x="-800" y="279" width="2040" height="118" class="grid-band-bot" />
+
+          <line x1="-800" y1="43" x2="1240" y2="43" class="grid-line line-top" />
+          <line x1="-800" y1="161" x2="1240" y2="161" class="grid-line line-mid-top" />
+          <line x1="-800" y1="279" x2="1240" y2="279" class="grid-line line-base" />
+          <line x1="-800" y1="397" x2="1240" y2="397" class="grid-line line-bot" />
+
+          <text x="16" y="64" class="grid-label">上格</text>
+          <text x="16" y="182" class="grid-label mid">中格</text>
+          <text x="16" y="300" class="grid-label">下格</text>
+        </g>
+
+        <!-- 字母与引导图层 -->
+        <g id="ghostLayer"></g>
+        <g id="completedLayer"></g>
+        <g id="activeTrackLayer"></g>
+        <g id="drawnTrailLayer"></g>
+        <line id="tetherLine" class="tether-line" x1="0" y1="0" x2="0" y2="0" visibility="hidden" />
+        <g id="touchHaloLayer"></g>
+        <g id="startMarkerLayer"></g>
+        <g id="endMarkerLayer"></g>
+        <g id="mascotLayer" filter="url(#mascotShadow)"></g>
+      </svg>
+
+      <!-- 全屏高分屏粒子与烟花层 -->
+      <canvas id="fxCanvas" class="fx-canvas"></canvas>
+
+      <!-- 底部柔和教学小贴士 -->
+      <div class="floating-tip" id="strokeTipText">
+        💡 从圆的右上角起飞，转一圈上去再直着下来，拉出小尾巴，千万不能断哦！
+      </div>
+
+      <!-- 过关庆祝浮层 -->
+      <div class="celebrate-overlay" id="celebrateOverlay" aria-hidden="true">
+        <div class="celebrate-card">
+          <div class="celebrate-stars">🌟⭐🌟</div>
+          <h2 id="celebrateTitle">太棒啦！</h2>
+          <p id="celebrateDesc">你一口气写好了小写 a，笔顺完全正确！</p>
+          <div class="celebrate-actions">
+            <button type="button" class="dock-btn secondary" id="celebrateRetryBtn">🔄 再写一遍</button>
+            <button type="button" class="dock-btn primary" id="celebrateNextBtn">下一个 ▶</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部触控操作栏（大按键，适合孩子大拇指与食指） -->
+    <footer class="hud-dock">
+      <button type="button" class="dock-btn ghost" id="prevLetterBtn">
+        <span>◀</span><span class="dock-text">上一个</span>
+      </button>
+      <button type="button" class="dock-btn demo" id="demoBtn">
+        <span>🎬</span><span class="dock-text">看示范</span>
+      </button>
+      <button type="button" class="dock-btn secondary" id="resetBtn">
+        <span>🔄</span><span class="dock-text">重写</span>
+      </button>
+      <button type="button" class="dock-btn primary" id="nextLetterBtn">
+        <span class="dock-text">下一个</span><span>▶</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 26 字母飞行站抽屉弹窗（点选后立刻收起，回归全屏书写） -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <aside class="alphabet-drawer" id="alphabetDrawer" role="dialog" aria-modal="true" aria-label="26 字母飞行站">
+      <div class="drawer-head">
+        <div>
+          <h2>26 字母飞行站</h2>
+          <span class="grid-desc-badge" id="gridDescBadge">占中格 · 一笔写完</span>
+        </div>
+        <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="关闭字母站">✕</button>
+      </div>
+
+      <!-- 手机竖屏下的小领航员选择（方便单手切换） -->
+      <div class="drawer-mascot-row" role="group" aria-label="选择小领航员">
+        <span class="drawer-row-label">小领航员：</span>
+        <div class="drawer-mascot-btns">
+          <button type="button" class="mascot-btn active" data-mascot="rocket">🚀 小飞船</button>
+          <button type="button" class="mascot-btn" data-mascot="plane">✈️ 小飞机</button>
+          <button type="button" class="mascot-btn" data-mascot="bee">🐝 小蜜蜂</button>
+          <button type="button" class="mascot-btn" data-mascot="car">🚗 小赛车</button>
+        </div>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="字母筛选">
+        <button type="button" class="filter-tab active" data-filter="all">全部 26 个</button>
+        <button type="button" class="filter-tab" data-filter="tricky">🎯 一笔易错特训</button>
+      </div>
+
+      <div class="alphabet-grid" id="alphabetGrid" role="list"></div>
+
+      <div class="parent-note">
+        <strong>👨‍👩‍👧 给家长的小贴士</strong>
+        <p>
+          小写 <b>a、d、g、q</b> 从圆的<b>右上角</b>起笔，<b>b、h、m、n、p、r、u、e</b> 都要<b>一笔连贯</b>完成。
+          如果孩子中途松手断笔，小领航员会自动飞回起点重来；点顶部 <b>⛶</b> 可开启纯全屏模式！
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./letters-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

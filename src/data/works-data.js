@@ -40,6 +40,15 @@ export const SITE_PAGES = [
 
 export const WORKS_DATA = [
   {
+    id: 'xiezimu',
+    title: '小飞船写字母 · 26个字母笔顺',
+    cover: withBasePath('/works-covers/xiezimu.svg'),
+    path: withBasePath('/xiezimu/'),
+    pageType: PAGE_TYPES.TOOL,
+    tags: ['26个字母', '规范笔顺', '真人语音'],
+    featured: true,
+  },
+  {
     id: 'grade4-review',
     title: '四上数学 · 期末复习',
     cover: withBasePath('/works-covers/grade4-review.svg'),
