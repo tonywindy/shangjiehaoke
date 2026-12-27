@@ -5,17 +5,21 @@ const decode = value => Uint8Array.from(atob(value), char => char.charCodeAt(0))
 const headers = { 'Cache-Control': 'no-store' }
 
 export async function onRequestGet() {
+  let stage = 'fetch'
   try {
-    const response = await fetch(channel + 'cloud-v1.json', { cache: 'no-store', redirect: 'error' })
+    const response = await fetch(channel + 'cloud-v1.json?t=' + Date.now(), { redirect: 'error' })
+    stage = 'manifest-' + response.status
     if (!response.ok) throw Error('Channel unavailable')
     const envelope = await response.text()
     if (envelope.length > 32768) throw Error('Invalid channel size')
     const { payload, signature } = JSON.parse(envelope)
+    stage = 'signature'
     const algorithm = 'RSASSA-PKCS1-v1_5'
     const key = await crypto.subtle.importKey('spki', decode(publicKey),
       { name: algorithm, hash: 'SHA-256' }, false, ['verify'])
     const data = decode(payload)
     if (!await crypto.subtle.verify(algorithm, key, decode(signature), data)) throw Error('Bad signature')
+    stage = 'metadata'
     const release = JSON.parse(new TextDecoder().decode(data))
     const { versionName, versionCode, apk } = release
     if (release.channel !== 'cloud-v1' || release.package !== 'com.shangjiehaoke.yidu' ||
@@ -27,6 +31,6 @@ export async function onRequestGet() {
     }
     return Response.json({ versionName, versionCode, apk }, { headers })
   } catch {
-    return Response.json({ error: 'Release unavailable' }, { status: 503, headers })
+    return Response.json({ error: 'Release unavailable', stage }, { status: 503, headers })
   }
 }
