@@ -2,6 +2,7 @@
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from competition import competition_page, read, DUEL
 
@@ -89,6 +90,17 @@ def practice(books):
     <g transform="translate(-67 115) scale(2.08)">{art.replace('<svg ', '<svg width="480" height="235" ', 1)}</g>
     </svg>"""
     (PUBLIC / 'works-covers/grade4-practice.svg').write_text(cover_svg, encoding='utf-8')
+
+    sys.path.insert(0, str(DUEL.parent))
+    from duel.build import question_script
+    math = read(HERE / 'practice.html').replace('四上道法与科学', '四上数学')
+    math = re.sub(r'<nav .*?</nav>', '<nav aria-label="数学复习"><a href="index.html">数学复习</a><a href="duel.html">双人 PK</a></nav>', math)
+    math = math.replace('/* STYLE */', read(HERE / 'practice.css') + read(HERE / 'math.css'))
+    math = math.replace('<!-- ART -->', art).replace('/* EXTRA */', question_script() + read(HERE / 'math.js'))
+    math = math.replace('/* BOOKS */', '{math:mathBook}').replace('/* APP */', read(HERE / 'practice.js'))
+    write_page('math-practice.html', math)
+    cover_svg = cover_svg.replace('道法 · 科学自主练习', '四上数学自主练习').replace('#d9f6ed', '#e7e4ff').replace('#154f4e', '#423579')
+    (PUBLIC / 'works-covers/grade4-math-practice.svg').write_text(cover_svg, encoding='utf-8')
 
 
 if __name__ == '__main__':

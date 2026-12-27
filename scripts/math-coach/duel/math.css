@@ -1,5 +1,6 @@
 [data-book=math]{--accent:#5045c6;--deep:#35288e;--tint:#f1efff;--line:#e0dff6}
 .titleBlock .practiceLink{display:inline-flex;color:#2e2869}
+.titleBlock .back{background:transparent;color:white;text-decoration:underline;text-underline-offset:3px;padding-inline:.32em}
 #units{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:.55em}
 #units button{padding:.6em .15em;font-size:1em}
 #lessons:empty{display:none}

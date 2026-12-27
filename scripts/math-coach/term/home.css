@@ -46,3 +46,5 @@ footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
 .modelCard .startModels{padding:.6em 1em;background:var(--tone);border-radius:.7em;color:white}
 .modelCard:hover{border-color:var(--tone)}
 @media(max-width:600px){.modelCard{gap:.65em;padding:.8em}.modelCard svg{width:2em}.modelCard .startModels{padding:.55em;font-size:.9em}}
+header .tools .selfPractice{background:#efeaff;color:#5342b5;border-color:#c8c0f2;white-space:nowrap}
+@media(max-width:640px){header .tools:has(.selfPractice){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}

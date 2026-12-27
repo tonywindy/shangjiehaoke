@@ -215,6 +215,8 @@ footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
 .modelCard .startModels{padding:.6em 1em;background:var(--tone);border-radius:.7em;color:white}
 .modelCard:hover{border-color:var(--tone)}
 @media(max-width:600px){.modelCard{gap:.65em;padding:.8em}.modelCard svg{width:2em}.modelCard .startModels{padding:.55em;font-size:.9em}}
+header .tools .selfPractice{background:#efeaff;color:#5342b5;border-color:#c8c0f2;white-space:nowrap}
+@media(max-width:640px){header .tools:has(.selfPractice){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .drillPage{grid-column:1/-1}
 .drillHead{display:flex;justify-content:space-between;gap:.76em;background:linear-gradient(100deg,#edf4ff,#f8fbff);padding:.66em 1em;border-radius:0}
@@ -243,7 +245,7 @@ footer a{padding:.56em 1em}#details .row{flex-wrap:wrap}
 <body><div id="frame">
 <header><div class="brand"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="17" fill="#245ee8"/><path fill="white" d="M9 15Q19 12 29 18V47Q19 41 9 44ZM51 15Q41 12 31 18V47Q41 41 51 44Z"/><path d="M14 24H24M14 30H24M14 36H21M36 29l4 4 7-9" stroke="#2860da" stroke-width="2.7" stroke-linecap="round" fill="none"/><circle cx="48" cy="12" r="6" fill="#ffd64c"/></svg>
 <div><h1>四上数学 · 期末复习</h1><small>分步练习　·　独立过关　·　双人对战</small></div></div>
-<div class="tools"><a href="../works.html">‹ 作品页</a><button id="list">全册进度</button><a href="coach.html">双人辅导</a><a id="duel" class="duelLink" href="duel.html"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M10 1H21L13 10H21L5 25L9 15H1Z" fill="#f07812"/></svg>综合 PK</a><a class="primary" href="coach.html#class-all">全班掌握表</a></div></header>
+<div class="tools"><a href="../works.html">‹ 作品页</a><a href="math-practice.html" class="selfPractice">自主刷题</a><button id="list">全册进度</button><a href="coach.html">双人辅导</a><a id="duel" class="duelLink" href="duel.html"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M10 1H21L13 10H21L5 25L9 15H1Z" fill="#f07812"/></svg>综合 PK</a><a class="primary" href="coach.html#class-all">全班掌握表</a></div></header>
 <nav id="view" hidden><button id="blockTab">← 返回四大板块</button></nav>
 <section id="chapters" hidden>
  <aside id="chapterNav" aria-label="选择章节"></aside>

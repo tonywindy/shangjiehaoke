@@ -12,7 +12,12 @@ function save(key,value){
 const names=load('names',['我']);
 let user=load('active',0),subject,book,questions,lessons,data,round,scope,viewIndex;
 const phone=matchMedia('(max-width:680px), (max-height:500px) and (max-width:960px)');
-const titleForUnit=i=>'第'+'一二三四'[i]+'单元';
+const titleForUnit=i=>i<8?'第'+'一二三四五六七八'[i]+'单元':'专题'+'一二三'[i-8];
+const stem=q=>book.stem?.(q[1])??q[1];
+function diagram(q){
+ const art=book.diagram?.(q[1]);
+ return art?'<figure class="drawing">'+art+'</figure>':''
+}
 const correct=q=>typeof q[2]==='boolean'?(q[2]?'对':'错'):q[2];
 function shuffle(list){
  const a=[...list];
@@ -35,9 +40,9 @@ function commit(){
  save(subject+'.'+user,data)
 }
 function changeBook(){
- subject=location.hash==='#science'?'science':location.hash==='#ethics'?'ethics':load('subject','ethics');
+ subject=books.math?'math':location.hash==='#science'?'science':location.hash==='#ethics'?'ethics':load('subject','ethics');
  book=books[subject];
- save('subject',subject);
+ if(!books.math)save('subject',subject);
  lessons=[];questions={};
  for(const [i,u] of book.units.entries()){
   u.ids=[];
@@ -80,7 +85,7 @@ function home(){
  const recommend=pending?last:fresh?fresh.key:miss.length?'wrong':'mixed';
  const title=pending?pending.title:fresh?fresh.title:miss.length?'再练一遍错题':'全册随机练习';
  const label=pending?'上次练到第 '+(pending.index+1)+' / '+pending.ids.length+' 题':fresh?
-  titleForUnit(fresh.unit)+' · 第 '+fresh.number+' 课　共 8 题':miss.length?'还有 '+miss.length+' 题待订正':'全册都练过啦';
+  titleForUnit(fresh.unit)+' · 第 '+fresh.number+' 课　共 '+fresh.ids.length+' 题':miss.length?'还有 '+miss.length+' 题待订正':'全册都练过啦';
  const primary=pending?'继续练习':fresh?'开始练习':miss.length?'去订正':'再练 10 题';
  page(`<div class="hero">
    ${$('#art').innerHTML}
@@ -95,19 +100,24 @@ function home(){
    ${button('list:stars',icon('star')+'<span>收藏夹<small>已收藏 '+data.stars.length+' 题</small></span>','stars')}
   </div>
   <h2 class="lessonsHeading">按课练习</h2>
-  <div class="tabs" role="group" aria-label="选择单元">${book.units.map((u,i)=>button('unit:'+i,titleForUnit(i))).join('')}</div>
+  ${books.math?`<div class="unitPicker"><select aria-label="选择单元" id="unitPicker">${book.units.map((u,i)=>'<option value="'+i+'">'+titleForUnit(i)+' · '+u.title+'</option>').join('')}</select></div>`:
+  `<div class="tabs" role="group" aria-label="选择单元">${book.units.map((u,i)=>button('unit:'+i,titleForUnit(i))).join('')}</div>`}
   <div id="lessons"></div>`);
+ if(books.math)$('#unitPicker').onchange=e=>unit(Number(e.target.value));
  unit(data.unit)
 }
 function unit(index){
  data.unit=index;commit();
  document.querySelectorAll('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
  const u=book.units[index],key='unit'+index;
- $('#lessons').innerHTML=`<div class="row unitTitle"><h3>${u.title}</h3>${button('start:'+key,(data.sessions[key]?'继续综合练习':'单元练习 · 10 题')+icon('arrow'),'link')}</div>
+ if(books.math)$('#unitPicker').value=index;
+ const caption=books.math?'已练 '+stats(u.ids).done+' / '+u.ids.length+' 题':u.title;
+ $('#lessons').innerHTML=`<div class="row unitTitle"><h3>${caption}</h3>${button('start:'+key,(data.sessions[key]?'继续综合练习':'单元练习 · '+Math.min(10,u.ids.length)+' 题')+icon('arrow'),'link')}</div>
  <div class="grid">${u.lessons.map(l=>{
   const {done,good}=stats(l.ids),saved=data.sessions[l.key];
-  const note=saved?'继续 · 第 '+(saved.index+1)+' 题':good===8?'全部答对':done?'答对 '+good+' / 8 题':'8 题';
-  return button('start:'+l.key,'<b class="number">'+String(l.number).padStart(2,'0')+'</b><span>'+l.title+'<small>'+note+'</small></span>'+icon(good===8?'right':'arrow'),good===8?'complete':'')
+  const complete=good===l.ids.length;
+  const note=saved?'继续 · 第 '+(saved.index+1)+' 题':complete?'全部答对':done?'答对 '+good+' / '+l.ids.length+' 题':l.ids.length+' 题';
+  return button('start:'+l.key,'<b class="number">'+String(l.number).padStart(2,'0')+'</b><span>'+l.title+'<small>'+note+'</small></span>'+icon(complete?'right':'arrow'),complete?'complete':'')
  }).join('')}</div>`
 }
 function list(key){
@@ -119,7 +129,7 @@ function list(key){
   <p>${wrong?'独立答对一次，这道题就会移出错题本。':'答题时点星星，就能把想再看的题放在这里。'}</p>
   ${ids.length?ids.map(id=>{
    const {q,l}=questions[id];
-   return `<div class="item"><small>${l.title}${wrong?'　答错 '+data.answers[id].errors+' 次':''}</small><h3>${q[1]}</h3><div class="row">
+   return `<div class="item"><small>${l.title}${wrong?'　答错 '+data.answers[id].errors+' 次':''}</small><h3>${stem(q)}</h3>${diagram(q)}<div class="row">
    ${button('retry:'+id,'单独练这题','link')}
    ${wrong?'':button('remove:'+id,'取消收藏','back')}</div></div>`
   }).join(''):'<div class="empty">'+icon(wrong?'right':'star')+(wrong?'没有待订正的错题':'还没有收藏题目')+'</div>'}
@@ -176,8 +186,10 @@ function question(index=round.index,justAnswered=false){
  const options=orders[index].map((v,j)=>{
   let state='';
   if(answered)state=v===correct(q)?'good':v===chosen?'bad':'';
+  const pic=book.choice?.(q[1],v);
+  const label=pic?`<span class="visual" role="img" aria-label="${v}">${pic}</span>`:'<span>'+v+'</span>';
   return `<button data-do="pick:${j}" class="option ${state}" ${answered?'disabled':''}>
-   ${tf?icon(j?'wrong':'right'):'<b>'+'ABC'[j]+'</b>'}<span>${v}</span>${state&&!tf?icon(state==='good'?'right':'wrong'):''}</button>`
+   ${tf?icon(j?'wrong':'right'):'<b>'+'ABC'[j]+'</b>'}${label}${state&&!tf?icon(state==='good'?'right':'wrong'):''}</button>`
  }).join('');
  const feedback=answered?`<div class="feedback ${ok?'good':'bad'}" role="status">
   <strong>${ok?'答对了！':(chosen===null?'先记一记':'再想想')+'，正确答案是“'+correct(q)+'”'}</strong>
@@ -194,7 +206,7 @@ function question(index=round.index,justAnswered=false){
   ${meter(picks.length,ids.length)}</div>
   <div class="task">
    <div class="source"><b>${tf?'判断题':'单选题'}</b><span>${titleForUnit(l.unit)} · ${l.title}</span>${$('#art').innerHTML}</div>
-   <h1>${q[1]}</h1>
+   <h1>${stem(q)}</h1>${diagram(q)}
   </div>
   <div class="answers ${tf?'tf':''}">${options}</div>
   ${feedback}
@@ -242,8 +254,8 @@ function finish(){
   <h2>本轮回顾</h2>
   ${ids.map((id,i)=>{
    const {q,l}=questions[id],miss=errors.includes(id);
-   return `<details ${miss?'open':''}><summary class="${miss?'miss':''}">${icon(miss?'wrong':'right')}${q[1]}</summary>
-    <small>${l.title}</small><p>我的答案　${picks[i]??'暂时不会'}<br>正确答案　${correct(q)}</p><div>${q[3]}</div></details>`
+   return `<details ${miss?'open':''}><summary class="${miss?'miss':''}">${icon(miss?'wrong':'right')}${stem(q)}</summary>
+    <small>${l.title}</small>${diagram(q)}<p>我的答案　${picks[i]??'暂时不会'}<br>正确答案　${correct(q)}</p><div>${q[3]}</div></details>`
   }).join('')}</div>`,'results');
  round=null;
  $('.results').onclick=e=>{

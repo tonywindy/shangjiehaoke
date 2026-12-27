@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+    <rect width="960" height="600" fill="#e7e4ff"/>
+    <text x="480" y="112" fill="#423579" font-family="Microsoft YaHei,sans-serif" font-weight="bold" font-size="77" text-anchor="middle">四上数学自主练习</text>
+    <g transform="translate(-67 115) scale(2.08)"><svg width="480" height="235" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 235" aria-hidden="true">
+<path d="M3 236Q109 135 241 177T480 128V236" fill="#91ce9c"/>
+<path d="M70 235Q236 135 480 199V235" fill="#57b486"/>
+<g fill="#fff" opacity=".9">
+<path d="M12 83q0-12 20-13 16-36 43-3 28-4 29 16Z"/>
+<path d="M362 53q4-17 26-16 17-43 46-3 26 0 29 19Z"/>
+</g>
+<g stroke="#fffdf1" stroke-width="4" fill="none" stroke-linecap="round"><path d="M89 127q63 40 71-14t-41-21q-14 14 35 1T202 56" stroke-dasharray="5 10"/></g>
+<g transform="translate(129 24) rotate(-13)" stroke="#267474" stroke-linejoin="round" stroke-width="3">
+<path d="M0 16 86 0 37 44 28 27Z" fill="#fff"/><path d="M28 27 86 0 22 48Z" fill="#74c8cc"/><path d="M22 48 37 44 31 35Z" fill="#21817d"/></g>
+<ellipse cx="280" cy="213" rx="127" ry="12" fill="#08735f" opacity=".32"/>
+<g stroke="#663726" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M320 158Q384 168 417 90C453 134 428 222 333 204Z" fill="#f17938"/>
+<path d="M417 90Q451 140 411 177L397 156 381 154 386 133Q409 114 417 90" fill="#fff7de"/>
+<path d="M240 123Q198 160 223 202H335Q358 170 320 122" fill="#f58032"/>
+<path d="M204 85 211 14Q230 13 254 43 282 34 307 44 340 12 355 18L355 87 370 115Q351 155 278 154T188 114Z" fill="#ff903e"/>
+<path d="m217 65 3-36 23 21zm100-15 29-20 1 36" fill="#a04d30" stroke="none"/>
+<path d="M193 111Q209 90 243 109L278 128 312 109Q349 89 365 111 344 151 278 152T193 111" fill="#fff9de" stroke="none"/>
+<path d="M264 114Q277 108 290 114L278 124Z" fill="#422720"/>
+<path d="M263 129q6 7 15-3 8 10 16 2" fill="none" stroke-width="3"/>
+<g fill="#ffac88" stroke="none"><ellipse cx="224" cy="109" rx="12" ry="6"/><ellipse cx="334" cy="109" rx="12" ry="6"/></g>
+<g fill="#fffbce" fill-opacity=".32" stroke="#23424b"><circle cx="242" cy="90" r="24"/><circle cx="316" cy="90" r="24"/><path d="M266 90q13-9 26 0" fill="none"/></g>
+<path d="M244 87v7m70-7v7" stroke="#412c24" stroke-width="9"/>
+<ellipse cx="220" cy="202" rx="22" ry="13" fill="#fff7de"/><ellipse cx="340" cy="202" rx="22" ry="13" fill="#fff7de"/>
+<path d="M216 134q35-8 63 14c22-16 42-18 64-13l-4 54-61 12-56-12Z" fill="#fffef2"/>
+<path d="M207 140q38-3 72 15 29-17 72-15l-8 60q-40-1-64 11-30-11-64-11Z" fill="#188683" stroke="#1b4544"/>
+<path d="M279 156v51" stroke="#104b4d"/>
+<path d="M295 164q19-10 39-11m-39 21q16-8 28-9" fill="none" stroke="#8ddacf" stroke-width="3"/>
+<path d="m246 158 4 8 10 2-8 6 2 9-8-4-8 4 2-9-7-6 10-2Z" fill="#ffdf60" stroke="none"/>
+<ellipse cx="211" cy="171" rx="14" ry="18" fill="#fffcdf" transform="rotate(-30 211 171)"/>
+<ellipse cx="349" cy="171" rx="14" ry="18" fill="#fffcdf" transform="rotate(30 349 171)"/>
+</g>
+<g fill="#ffda56" stroke="#f1a529" stroke-width="2" stroke-linejoin="round">
+<path d="m171 140 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>
+<path d="m385 67 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>
+</g>
+<path d="M120 212q-20-35-32-22 2 17 32 22-12-42 3-40t-3 40q19-38 35-27-1 15-35 27m328-2q-17-24-5-27t5 27q11-29 23-24t-23 24" fill="#228965"/>
+</svg>
+</g>
+    </svg>

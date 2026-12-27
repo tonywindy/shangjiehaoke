@@ -57,6 +57,14 @@ export const WORKS_DATA = [
     tags: ['四年级上册', '互动练习', '双人 PK'],
   },
   {
+    id: 'grade4-math-practice',
+    title: '四上数学 · 自主刷题',
+    cover: withBasePath('/works-covers/grade4-math-practice.svg'),
+    path: withBasePath('/grade4-review/math-practice.html'),
+    pageType: PAGE_TYPES.TOOL,
+    tags: ['四年级上册', '看图选择', '错题重练'],
+  },
+  {
     id: 'grade4-practice',
     title: '四上道法与科学 · 自主刷题',
     cover: withBasePath('/works-covers/grade4-practice.svg'),

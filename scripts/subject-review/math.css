@@ -1,0 +1,31 @@
+body[data-subject=math]{--green:#5844b7;--pale:#eeebff;--line:#e0def3;--ink:#26234f;--muted:#595a79;color:var(--ink);background-color:#f7f7ff}
+[data-subject=math] .hero{background:linear-gradient(110deg,#efecff,#d6d7ff)}
+.brand .icon{background:var(--green)}
+nav a{padding:.56em 1em;display:flex;align-items:center;min-height:44px;text-decoration:none;border-radius:12px;color:var(--green);font-weight:bold}
+nav a:first-child{background:white}
+.unitPicker{position:relative}
+.unitPicker:after{position:absolute;top:calc(50% - 7px);right:20px;content:'';width:9px;height:9px;border:solid var(--green);border-width:0 2px 2px 0;rotate:45deg;pointer-events:none}
+#unitPicker{appearance:none;cursor:pointer;color:var(--green);width:100%;background:white;border:2px solid var(--green);padding:11px 40px 11px 14px;min-height:48px;border-radius:14px;font:inherit;font-weight:700}
+.drawing{display:block;width:min(100%,460px);margin:0 auto 15px}
+.drawing svg,.visual svg{display:block;width:100%;max-height:190px}
+.visual{flex:1;min-width:0}
+.visual svg{max-height:54px}
+.task:has(.drawing) h1{min-height:0;margin:12px 0;padding:0;background:none;line-height:1.4}
+.quiz h1{overflow-wrap:anywhere}
+.quiz .option span{min-width:0}
+@media(max-width:680px){
+ nav a{font-size:15px;padding-inline:12px}
+ .unitPicker{margin-top:15px}
+ .task:has(.drawing) .source svg{display:none}
+ .task:has(.drawing) h1{font-size:clamp(19px,5.1vw,23px)}
+ .large .task:has(.drawing) h1{font-size:1.55rem}
+ .task:has(.drawing)+.answers .option{min-height:58px;padding-block:8px}
+ .task:has(.drawing)+.answers{gap:9px}
+ .drawing svg{max-height:19svh}
+ .quiz h1{background:linear-gradient(115deg,var(--pale),#f8f7ff)}
+}
+@media(max-width:365px){nav a{font-size:14px;padding-inline:8px}}
+@media(max-height:500px) and (min-width:568px){
+ .task:has(.drawing) h1{margin:6px 0}
+ .drawing svg{max-height:31svh}
+}

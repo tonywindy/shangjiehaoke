@@ -33,7 +33,7 @@ def publish(root):
         name = file.name
         if name == "review.html":
             name = "index.html"
-            page = page.replace('<div class="tools">', '<div class="tools"><a href="../works.html">‹ 作品页</a>', 1)
+            page = page.replace('<div class="tools">', '<div class="tools"><a href="../works.html">‹ 作品页</a><a href="math-practice.html" class="selfPractice">自主刷题</a>', 1)
         for script in re.findall(r"<script>(.*?)</script>", page, re.S):
             check(script, name)
         write(name, page)
