@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   // The classroom script fragments share a global scope. site.py checks the assembled scripts.
   globalIgnores(['dist', 'worker/.wrangler/**', 'public/langdu/**', 'public/maiyayingyu/**',
-    'scripts/math-coach/**/*.js', 'public/grade4-review/revision/lesson.js']),
+    'scripts/math-coach/**/*.js', 'scripts/subject-review/**/*.js', 'public/grade4-review/revision/lesson.js']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

@@ -384,7 +384,7 @@ function render(){
   return `<button class="block ${!q&&block===i?'on':''}" data-b="${i}" style="${shade(i)}"><svg viewBox="0 0 72 72"><rect width="72" height="72" rx="21" fill="${colors[i][1]}"/>${icon[i]}</svg><div><b>${name}</b><small>${n} 项互动　${items.filter(x=>x.block===i).length} 组快答</small></div></button>`
  }).join('');
  $('#switcher').innerHTML=['A　动手练习','B　判断与选择'].map((s,i)=>`<button data-kind="${i}" class="${!q&&i===Number(fast)?'on':''}">${s}</button>`).join('')+'<button data-kind="2">按单元找题　›</button>';
- $('#packs').innerHTML=fast&&!q?`<div class="pkIntro"><b>双人对战</b><p>两人先填学号，同一组题，顺序不同。</p><p>答对，对方扣 20 点。<br>答错，对方加 10 点。</p><a href="duel.html#pool=12&from=B${block}">全册综合 PK　›</a></div>`:
+ $('#packs').innerHTML=fast&&!q?`<div class="pkIntro"><b>双人对战</b><p>同题不同序，学号选填。</p><p>机甲、城堡、拔河、龙舟、星际，任选一种开赛。</p><a href="duel.html#pool=12&from=B${block}">全册综合 PK　›</a></div>`:
  ['本板块精选',...packs].map((p,j)=>`<button class="${!q&&(featured?j===0:p===pack)?'on':''}" data-pack="${j?p:''}">${p}<b>${j?topics.filter(t=>t.pack===p).length:'✦'}</b></button>`).join('');
  const list=q?topics.filter(t=>[t.title,t.info,t.pack,t.key,t.unit,blocks[t.block],descriptions[t.id||t.key],t.serial].join(' ').toLowerCase().includes(q)):fast?[]:featured?picks[block].map(getTopic):topics.filter(t=>t.pack===pack);
  const qs=q?items.filter(t=>[t.title,t.old?.info,t.old?.pack,blocks[t.block],t.old?.key].join(' ').toLowerCase().includes(q)):fast?pool:[];

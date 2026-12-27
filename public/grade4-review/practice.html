@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>小狐练习册 · 四上道法与科学</title>
+<style>*{box-sizing:border-box}
+:root{font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif;color:#193f41;--ink:#193f41;--green:#087667;--pale:#e0f6eb;--line:#dce9e4;--muted:#566f70}
+body{margin:0;min-height:100vh;background:radial-gradient(#b9ded45c 1px,transparent 1px) 0 0/20px 20px,#f4f9f6}
+body[data-subject=ethics]{--green:#255eaf;--pale:#e4efff;--line:#dce6ef;--ink:#183762;color:var(--ink);background-color:#f5f8fc}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;display:inline-flex;gap:.56em;align-items:center;justify-content:center;border-radius:14px;font-weight:700;padding:.65em 1em;touch-action:manipulation;transition:background .15s,transform .15s}
+button:enabled:active{transform:translateY(2px)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0aa26;outline-offset:3px}
+.wrap{width:min(960px,92vw);margin:auto}
+header{background:white;border-bottom:1px solid var(--line);margin-bottom:24px}
+header .wrap,.row,.progress,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header .wrap{min-height:76px}
+.icon{width:1.27em;height:1.27em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand{padding:0;font-size:21px;letter-spacing:.04em;gap:.4em}
+.brand .icon{color:white;background:#10846d;width:38px;height:38px;padding:7px;border-radius:12px;rotate:-6deg}
+nav,#names{display:flex;gap:4px}
+nav{border-radius:16px;padding:4px;background:#f1f5f5}
+nav button{padding:.49em 1.75em;color:#51636a;border-radius:12px}
+nav [aria-pressed=true],#names [aria-pressed=true]{background:var(--green);color:white;box-shadow:0 3px 7px #0c555426}
+#profile{background:#f5f8f7;padding:.55em .92em}
+#profile span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main:focus{outline:none}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.34rem;margin:1.22em 0 .66em}
+h3{font-size:1.1rem}
+small,footer,p{color:var(--muted)}
+small{display:block;font-size:.86rem;font-weight:500}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(106deg,#e5f8e9,#bfece2);border-radius:26px 26px 0 0}
+[data-subject=ethics] .hero{background:linear-gradient(106deg,#e9f2ff,#bce1f9)}
+.hero>svg{position:absolute;right:0;bottom:0;width:51%;z-index:-1}
+.intro{padding:25px 36px 28px;max-width:57%}
+.eyebrow,.link,.back{color:var(--green);font-weight:bold}
+.intro h1{line-height:1.25;margin:9px 0;font-size:clamp(26px,3.4vw,36px);letter-spacing:.02em}
+.primary,.secondary{font-weight:800;font-size:1.04rem;padding:.77em 1.55em}
+.primary{background:var(--green);box-shadow:0 4px color-mix(in srgb,var(--green) 72%,black);color:white}
+.primary:hover{filter:brightness(1.08)}
+.intro .primary{margin-top:18px}
+.progress{background:white;border:1px solid var(--line);border-radius:0 0 24px 24px;padding:18px 34px}
+.progress span:not(.meter){font-size:.92rem;color:var(--muted)}
+.progress b{color:var(--ink)}
+.meter{display:block;background:#ebf1ef;height:10px;border-radius:20px;flex:1;overflow:hidden}
+.meter i{display:block;background:var(--green);height:100%;border-radius:inherit}
+.shortcuts,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:17px}
+.shortcuts button,.grid button,.sheet,dialog{background:white;border:1px solid var(--line);box-shadow:0 4px 0 #233f3c06,0 5px 20px #122d3304}
+.shortcuts button,.grid button{justify-content:start;text-align:left;font-size:1.08rem;border-radius:18px;padding:17px 22px;gap:15px}
+.shortcuts button:hover,.grid button:hover{border-color:var(--green);transform:translateY(-2px)}
+.shortcuts .icon{width:48px;height:48px;border-radius:15px;padding:11px}
+.mix .icon{background:#e6efff;color:#4167cf}
+.mistake .icon{background:#ffebe4;color:#d05c38}
+.stars .icon,.favorite[aria-pressed=true] .icon{background:#fff4d6;color:#d48612;fill:#ffcf53}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button,.secondary,#names button{border:1px solid var(--line);color:var(--muted);background:white}
+.tabs [aria-pressed=true]{background:var(--pale);border-color:var(--green);color:var(--green)}
+.unitTitle{margin:18px 0 10px}
+.link,.back,.favorite,.skip{padding:.4em .1em}
+.grid{grid-template-columns:1fr 1fr;margin-top:0}
+.number{font:800 1rem/2.6 Arial;width:2.6em;text-align:center;color:var(--green);background:var(--pale);border-radius:13px;flex:none}
+.grid .icon{margin-left:auto;color:#85999c}
+.complete .icon{color:#008766}
+footer{font-size:.86rem;text-align:center;padding:30px 10px}
+.sheet{border-radius:24px;max-width:780px;padding:30px 38px;margin:auto}
+.quiz .meter{margin:18px 0 28px}
+.source b{padding:.35em .8em;border-radius:9px;background:var(--pale);color:var(--green)}
+.favorite{color:var(--muted)}
+.favorite[aria-pressed=true]{color:#ac6305}
+.quiz h1{margin:22px 0 28px;font-size:clamp(21px,2.45vw,29px);line-height:1.56}
+.answers{display:grid;gap:14px}
+.tf{grid-template-columns:1fr 1fr}
+.option{justify-content:start;text-align:left;font-size:1.17rem;background:#fcfefd;border:2px solid var(--line);min-height:75px;gap:15px}
+.option b{background:var(--pale);color:var(--green);padding:.4em;width:2.1em;text-align:center;border-radius:12px;flex:none}
+.tf .option{justify-content:center;min-height:112px;font-size:1.55rem}
+.answers:not(.tf) .icon{margin-left:auto}
+@media(hover:hover){.option:enabled:hover{border-color:var(--green);background:var(--pale)}}
+.skip{display:flex;margin:24px auto 0;color:var(--muted);text-decoration:underline;text-underline-offset:5px}
+.good{background:#e5f9ee;border-color:#2ba276;color:#095d47}
+.bad{background:#ffefe7;border-color:#f18c63;color:#9f3d23}
+.feedback{padding:17px 22px;margin:21px 0;border-radius:14px;font-size:1.08rem}
+.feedback strong{display:block;margin-bottom:6px}
+.feedback div{color:#273f43}
+.next{display:flex;width:100%;font-size:1.14rem;margin-bottom:5px}
+.resultHead{text-align:center;background:var(--pale);padding:28px 14px;border-radius:19px}
+.resultHead h1{font-size:2rem;margin:.2em auto}
+.actions{flex-wrap:wrap;justify-content:center;margin-top:20px}
+details,.item{border-top:1px solid var(--line);padding:16px 0}
+details .icon{vertical-align:middle;color:#128364;margin-right:.5em}
+.miss .icon{color:#ce5226}
+summary{cursor:pointer;font-weight:bold}
+details small,.item h3{margin:10px 0}
+details div{padding:12px 15px;border-radius:14px;background:var(--pale);margin-top:10px}
+.empty{text-align:center;padding:52px 0}
+.empty .icon{display:block;margin:0 auto 14px;width:55px;height:55px;background:var(--pale);color:var(--green);padding:10px;border-radius:50%}
+dialog{border-radius:22px;width:min(92vw,430px);padding:25px;color:var(--ink)}
+dialog::backdrop{background:#172d39aa}
+.close{float:right;padding:0 .44em;font-size:1.55rem}
+dialog h2{margin:0 0 .4em}
+#names{flex-wrap:wrap;margin:18px 0;max-height:29vh;overflow:auto}
+input{min-width:0;padding:.7em;border-radius:14px;border:1px solid #a7bcb5;width:100%}
+form .row{margin-top:8px}
+form button{flex:none}
+#warning{background:#fff5da;padding:10px;text-align:center}
+/* Phone layout uses the visual viewport and leaves the system gesture area clear. */
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.source{display:flex;align-items:center;gap:12px;color:var(--muted)}
+.source svg{display:none}
+.source b{flex:none}
+.quizHead .back{gap:0}
+.quizHead .row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:12px}
+.quizHead .back{justify-self:start}
+.textSize{justify-self:end;padding:.42em .75em;background:#f1f5f6;color:var(--muted);border:1px solid transparent}
+.textSize[aria-pressed=true]{color:var(--green);background:var(--pale);border-color:var(--green)}
+.quizFoot{display:flex;align-items:center;gap:14px;margin-top:18px}
+.quizFoot button{margin:0;min-height:48px}
+.prev{color:var(--green);background:var(--pale);padding-inline:1.35em}
+.prev:disabled{background:#f1f4f4;color:#849293}
+.quizFoot .next,.quizFoot .skip{width:auto;flex:1}
+.quizFoot .skip{border:1px solid var(--line);text-decoration:none}
+.large .quiz h1{font-size:2.1rem}
+.large .quiz .option{font-size:1.45rem}
+.large .quiz .feedback{font-size:1.27rem}
+.quiz .option span{overflow-wrap:anywhere}
+@media(max-width:680px){
+ .wrap{width:min(94%,580px)}
+ header{margin-bottom:12px;padding-top:env(safe-area-inset-top)}
+ header .wrap{min-height:62px;gap:8px}
+ button,summary{min-height:44px}
+ .brand{font-size:17px;gap:6px}
+ .brand .icon{width:32px;height:32px}
+ #profile{font-size:14px;padding:0 8px;gap:4px}
+ #profile span{max-width:4em}
+ nav{padding:3px;gap:0}
+ nav button{font-size:15px;padding:0 14px}
+ .hero{border-radius:19px 19px 0 0}
+ .hero>svg{width:58%;right:-4%;max-width:300px}
+ .intro{padding:15px 14px 18px;max-width:62%}
+ .intro h1{font-size:clamp(20px,5.7vw,25px);margin:5px 0;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+ .intro p,.eyebrow{font-size:13px}
+ .intro .primary{font-size:15px;padding:.55em 1.1em;margin-top:12px}
+ .progress{padding:10px 14px;gap:7px;font-size:13px;flex-wrap:wrap;border-radius:0 0 18px 18px}
+ .progress span:not(.meter){font-size:13px}
+ .progress .meter{order:3;flex:0 0 100%;height:7px}
+ .shortcuts{gap:8px;margin-top:12px}
+ .shortcuts button{flex-direction:column;padding:10px 2px;text-align:center;font-size:15px;gap:4px;border-radius:15px;line-height:1.45}
+ .shortcuts .icon{width:34px;height:34px;padding:7px;border-radius:11px}
+ .shortcuts small{font-size:12px}
+ small{font-size:13px}
+ h2{font-size:19px;margin-top:18px}
+ .tabs{gap:6px}
+ .tabs button{flex:1;padding:6px 1px;font-size:15px;border-radius:12px}
+ .grid{grid-template-columns:1fr;gap:8px}
+ .grid button{padding:10px 14px;font-size:16px;gap:11px;border-radius:14px}
+ .grid button span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1}
+ .grid small{flex:none}
+ .number{font-size:14px}
+ .unitTitle{margin:6px 0 4px;gap:6px}
+ .link,h3{font-size:15px}
+ .sheet{padding:14px;border-radius:18px}
+ .sheet .row{gap:6px;font-size:15px}
+ .actions{gap:10px}
+ .primary,.secondary{padding:.75em 1em;font-size:15px}
+ .results .actions{display:grid;grid-template-columns:1fr 1fr}
+ .results .actions .back{grid-column:1/-1}
+ .resultHead{padding:18px 10px}
+ .resultHead h1{font-size:25px}
+ .results summary{font-size:17px;line-height:1.55;padding:9px 0;list-style:none;display:flex;gap:9px;align-items:flex-start}
+ .results summary::-webkit-details-marker{display:none}
+ .results summary:after{content:"";width:7px;height:7px;border:solid #82999b;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:6px 4px 0 auto}
+ .results details[open] summary:after{transform:rotate(225deg);margin-top:10px}
+ .results summary .icon{margin:.14em 0 0}
+ details,.item{padding:8px 0}
+ .item h3{font-size:17px}
+ .item .link,.item .back{padding:6px 10px;background:var(--pale)}
+ .sheet:not(.quiz) .back{padding-inline:6px}
+ .sheet:not(.quiz)>.row h2{margin:10px 0}
+ .sheet:not(.quiz)>.row{margin:4px 0 10px}
+ .sheet:not(.quiz)>p{font-size:15px;margin-bottom:12px}
+ .close{min-width:44px}
+ dialog{padding:18px;max-height:90dvh}
+ #names button{max-width:100%;overflow-wrap:anywhere}
+ footer{padding:22px 6px calc(22px + env(safe-area-inset-bottom));font-size:13px}
+}
+@media(max-width:520px){
+ .brand span{display:none}
+ .brand{min-width:44px}
+ header .wrap{display:grid;grid-template-columns:1fr auto 1fr}
+ header .brand{justify-self:start}
+ header #profile{justify-self:end}
+ #profile span{max-width:3em}
+}
+@media(max-width:365px){
+ #profile span{max-width:2em}
+ nav button{font-size:14px;padding-inline:10px}
+ .tabs button{font-size:14px}
+ .intro{max-width:64%;padding-inline:12px}
+ .intro p,.eyebrow{font-size:12px}
+ .grid button{gap:8px;padding-inline:10px}
+ .grid button span{flex-wrap:wrap;gap:0 4px}
+ .results .actions .primary,.results .actions .secondary{padding-inline:4px;font-size:14px}
+}
+@media(max-width:680px) and (max-height:700px){
+ .lessonsHeading{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+ .tabs{margin-top:14px}
+ .intro{padding-block:10px 14px}
+ .intro .primary{margin-top:8px}
+ .shortcuts button{padding-block:7px}
+ .shortcuts .icon{width:29px;height:29px;padding:5px}
+}
+@media(max-width:680px),(max-height:500px) and (max-width:960px){
+ body[data-view=quiz]{background:white;min-height:100dvh}
+ body[data-view=quiz] header,body[data-view=quiz] footer{display:none}
+ body[data-view=quiz] main.wrap{width:100%}
+ .sheet.quiz{--edge:clamp(14px,4.7vw,28px);display:flex;flex-direction:column;max-width:none;min-height:100vh;min-height:100dvh;border:none;border-radius:0;box-shadow:none;padding:calc(5px + env(safe-area-inset-top)) var(--edge) 0}
+ .quizHead .row{gap:6px;font-size:16px}
+ .quizHead button{min-height:44px;min-width:44px}
+ .quizHead .back span,.favorite span{display:none}
+ .quizHead .favorite{font-size:19px;border-radius:12px}
+ .favorite[aria-pressed=true]{background:#fff4d6}
+ .quiz .meter{height:7px;margin:7px 0 clamp(14px,3vh,28px)}
+ .source{font-size:14px;gap:9px}
+ .source b{padding:.24em .64em}
+ .quiz h1{font-size:clamp(21px,5.7vw,25px);margin:16px 0 21px;line-height:1.5;text-wrap:balance}
+ .answers{gap:12px}
+ .quiz .option{position:relative;min-height:68px;font-size:18px;padding:12px 14px;gap:12px;line-height:1.5}
+ .quiz .option b{width:34px;padding:4px 0;border-radius:10px}
+ .answers:not(.tf) .option .icon{position:absolute;left:19px;width:24px;height:24px}
+ .answers:not(.tf) .option:disabled:is(.good,.bad) b{visibility:hidden}
+ .tf .option{min-height:100px;font-size:22px}
+ .quiz .feedback{padding:14px 16px;margin:16px 0;font-size:17px;line-height:1.6}
+ .quizFoot{position:sticky;bottom:0;background:white;margin: auto calc(-1 * var(--edge)) 0;gap:10px;padding:12px var(--edge) calc(14px + env(safe-area-inset-bottom));box-shadow:0 -1px var(--line)}
+ .answers{margin-bottom:14px}
+ /* Keep every option readable when large text makes the question taller than the screen. */
+ .answers+.quizFoot{position:static}
+ .answers+.feedback{margin-top:0}
+ .quizFoot button{min-height:52px;font-size:17px;padding:8px 14px}
+ .quizFoot .prev{width:30%}
+ .quizFoot .skip{font-size:16px;padding-inline:4px}
+ .large .quiz h1{font-size:1.72rem}
+ .large .quiz .option{font-size:1.38rem}
+ .large .quiz .feedback{font-size:1.25rem}
+}
+@media(max-width:365px),(max-width:680px) and (max-height:700px){
+ .quizHead .row{font-size:15px}
+ .quiz .meter{margin:4px 0 13px}
+ .quiz h1{margin:11px 0 14px}
+ .quiz .option{min-height:57px;padding-block:8px}
+ .quiz .tf .option{min-height:78px}
+ .answers{gap:9px;margin-bottom:12px}
+ .quiz .feedback{font-size:16px;padding:10px 12px;margin-bottom:12px}
+ .quizFoot{padding-block:9px calc(12px + env(safe-area-inset-bottom))}
+ .quizFoot button{min-height:48px;padding-inline:6px;font-size:16px}
+ .quizFoot .skip{font-size:15px}
+}
+@media(min-width:568px) and (max-height:500px) and (max-width:960px){
+ .sheet.quiz{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:20px;padding-top:env(safe-area-inset-top);--edge:18px}
+ .quizHead,.quizFoot{grid-column:1/-1}
+ .quiz .meter{margin:2px 0 10px;height:5px}
+ .quiz h1{font-size:20px;margin:9px 0 12px}
+ .quiz .answers{grid-area:2/2/4/3;align-content:start;gap:8px}
+ .quiz .option{min-height:52px;padding-block:6px}
+ .quiz .tf .option{min-height:98px}
+ .quiz .feedback{grid-area:3/1;align-self:start;font-size:16px;line-height:1.45;padding:9px 12px;margin-bottom:10px}
+ .quizFoot{grid-row:4;padding-block:6px calc(9px + env(safe-area-inset-bottom))}
+ .quizFoot button{min-height:44px}
+}
+@media(max-width:680px) and (min-height:701px){
+ .quiz .meter{margin-bottom:14px}
+ .source svg{display:block;flex:none;width:clamp(84px,27vw,128px);margin-left:auto}
+ .source b{border-radius:8px}
+ .quiz h1{margin:0 0 22px;display:flex;align-items:center;min-height:clamp(108px,calc(40svh - 170px),210px);padding:18px 16px;border-radius:18px;line-height:1.6;background:linear-gradient(130deg,var(--pale),#f4fbfa)}
+ [data-subject=ethics] .quiz h1{background:linear-gradient(130deg,var(--pale),#f5faff)}
+ .quiz .option{min-height:clamp(65px,8.7svh,86px)}
+ .quiz .tf .option{min-height:clamp(90px,13svh,126px)}
+}
+@media(max-width:680px) and (min-height:701px) and (max-height:780px){
+ .quiz h1{padding-block:12px;margin-bottom:15px}
+ .quiz .feedback{padding-block:10px}
+ .answers{gap:10px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z"/></symbol>
+  <symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+  <symbol id="mistake" viewBox="0 0 24 24"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 15q0-1 2-1h14M12 7v4m0 2v.25"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m5 12 4 5L20 6"/></symbol>
+  <symbol id="wrong" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ </defs>
+</svg>
+<header><div class="wrap">
+ <button class="brand" id="home" aria-label="小狐练习册首页"><svg class="icon"><use href="#book"/></svg><span>小狐练习册</span></button>
+ <nav aria-label="切换科目"><button data-sub="ethics">道德与法治</button><button data-sub="science">科学</button></nav>
+ <button id="profile"><svg class="icon"><use href="#user"/></svg><span>我</span>⌄</button>
+</div></header>
+<p hidden role="alert" id="warning">浏览器无法保存进度，请在关闭前完成本组练习。</p>
+<main class="wrap" tabindex="-1"></main>
+<footer>四年级上册　·　练习进度保存在当前浏览器</footer>
+<template id="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 235" aria-hidden="true">
+<path d="M3 236Q109 135 241 177T480 128V236" fill="#91ce9c"/>
+<path d="M70 235Q236 135 480 199V235" fill="#57b486"/>
+<g fill="#fff" opacity=".9">
+<path d="M12 83q0-12 20-13 16-36 43-3 28-4 29 16Z"/>
+<path d="M362 53q4-17 26-16 17-43 46-3 26 0 29 19Z"/>
+</g>
+<g stroke="#fffdf1" stroke-width="4" fill="none" stroke-linecap="round"><path d="M89 127q63 40 71-14t-41-21q-14 14 35 1T202 56" stroke-dasharray="5 10"/></g>
+<g transform="translate(129 24) rotate(-13)" stroke="#267474" stroke-linejoin="round" stroke-width="3">
+<path d="M0 16 86 0 37 44 28 27Z" fill="#fff"/><path d="M28 27 86 0 22 48Z" fill="#74c8cc"/><path d="M22 48 37 44 31 35Z" fill="#21817d"/></g>
+<ellipse cx="280" cy="213" rx="127" ry="12" fill="#08735f" opacity=".32"/>
+<g stroke="#663726" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M320 158Q384 168 417 90C453 134 428 222 333 204Z" fill="#f17938"/>
+<path d="M417 90Q451 140 411 177L397 156 381 154 386 133Q409 114 417 90" fill="#fff7de"/>
+<path d="M240 123Q198 160 223 202H335Q358 170 320 122" fill="#f58032"/>
+<path d="M204 85 211 14Q230 13 254 43 282 34 307 44 340 12 355 18L355 87 370 115Q351 155 278 154T188 114Z" fill="#ff903e"/>
+<path d="m217 65 3-36 23 21zm100-15 29-20 1 36" fill="#a04d30" stroke="none"/>
+<path d="M193 111Q209 90 243 109L278 128 312 109Q349 89 365 111 344 151 278 152T193 111" fill="#fff9de" stroke="none"/>
+<path d="M264 114Q277 108 290 114L278 124Z" fill="#422720"/>
+<path d="M263 129q6 7 15-3 8 10 16 2" fill="none" stroke-width="3"/>
+<g fill="#ffac88" stroke="none"><ellipse cx="224" cy="109" rx="12" ry="6"/><ellipse cx="334" cy="109" rx="12" ry="6"/></g>
+<g fill="#fffbce" fill-opacity=".32" stroke="#23424b"><circle cx="242" cy="90" r="24"/><circle cx="316" cy="90" r="24"/><path d="M266 90q13-9 26 0" fill="none"/></g>
+<path d="M244 87v7m70-7v7" stroke="#412c24" stroke-width="9"/>
+<ellipse cx="220" cy="202" rx="22" ry="13" fill="#fff7de"/><ellipse cx="340" cy="202" rx="22" ry="13" fill="#fff7de"/>
+<path d="M216 134q35-8 63 14c22-16 42-18 64-13l-4 54-61 12-56-12Z" fill="#fffef2"/>
+<path d="M207 140q38-3 72 15 29-17 72-15l-8 60q-40-1-64 11-30-11-64-11Z" fill="#188683" stroke="#1b4544"/>
+<path d="M279 156v51" stroke="#104b4d"/>
+<path d="M295 164q19-10 39-11m-39 21q16-8 28-9" fill="none" stroke="#8ddacf" stroke-width="3"/>
+<path d="m246 158 4 8 10 2-8 6 2 9-8-4-8 4 2-9-7-6 10-2Z" fill="#ffdf60" stroke="none"/>
+<ellipse cx="211" cy="171" rx="14" ry="18" fill="#fffcdf" transform="rotate(-30 211 171)"/>
+<ellipse cx="349" cy="171" rx="14" ry="18" fill="#fffcdf" transform="rotate(30 349 171)"/>
+</g>
+<g fill="#ffda56" stroke="#f1a529" stroke-width="2" stroke-linejoin="round">
+<path d="m171 140 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>
+<path d="m385 67 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>
+</g>
+<path d="M120 212q-20-35-32-22 2 17 32 22-12-42 3-40t-3 40q19-38 35-27-1 15-35 27m328-2q-17-24-5-27t5 27q11-29 23-24t-23 24" fill="#228965"/>
+</svg>
+</template>
+<dialog id="profiles">
+ <button class="close" aria-label="关闭">×</button>
+ <h2>谁来练习？</h2>
+ <p>选自己的昵称，进度和错题分开记。</p>
+ <div id="names"></div>
+ <form><label for="nickname">新昵称</label>
+ <div class="row"><input id="nickname" maxlength="10" placeholder="例如 小禾" autocomplete="off" required><button class="primary">开始</button></div></form>
+</dialog>
+<script>
+'use strict';
+const books={"ethics": {"title": "道德与法治", "edition": "人教版", "units": [{"title": "我们的班集体", "lessons": [{"title": "热爱班集体", "number": 1, "questions": [[101, "参加班级活动时，我也能学到新本领。", true, "为集体出力的过程，也是自己成长的机会。"], [101, "班级只要有几个能干的同学，就自然会团结。", false, "大家互相帮助、一起努力，才能形成凝聚力。"], [101, "班里定下“每人读完一本书”的目标，接下来怎么做？", "结成阅读小组互相鼓励", "为共同目标付出行动，班级会更团结。", "交给班长一个人完成", "把标语贴好就算完成"], [101, "除了班级，哪个也是校园集体？", "学校合唱团", "合唱团成员有共同的目标，会一起排练。", "商场里的顾客", "路口的行人"], [101, "班里跑步强，接力交棒却常掉棒。怎么备赛？", "保持速度，练好交接棒", "既要保持优势，也要改进不足。", "只练个人跑步速度", "让跑得慢的人退出训练"], [101, "同学插队时，为了维护班级荣誉，我应该装作没看见。", false, "善意提醒同学守规则，才能维护班级荣誉。"], [101, "邻班赢了比赛，我也可以为他们鼓掌。", true, "公平竞争、尊重对手，展现了本班的风貌。"], [101, "班级接力赛中，邻班掉了接力棒。你会怎么做？", "遵守赛道规则，赛后鼓励对手", "公平竞争既要守规则，也要尊重对手。", "冲进对方跑道捡棒", "围住对手起哄"]]}, {"title": "选举班委会", "number": 2, "questions": [[102, "班委有不同的分工，但都要为同学服务。", true, "班委各司其职，一起推动班级进步。"], [102, "选体育委员，最应该看重什么？", "会组织锻炼，也乐意服务", "既要能胜任岗位，也要有奉献精神。", "跑得快，朋友多", "嗓门大，管人严"], [102, "没有当选班委，就没有机会为班级服务了。", false, "每个人都能为班级出力。"], [102, "谁可以参加班委选举并投票？", "班级每位同学", "每位同学都享有选举权和被选举权。", "上届班委", "已经报名的同学"], [102, "民主选举班委，第一步做什么？", "发布选举公告", "先公告，再自愿报名，接着演讲和答辩。", "上台演讲答辩", "进行无记名投票"], [102, "候选人演讲和答辩后，接下来怎样做？", "无记名投票，再公开唱票", "投票后公开唱票，最后宣布结果。", "先宣布结果，再投票", "由候选人商量决定"], [102, "班委当选后，其他同学只需配合，不必监督。", false, "配合和监督班委工作都是参与班级管理的方式。"], [102, "小东答应请你吃零食，条件是投他一票。你会怎么做？", "根据能力和服务意愿独立投票", "民主选举要公正，不能用礼物交换选票。", "谁给的零食多就选谁", "照着好朋友的选票填"]]}, {"title": "协商决定班级事务", "number": 3, "questions": [[103, "班级要决定春游方案，班委会应该怎么做？", "组织全班讨论", "重大事务需要大家民主讨论。", "让班长选好再通知", "只问参加过春游的同学"], [103, "协商班级事务时，应先宣布会议主题和议程。", true, "明确讨论什么、怎么讨论，再介绍方案。"], [103, "几个方案都讨论过了，意见仍不一致，怎么办？", "按少数服从多数的原则决定", "充分讨论、集中意见后按规则决定。", "听发言次数最多的人", "让先提方案的人决定"], [103, "自己的方案没被选上，就可以不参加分工。", false, "集体决定对每位同学都有约束力。"], [103, "和我意见不同的同学，也应有充分发言的机会。", true, "平等表达、认真倾听才能做到公平公正。"], [103, "哪种做法体现了公开透明？", "及时公布讨论结果", "公开过程和结果，方便大家监督。", "只把结果告诉班委", "投完票再说投票规则"], [103, "讨论时只要说服别人，就算协商合作了。", false, "协商还要倾听、理解对方，寻找共同点。"], [103, "班级投票决定种向日葵。小宜原本支持种月季，仍按约定轮流浇水。", true, "充分讨论后形成的共同决定，每个人都应履行。"]]}]}, {"title": "少年在成长", "lessons": [{"title": "我是独特的", "number": 4, "questions": [[204, "发现自己上台容易紧张，可以怎样做？", "接纳紧张，逐步练习", "悦纳自己，也可以努力改进。", "以后都拒绝上台", "认定自己什么都做不好"], [204, "记录自己做事时的感受，能帮助我认识自己。", true, "留心自己的表现和感受，就是自我观察。"], [204, "同桌说我很耐心，我以前没发现。这说明什么？", "别人能帮我发现特点", "身边人的看法能补充自我观察。", "别人总比我更了解我", "一次评价就能给我定性"], [204, "我和好朋友兴趣相同，我们的特点就完全一样。", false, "兴趣只是特点的一方面，性格和习惯等也有差异。"], [204, "“我希望做一个守时的人”，这个愿望有什么用？", "帮助我了解想成为怎样的人", "对自己的期望也是认识自己的线索。", "证明我已经很守时", "说明我必须和别人一样"], [204, "欣赏自己就是只看优点，忽略不足。", false, "看到闪光点能增强自信，正视不足才能进步。"], [204, "我擅长画画，也能向同桌学习整理书包。", true, "欣赏自己的长处，学习别人的优点，就是取长补短。"], [204, "小安跑步慢，却很会讲故事。他报名当讲解员，也坚持练跑步。", true, "发挥长处和改进不足可以同时进行。"]]}, {"title": "生命最宝贵", "number": 5, "questions": [[205, "了解妈妈孕育我的经历，能体会生命的来之不易。", true, "孕育和养育都凝聚着家人的爱与付出。"], [205, "家人提醒我按时睡觉，最希望看到什么？", "我平安健康地成长", "家人的日常照料包含着对健康成长的期望。", "我每天学习得最晚", "我把休息时间都用来练习"], [205, "怎样用行动珍爱生命？", "规律作息，坚持锻炼", "爱护身体、注意安全是对生命负责。", "熬夜后周末再补觉", "为证明勇敢做危险动作"], [205, "危险动作即使失败了，生命也能重来一次。", false, "生命只有一次，不能拿安全冒险。"], [205, "身体遇到困难时，仍然可以照顾好自己，寻找新的可能。", true, "积极面对困难，生活中还有很多可能。"], [205, "烦闷是坏情绪，感到烦闷就说明我不够好。", false, "高兴和烦闷都是正常情绪，可以接纳和理解它们。"], [205, "演讲没获奖，哪种想法能帮我进步？", "找出不足，再练一练", "调适情绪、寻找方法、坚持努力能帮助我们面对挫折。", "都是评委的错", "我永远也做不好"], [205, "校运会选拔落选了，小航有点难过。怎样做更有帮助？", "和老师聊聊，制定练习计划", "先接纳自己的感受，再找到能做的下一步。", "把失利全怪在同伴身上", "认定自己再也不适合运动"]]}, {"title": "自我保护，免受伤害", "number": 6, "questions": [[206, "与陌生人交谈时，既可以有礼貌，也要保持警惕。", true, "礼貌待人和保护自己可以同时做到。"], [206, "陌生人说受家长委托来接你，应该怎么做？", "留在老师身边核实情况", "不要轻信陌生人，请可信任的成年人帮忙核实。", "能说出姓名就跟他走", "先上车再打电话"], [206, "外出和家人走散，发现有人要强行带走你，怎么办？", "大声求助，找警察或保安", "遇到危险主动求助，必要时拨打110。", "独自跟他去找家人", "去偏僻的地方等候"], [206, "只要和同学结伴外出，就不用告诉家人了。", false, "外出应征得家人同意，尽量结伴，记住家人联系方式。"], [206, "哪个信息最不适合发在公开评论区？", "每天放学的具体路线", "行踪轨迹属于敏感个人信息。", "喜欢的图书类型", "最喜欢的季节"], [206, "不满14周岁未成年人的个人信息受到特殊保护。", true, "这些信息属于敏感个人信息，要谨慎提供。"], [206, "手电筒软件强行索要家庭住址，怎么办？", "拒绝并请家长帮忙", "收集信息应限于必要范围，遇到强行索要要及时求助。", "填上地址换取使用权", "填同桌的地址"], [206, "网友说寄奖品要先发家庭地址和放学路线，小林可以直接发给他。", false, "住址和行踪要谨慎保护，遇到可疑要求先向可信任的成年人求助。"]]}]}, {"title": "生活在信息社会", "lessons": [{"title": "神奇的世界", "number": 7, "questions": [[307, "网络能带来便利，也可能带来困扰。", true, "合理使用电子产品，才能发挥它们的长处。"], [307, "坐在家里看纪录片了解南极，体现了电视的什么作用？", "开阔眼界", "电视节目让我们足不出户也能了解世界。", "替代所有亲身体验", "让人直接到达南极"], [307, "错过电视直播，就没有办法再看这期节目了。", false, "有回看功能的电视可以重播节目。"], [307, "哪件事利用了互联网远程控制？", "在学校用联网设备关闭家中空调", "联网设备能让人从远处操作家电。", "用钥匙打开家门", "按墙上的开关开灯"], [307, "和远方的亲人视频通话，让彼此交流更方便。", true, "网络让相隔很远的人也能即时交流。"], [307, "想学习折纸，怎样利用网络最合适？", "看分步教程，边看边折", "网上有丰富的学习资源，可以结合实践发展兴趣。", "只看作品点赞数", "收藏很多视频却不动手"], [307, "网络只能用来学习和娱乐，解决不了生活难题。", false, "查公交路线、网上购物等都能解决实际问题。"], [307, "想和外地伙伴一起观察两地的天气，哪种办法最方便？", "约好时间视频连线", "视频连线能让两地伙伴即时交流观察结果。", "等下次见面再回忆", "只看自己窗外的景色"]]}, {"title": "别让它抢走太多", "number": 8, "questions": [[308, "调亮屏幕后，就能一直近距离看手机了。", false, "长时间近距离用眼仍容易引起疲劳。"], [308, "看屏幕约20分钟后，哪种做法更能让眼睛休息？", "望向窗外远处", "把视线转向远处，让眼睛休息一下。", "改看手机上的视频", "凑近看屏幕小字"], [308, "按本课建议，用电脑时眼睛离屏幕多远较合适？", "大于50厘米", "本课建议电脑超过50厘米，手机超过30厘米。", "约15厘米", "约25厘米"], [308, "电视屏幕越大，合适的观看距离通常也要增加。", true, "本课建议按屏幕对角线长度的4至6倍估算。"], [308, "长时间低头看手机，受到影响的只有眼睛。", false, "颈部肌肉和手指关节也可能不舒服。"], [308, "动画还没看完，约好的户外活动时间到了，怎么办？", "按约定暂停，出去活动", "别让电子产品挤占运动与家人交流的时间。", "再看完下一集", "取消以后的户外活动"], [308, "使用平板前先选好内容、约好时长，有助于自我管理。", true, "合理规划时间和内容，能更好地使用电子产品。"], [308, "小菲看平板久了眼睛发酸，换成手机继续看就算休息了。", false, "换屏幕仍在近距离用眼，可以停下来远眺。"]]}, {"title": "安全文明上网", "number": 9, "questions": [[309, "游戏里花的是虚拟币，沉迷游戏不会造成经济损失。", false, "虚拟币可能需要充值，沉迷还会影响学习和生活。"], [309, "总想继续玩游戏，怎样提高自控力？", "定好时间，安排其他爱好", "限定游戏时间，培养阅读、运动等爱好。", "换个账号重新计时", "写作业时也开着游戏"], [309, "网络游戏有服务时段限制，自己也要管理好时间。", true, "家长的提醒和监督也能帮我们减少依赖。"], [309, "群里转发“明天停课”，怎样辨别？", "核对学校正式通知", "核实权威来源，不能只看传播范围。", "看转发人数多不多", "看标题是否醒目"], [309, "网上的消息只要标注“转发”，就不用管真假。", false, "传播谣言会扰乱公共秩序，应先核实。"], [309, "有人在网上反对你的观点，怎样回应？", "礼貌说明自己的依据", "理性表达，尊重他人隐私。", "公开对方的个人信息", "叫同学一起嘲笑他"], [309, "用网名发言也要遵守法律和道德。", true, "造谣和网络暴力都可能带来严重后果。"], [309, "群里有人发了同学的尴尬照片，你会怎么做？", "不转发，提醒对方删除", "保护他人隐私，避免二次传播造成伤害。", "加个表情再转发", "发到另一个群里求证"]]}]}, {"title": "做文明的消费者", "lessons": [{"title": "购物有学问", "number": 10, "questions": [[410, "网上商店让我们足不出户就能比较多种商品。", true, "商品和购物场所日益丰富，购物更便利。"], [410, "买包装食品时，优先查看什么？", "厂名厂址、生产日期和保质期", "正规包装上的信息能帮助判断商品是否合适。", "包装颜色和图案", "货架的位置"], [410, "付完款确认找零无误，就可以把小票丢掉。", false, "购物小票是发生纠纷时的重要凭证。"], [410, "网购前，哪种做法更稳妥？", "查看店铺信用和售后条款", "选择安全支付方式，并保存订单和聊天记录。", "扫陌生二维码付款", "只看宣传图片"], [410, "挑选水果要轻拿轻放，不买的要放回原处。", true, "文明购物也要爱护商品、尊重他人。"], [410, "为了得到返现，即使商品有问题也应给好评。", false, "评价商品应实事求是。"], [410, "买到有质量问题的商品，协商无果怎么办？", "向消费者协会等机构投诉", "可以保留凭证，通过合法渠道维护消费权益。", "在店门口堵住顾客", "编造消息攻击店员"], [410, "网购的文具盒收到时已经破损，第一步怎么处理？", "拍照并保留订单，联系商家", "保留证据有助于沟通和维护权益。", "删掉订单再联系商家", "直接给店主发辱骂消息"]]}, {"title": "学会合理消费", "number": 11, "questions": [[411, "全班很多同学都有新款书包，我也必须换一个。", false, "是否购买要看真实需要和家庭承受能力。"], [411, "鞋子已经穿小了，哪种选择更合理？", "买合脚、价格合适的鞋", "生活必需品也要考虑实用性和预算。", "借钱买同学穿的名牌", "只看折扣买小一码的鞋"], [411, "家里收入有限时，可以和家人商量购买顺序。", true, "量入为出，就是根据收入安排支出。"], [411, "遇到“买三送一”，但家里完全用不上，怎么办？", "不买，留给需要的东西", "低价和赠品不能代替实际需要。", "先囤起来再说", "为了赠品多买几份"], [411, "只要价格不贵，重复买很多同类商品就很合理。", false, "用不完也会造成资源浪费。"], [411, "两盒铅笔质量、数量、价格相同，优先选哪种？", "包装简洁实用的", "减少过度包装能节约资源。", "套着多层礼盒的", "包装盒体积最大的"], [411, "合理开支也可以包括预算内的家庭出游。", true, "合理消费要兼顾家庭负担和生活需要。"], [411, "文具预算30元，必需的本子要18元，装饰贴纸要20元。怎么安排？", "先买本子，暂缓买贴纸", "先保证必要支出，再考虑其他愿望。", "先买贴纸，本子以后再说", "两样都买，超支再借"]]}, {"title": "反对浪费", "number": 12, "questions": [[412, "离开空教室时，哪件事能减少浪费？", "关掉不再使用的灯", "合理使用公共资源也是节约。", "把所有灯都打开", "让风扇继续转一晚"], [412, "东西是自己花钱买的，用一半扔掉也不算浪费。", false, "浪费与资源是否被合理使用有关。"], [412, "每天少浪费一张纸，全校一年就能省下很多纸。", true, "少量浪费日积月累，也会变成很大的数量。"], [412, "扔掉半瓶饮用水，还浪费了什么？", "生产和运输中的劳动与资源", "每件产品都凝聚着劳动者的辛劳。", "只有买水的钱", "只有瓶子上的标签"], [412, "临近保质期的酸奶在促销，应该怎么买？", "按到期前能喝完的量买", "按需购买，避免过期丢弃。", "把能带走的都买下", "按冰箱最大容量买"], [412, "请客时剩菜越多，越能体现对客人的尊重。", false, "按需点餐、珍惜食物才是文明的做法。"], [412, "勤俭节约是中华民族的传统美德。", true, "国家厉行节约、反对浪费，日常生活也要物尽其用。"], [412, "研学午餐按需少量取餐，不够再添，可以减少食物浪费。", true, "根据食量取餐，既能吃饱也能节约。"]]}]}]}, "science": {"title": "科学", "edition": "教科版", "units": [{"title": "空气", "lessons": [{"title": "感受空气", "number": 1, "questions": [[101, "通常，我们周围的洁净空气无色无味。", true, "看不见空气，可以用实验寻找它存在的证据。"], [101, "把空瓶斜着放进水里，冒出的气泡主要来自哪里？", "瓶内原有的空气", "水进入瓶中，原来的空气从瓶口跑出来。", "瓶壁变成的气体", "水底的小石子"], [101, "看不见空气，就不能证明它存在。", false, "用袋子收集空气、观察气泡都能提供证据。"], [101, "怎样用塑料袋收集教室里的空气？", "撑开袋口兜一下再扎紧", "袋子鼓起，说明里面装进了空气。", "压平袋子再扎紧", "灌满水再扎紧"], [101, "旗子随风飘动，让我们感受到空气在流动。", true, "流动的空气形成风。"], [101, "空气和水都具有哪种性质？", "能流动", "两者都能流动，空气更容易被压缩。", "很容易被压缩", "有固定形状"], [101, "空杯里没有水，就说明杯里什么也没有。", false, "通常空杯里装着空气。"], [101, "小青把干瘪的密封袋在空中兜了一下再封口，袋子鼓了起来。这是空气存在的证据。", true, "袋子里装进了原先看不见的空气。"]]}, {"title": "空气能占据空间吗", "number": 2, "questions": [[102, "把杯口竖直朝下压入水中，杯内空气会阻碍水进入。", true, "空气占据了杯中的一部分空间。"], [102, "杯底塞紧干纸，杯口朝下竖直浸入水中，纸仍干燥的主要原因是？", "空气占着空间", "杯内的空气挡住了水，使水没有碰到纸。", "纸不会吸水", "杯子没有质量"], [102, "把倒扣在水中的杯子倾斜，空气也不会跑出来。", false, "杯子倾斜后空气能从杯口冒出。"], [102, "倒扣在水中的瓶子上端开孔放气，瓶内水位怎样变？", "上升", "空气排出后，水占据原来的空间。", "下降", "保持原位"], [102, "向水中倒扣的杯子里继续打气，杯内水面会怎样？", "下降", "进入的空气把部分水挤出了杯子。", "上升", "变成斜面"], [102, "水位可以用水面离容器底部的高度来表示。", true, "测量水位应看水面的高度。"], [102, "把装水的杯子倾斜，静止的水面会跟着杯底倾斜。", false, "水静止后，水面仍保持水平。"], [102, "水槽里倒扣的杯子一歪，杯底纸巾湿了。最可能发生了什么？", "部分空气跑出，水进入杯中", "杯口倾斜后空气能逸出，水进入原来的空间。", "空气直接变成了水", "纸巾使杯子出现裂缝"]]}, {"title": "空气占据的空间会改变吗", "number": 3, "questions": [[103, "固定量的空气占据的空间大小总是不变。", false, "压缩空气可以让它占据更小的空间。"], [103, "堵住注射器口向里推活塞，里面的空气怎样变化？", "占据的空间变小", "空气容易被压缩，仍留在注射器里。", "全部消失了", "变成了水"], [103, "把密封注射器中的空气压缩后，松手时活塞会回弹。", true, "被压缩的空气会推动活塞向外。"], [103, "比较空气和水能否被压缩，实验前应怎样准备？", "相同注射器装等体积空气和水", "保持其他条件相同，比较才公平。", "只堵住装水的注射器", "只对空气用力推"], [103, "用手推注射器，水和空气一样容易被压缩。", false, "相同条件下水的体积几乎不变。"], [103, "鼓起来的皮球还能继续充气，说明什么？", "空气可以被压缩", "更多空气可以被压进有限的空间。", "球内原来没有空气", "空气不占空间"], [103, "注射器口没堵住时，向里推可能会把空气挤出去。", true, "空气跑掉就不能说明同一份空气被压缩了。"], [103, "小乐把没堵住出口的注射器推到底，就能证明里面的空气被压缩到没有了。", false, "出口敞开时，空气会被推出去。"]]}, {"title": "空气有质量吗", "number": 4, "questions": [[104, "给皮球打入空气，球和里面空气的总质量会增加。", true, "新打进的空气有质量。"], [104, "平衡的天平一端挂着皮球，给球充气后这一端通常怎样？", "下沉", "其他条件不变，充气后皮球一端更重。", "上升", "始终平衡"], [104, "空气很轻，所以空气没有质量。", false, "质量很小和没有质量是两回事。"], [104, "想比较充入空气的质量，打气前应先做什么？", "让天平平衡", "从平衡开始，才能判断打气带来的变化。", "把皮球一端压低", "在一端多放几粒豆"], [104, "充气后，在哪一端加绿豆能使天平重新平衡？", "较轻的另一端", "在较轻的一端加绿豆，直到两端再次平衡。", "充气的皮球端", "天平的支点处"], [104, "重新平衡时，新加绿豆的质量可以估计打入空气的质量。", true, "比较的是天平两端各自增加的质量。"], [104, "加两粒绿豆恢复平衡，说明整个皮球只有两粒绿豆重。", false, "两粒绿豆对应的是新充入的空气。"], [104, "先让挂着气球的简易天平平衡，再给气球打气，气球端下沉。支持哪个结论？", "打入的空气有质量", "打气后气球一端变重，说明增加的空气有质量。", "气球里没有气体", "天平只能称固体"]]}, {"title": "空气流动有力量", "number": 5, "questions": [[105, "从气球中喷出的空气能吹动小纸片。", true, "流动的空气能对物体产生力。"], [105, "气球小火箭向左喷气，大致向哪边运动？", "向右", "气球运动方向和喷气方向相反。", "向左", "原地不动"], [105, "把气球口扎紧，它就能靠持续喷气前进。", false, "扎紧后空气不能持续喷出。"], [105, "想让气球小车向前跑，气球口应该朝哪边？", "朝后", "向后喷气能推动车向前运动。", "朝前", "朝左"], [105, "风向袋能鼓起来，利用了空气流动产生的力量。", true, "流动的空气撑起并吹动风向袋。"], [105, "下列哪个现象主要利用了风的力量？", "风筝升空", "风筝借助流动的空气飞起来。", "冰块融化", "铁钉被磁铁吸住"], [105, "风只能推动看不见的东西。", false, "树枝、旗子等看得见的物体也能被风吹动。"], [105, "小车的气球嘴向右喷气，怎样让小车改向右跑？", "把气球嘴转向左边", "喷气方向与小车受到的推力方向相反。", "把气球嘴仍朝右", "把气球嘴扎紧"]]}, {"title": "我们来做“热气球”", "number": 6, "questions": [[106, "热气球上升与内部空气受热有关。", true, "袋内空气受热膨胀，一部分排出后，整体可能升起。"], [106, "模型升起后，里面的空气逐渐变凉，模型通常怎样？", "逐渐下降", "冷却后，模型不再具备原来的上升条件。", "一直加速上升", "永远停在原处"], [106, "热气球升空，是因为里面的空气受热后消失了。", false, "热气球里仍有空气，热空气密度较小。"], [106, "同体积的热空气和冷空气，在相同气压下哪个较轻？", "热空气", "同气压下，热空气的密度更小。", "冷空气", "两者一样重"], [106, "为什么孔明灯可以在空中停留一段时间？", "内部空气持续受热", "持续加热使内部空气保持较高温度。", "纸罩隔绝了重力", "没有空气进入纸罩"], [106, "只要没有风，就能随意放飞孔明灯。", false, "孔明灯带有火源，可能引发火灾。"], [106, "制作热气球模型时，袋子自身的轻重也会影响能否升起。", true, "袋子过重时，浮力可能不足以托起整个模型。"], [106, "热气球模型上升一段后逐渐下降，可能是袋中空气变凉了。", true, "袋中空气冷却，上升条件发生了变化。"]]}, {"title": "风的成因", "number": 7, "questions": [[107, "同一时间，沙地和草地上方的空气温度一定相同。", false, "不同地面升温快慢不同，附近空气温度也可能不同。"], [107, "通常，同一地区山顶和山脚相比，哪里气温更低？", "山顶", "在近地面大气中，气温通常随海拔升高而降低。", "山脚", "两处总相同"], [107, "地面附近的空气受热上升，周围较冷的空气会流过来补充。", true, "冷热差异能引起空气流动。"], [107, "白天晴朗时，海边的陆地和海面通常谁升温快？", "陆地", "陆地升温较快，使附近的空气受热上升。", "海面", "同时升温一样快"], [107, "白天形成海风时，近地面的风从哪里吹向哪里？", "海面吹向陆地", "海面上较冷的空气流向陆地，补充上升的热空气。", "陆地吹向海面", "山脚吹向山顶"], [107, "海风形成时，陆地上方较热的空气向下沉。", false, "较热的空气会上升。"], [107, "地面受热不均匀，是自然界形成风的原因之一。", true, "温度差异可以使空气流动起来。"], [107, "晴天午后，小云在海边观察到风从海面吹来。陆地附近的热空气怎样运动？", "向上升", "陆地附近空气受热上升，海面较冷的空气流来补充。", "向下沉", "保持静止"]]}, {"title": "自制打气筒", "number": 8, "questions": [[108, "瓶盖小孔上的气球皮有什么作用？", "控制空气单向通过", "气球皮相当于单向阀门，能防止倒流。", "增加瓶身质量", "让空气变热"], [108, "挤压自制打气筒的瓶身时，要堵住瓶身上的进气孔。", true, "这样空气才能顶开瓶盖处的气球皮进入气球。"], [108, "松手让瓶子恢复原状时，仍要堵死瓶身进气孔。", false, "松手时要让外面的空气补充进瓶。"], [108, "松开瓶身时，什么防止气球里的空气倒流？", "盖住瓶盖小孔的气球皮", "气球皮闭合，阻止气体从气球返回瓶中。", "敞开的瓶身进气孔", "瓶底的花纹"], [108, "人、动物和植物的生存都离不开空气。", true, "空气是许多生命活动的重要条件。"], [108, "降落伞使物体下落变慢，主要利用什么？", "空气阻力", "伞面撑开，增大了下落时受到的空气阻力。", "空气的颜色", "空气的气味"], [108, "在月球表面，降落伞也能像在地球上一样减速。", false, "月球表面几乎没有空气，无法提供足够的空气阻力。"], [108, "小诚松手后瓶身一直瘪着，先检查哪里？", "瓶身进气孔是否被堵住", "进气孔堵塞时，外界空气难以进入瓶内。", "瓶身颜色是否太深", "气球上有没有图案"]]}]}, {"title": "呼吸与消化", "lessons": [{"title": "我们的呼吸与消化", "number": 1, "questions": [[201, "睡觉时我们也在呼吸。", true, "安静休息时，身体仍然在进行生命活动。"], [201, "每天吃饭，主要是为了给身体提供什么？", "营养物质和能量来源", "食物为身体提供生长和活动所需的物质。", "从空气吸入的氧气", "发出声音的振动"], [201, "只有跑步时，人体才需要空气。", false, "人无论运动还是休息都需要呼吸。"], [201, "下面哪种现象与呼吸直接有关？", "吸气时胸部起伏", "一次吸气和一次呼气合起来是一次呼吸。", "牙齿磨碎食物", "胃搅拌食物"], [201, "把米饭在嘴里嚼碎，是消化过程的一部分。", true, "口腔是食物消化开始的地方。"], [201, "哪一组活动都在帮助人维持生命？", "呼吸和进食", "空气和食物都是身体进行生命活动的需要。", "写字和画画", "唱歌和弹琴"], [201, "只要每天吃饱饭，身体就不需要呼吸了。", false, "呼吸和消化各有作用，不能相互替代。"], [201, "小明安静地坐着看书，肌肉活动少，所以此时不需要氧气。", false, "安静时身体也在维持生命活动。"]]}, {"title": "认识呼吸器官", "number": 2, "questions": [[202, "吸气时，空气从鼻腔经过气管，主要到达哪里？", "肺", "空气沿呼吸道进入肺。", "胃", "小肠"], [202, "呼气时，肺里的部分气体会排到体外。", true, "呼吸让人体与外界进行气体交换。"], [202, "食管是把空气送进肺的主要通道。", false, "气管输送空气，食管输送食物。"], [202, "哪组器官都属于呼吸器官？", "鼻腔、气管、肺", "鼻腔、气管和肺都参与呼吸。", "口腔、食管、胃", "鼻腔、胃、小肠"], [202, "动物也需要与外界进行气体交换。", true, "呼吸能帮助动物维持生命活动。"], [202, "鱼在水里主要用什么呼吸？", "鳃", "鳃帮助鱼获得溶解在水中的氧气。", "鱼鳍", "尾巴"], [202, "所有动物都像人一样用肺呼吸。", false, "动物的呼吸器官有多种，例如鱼有鳃。"], [202, "画呼吸路线图时，小语把气管接到了胃上。应改接到哪里？", "肺", "空气经气管和支气管进入肺，食物才经食管到胃。", "小肠", "大肠"]]}, {"title": "呼吸的变化", "number": 3, "questions": [[203, "剧烈运动后，呼吸通常会加快、加深。", true, "运动时身体需要更多氧气。"], [203, "人体主要在哪里进行氧气与二氧化碳的交换？", "肺", "氧气在肺部进入血液，二氧化碳从血液进入肺。", "鼻腔", "食管"], [203, "呼出的气体里一点氧气也没有。", false, "呼出气体中氧气含量减少，但仍含氧气。"], [203, "与吸入的空气相比，呼出气体中哪种成分增多？", "二氧化碳", "人体利用氧气，产生并排出二氧化碳。", "氧气", "沙尘"], [203, "蒙着头睡觉会感觉气闷，与被子里空气不流通有关。", true, "反复呼吸会使局部氧气减少，二氧化碳增多。"], [203, "想研究下蹲对呼吸的影响，应该比较什么？", "同一人运动前后每分钟呼吸次数", "同一个人、相同时长，比较运动前后的呼吸。", "两个人的身高", "下蹲次数和脉搏总数"], [203, "一次吸气再一次呼气，应该记录为两次呼吸。", false, "一吸一呼合起来计一次。"], [203, "小羽静坐时每分钟呼吸20次，跳绳后变为34次。能得到什么结论？", "这次运动后呼吸加快了", "同一人相同时长内呼吸次数增加，说明呼吸加快。", "每个人运动后都呼吸34次", "运动后需要的氧气减少了"]]}, {"title": "测量肺活量", "number": 4, "questions": [[204, "肺活量指的是哪一次呼出的气体总量？", "尽力吸气后再尽力呼气", "肺活量测量强调一次尽力吸气和尽力呼气。", "安静时随意呼一口气", "一分钟内反复呼气"], [204, "测量肺活量前，应先展开测量袋，插好通气管。", true, "准备好测量袋后再尽力吸一口气。"], [204, "为了让结果更大，可以连续向袋里吹三口气。", false, "只能记录一次尽力呼出的气体总量。"], [204, "尽力呼气结束后，怎样防止测量袋漏气？", "迅速抽出通气管并捏紧袋口", "气体漏出会使测量值偏小。", "敞开袋口等待", "用力压扁测量袋"], [204, "测量袋上表示肺活量的常用单位是什么？", "毫升", "肺活量表示气体的体积。", "厘米", "千克"], [204, "坚持体育锻炼，有助于提高肺活量。", true, "经常锻炼有助于增强呼吸系统的功能。"], [204, "空气污染严重时，户外长跑更能锻炼肺。", false, "运动时吸入空气增多，应选择空气质量好的环境。"], [204, "测肺活量时，袋口漏了一些气，读数会比实际呼出的气体总量更大。", false, "漏气后袋中留下的气体减少，读数会偏小。"]]}, {"title": "口腔里的消化", "number": 5, "questions": [[205, "咬下一小块苹果，主要用哪种牙齿切断食物？", "门齿", "门齿边缘较薄，适合切断食物。", "犬齿", "臼齿"], [205, "犬齿适合撕裂食物，臼齿适合研磨食物。", true, "不同形状的牙齿分工合作。"], [205, "舌头只能尝味道，不能帮助消化。", false, "舌能搅拌食物，帮助它与唾液混合。"], [205, "唾液除了湿润食物，还能初步消化什么？", "淀粉", "淀粉在口腔中就开始被消化。", "水", "食盐"], [205, "细嚼慢咽能把食物磨得更碎，也有助于减少噎住的风险。", true, "咀嚼能把食物咬碎，并使它和唾液混合。"], [205, "按本课的方法，刷上牙外侧应怎样刷？", "顺着牙缝向下刷", "上牙外侧向下，下牙外侧向上，咬合面来回刷。", "顺着牙缝向上刷", "只刷咬合面"], [205, "刷牙只需要刷看得见的外侧。", false, "牙齿内侧、外侧和咬合面都要清洁。"], [205, "小宇发现馒头嚼久了有点甜，主要与什么有关？", "唾液初步消化淀粉", "唾液中的酶能把一部分淀粉分解成糖。", "门齿分泌糖分", "舌头制造了淀粉"]]}, {"title": "胃和小肠里的消化", "number": 6, "questions": [[206, "胃能暂时储存食物，还能通过蠕动搅拌食物。", true, "胃的蠕动和胃液都能帮助消化。"], [206, "胃里初步消化后的食物会逐渐进入哪里？", "小肠", "胃把初步消化的食物慢慢送往小肠。", "气管", "口腔"], [206, "食物中的大部分营养都在胃里吸收。", false, "小肠是消化食物和吸收营养的主要场所。"], [206, "小肠内壁有很多皱褶，有什么好处？", "增大与食物的接触面积", "更大的接触面积有利于消化和吸收。", "挡住所有食物不让通过", "使食物回到胃中"], [206, "食物在口腔里嚼得不够碎，可能增加胃的负担。", true, "细小、柔软的食物更容易被消化。"], [206, "用塑料袋装水和碎馒头，反复揉捏主要模拟什么？", "胃的蠕动", "揉捏使袋内食物混合，类似胃的搅拌作用。", "肺的气体交换", "牙齿切断食物"], [206, "小肠只负责运输食物，不参与消化。", false, "小肠既参与消化，也吸收营养。"], [206, "用同样大小的纸做小肠模型，把纸折成许多褶再装入短管，模拟了什么？", "有限空间内有较大的接触面积", "小肠内壁有很多皱褶，增加了与食物接触的面积。", "小肠里没有空间", "胃把食物送回口腔"]]}, {"title": "食物在身体里的旅行", "number": 7, "questions": [[207, "咽下的食物主要通过哪条通道到胃？", "食管", "食管连接咽和胃，负责输送食物。", "气管", "鼻腔"], [207, "食物从胃进入小肠，再到大肠。", true, "沿消化道前进时，食物被消化，营养被吸收。"], [207, "在人体内，食管位于气管前方。", false, "食管在气管的后面。"], [207, "食物和空气经过的共同通道叫什么？", "咽", "咽连接着呼吸道和消化道。", "肺", "胃"], [207, "吃饭时边嚼边大声说笑，食物可能误入气管。", true, "进食时要专心，细嚼慢咽。"], [207, "跳绳时，哪些器官在配合工作？", "肌肉、肺和消化器官等", "运动需要肌肉活动，也需要氧气和营养供应。", "只有腿部肌肉", "只有心脏和手臂"], [207, "食物被吞下后会先到小肠，再到胃。", false, "大致路线是口腔、食管、胃、小肠、大肠。"], [207, "小美给消化路线图排序时，把食管放在口腔和胃之间。", true, "吞咽后，食物经过食管进入胃。"]]}, {"title": "呵护我们的器官", "number": 8, "questions": [[208, "鼻腔能调节吸入空气的温度和湿度。", true, "鼻腔像空气的加工厂，还能阻挡一部分灰尘。"], [208, "鼻毛的主要作用是什么？", "减少灰尘进入呼吸道", "鼻毛能拦住部分尘埃。", "把食物推入胃里", "让空气变成氧气"], [208, "经常用手挖鼻孔能更好地保护鼻腔。", false, "鼻腔黏膜娇嫩，容易受伤。"], [208, "哪种做法有助于减少呼吸道疾病传播？", "勤洗手、常通风", "注意个人卫生，保持室内空气流通。", "教室里整天紧闭门窗", "共用喝水的杯子"], [208, "饭前便后洗手有助于保护消化器官。", true, "减少病菌经手和食物进入人体的机会。"], [208, "发现食物已经变质，应该怎样做？", "停止食用", "不吃变质、不洁净的食物。", "去掉异味再吃", "混进新鲜饭菜里吃"], [208, "运动时呼吸和心跳加快，彼此毫无关系。", false, "多个器官配合，才能满足运动时身体的需要。"], [208, "体育课前发现操场尘土飞扬，哪种安排更合适？", "请老师调整到空气清新的场地", "运动时呼吸加快，要留意空气质量。", "在扬尘处加速跑", "跑步时尽量用嘴吸灰尘"]]}]}, {"title": "声音", "lessons": [{"title": "声音是怎样产生的", "number": 1, "questions": [[301, "发声的物体都在振动。", true, "振动是物体的往复运动，声音由振动产生。"], [301, "敲鼓时鼓面上的小纸屑跳动，说明什么？", "鼓面在振动", "纸屑让不容易看清的振动变得明显。", "纸屑在发热", "鼓面变重了"], [301, "看不见琴弦在动，就能断定琴弦发声时没有振动。", false, "振动快或幅度小时，肉眼不容易看清。"], [301, "拨响琴弦后立刻用手按住，声音为什么很快停止？", "琴弦停止振动", "发声物体停止振动，就不再发声。", "周围空气消失", "手把音调调低了"], [301, "说话时轻触喉部，可以感觉到振动。", true, "声带振动使我们发出声音。"], [301, "下面哪种运动属于振动？", "被拨动的钢尺来回摆动", "振动的特点是往复运动。", "小车一直向前行驶", "石子落下后静止"], [301, "橡皮筋只要拉紧后保持不动，就能持续发声。", false, "还需要拨动等方式使它振动。"], [301, "敲响音叉后轻触水面看到水花，可以帮助我们观察音叉的振动。", true, "音叉的振动传给水，激起水花。"]]}, {"title": "声音的强弱", "number": 2, "questions": [[302, "声音的强弱通常用哪个词描述？", "音量", "音量表示声音的大小或强弱。", "音调", "音色"], [302, "同一面鼓，鼓面振动幅度越大，鼓声通常越强。", true, "振动幅度影响声音强弱。"], [302, "用更大的力敲同一面鼓，鼓面振动幅度会变小。", false, "敲得更用力，鼓面振动幅度通常更大。"], [302, "研究鼓面振动幅度，放哪种物品更方便观察？", "少量小纸屑", "轻小物体能随鼓面明显跳动。", "一块大砖头", "一摞厚书"], [302, "轻敲鼓面时，纸屑通常比重敲时跳得低。", true, "轻敲时振动幅度较小，声音较弱。"], [302, "想让同一根琴弦发出的声音更强，怎样做？", "稍用力拨弦", "加大弹拨力度通常能增大振动幅度。", "把耳朵捂住", "等琴弦停下来"], [302, "把电视音量调大，说明声音的音调一定升高了。", false, "音量表示强弱，音调表示高低。"], [302, "小辰轻敲、重敲同一面鼓，哪一次纸屑通常跳得更高？", "重敲时", "重敲使鼓面振动幅度更大，声音更强。", "轻敲时", "两次一定一样高"]]}, {"title": "声音的高低", "number": 3, "questions": [[303, "音乐课上说的音调，指声音的高低。", true, "物体振动越快，音调越高。"], [303, "甲每秒振动200次，乙每秒振动400次，谁的音调高？", "乙", "乙在相同时间内振动次数更多。", "甲", "一样高"], [303, "物体振动得越慢，发出的音调越高。", false, "振动慢，音调低。"], [303, "压紧同一把钢尺，伸出桌面的部分越短，振动怎样变？", "越快", "伸出部分越短，振动越快，音调越高。", "越慢", "一定不变"], [303, "想让尺子发出较低的音，可以让它伸出桌面的部分长一些。", true, "伸出越长，振动越慢。"], [303, "研究钢尺伸出长度与音调的关系，应该改变什么？", "伸出桌面的长度", "改变伸出长度，尽量保持其他条件相同。", "钢尺的材料", "每次拨动的力度"], [303, "声音越响，音调就一定越高。", false, "响不响看振动幅度，音调高低看振动快慢。"], [303, "小莉想让钢尺的音调升高，就把伸出桌面的部分加长。", false, "钢尺伸出越长，振动越慢，音调通常越低。"]]}, {"title": "乐器的声音变化", "number": 4, "questions": [[304, "琴弦的粗细、长短和松紧都会影响音调。", true, "这些条件会影响琴弦振动的快慢。"], [304, "演奏时手指按在琴弦不同位置，主要改变什么？", "振动部分的长度", "有效振动长度变化，音调也会变化。", "琴弦的材料", "琴弦的根数"], [304, "把同一根弦拨得更用力，主要是为了改变音调。", false, "弹拨力度主要影响声音强弱。"], [304, "同一根琴弦，振动长度相同，稍微拉紧后音调通常怎样？", "变高", "弦拉得更紧，振动通常会变快。", "变低", "变成无声"], [304, "排箫各管长度不同，能吹出不同高低的音。", true, "管内空气柱的长度影响音调。"], [304, "同样粗、松紧相同的弦，哪根通常发出的音更低？", "振动部分较长的", "较长的弦振动较慢，音调较低。", "振动部分较短的", "两根必定相同"], [304, "调节琴弦松紧只能改变声音强弱。", false, "松紧变化能改变振动快慢和音调。"], [304, "两根弦一样粗、一样长，一根紧一根松。拨动后哪根音调通常更高？", "较紧的弦", "其他条件相同，较紧的弦振动更快。", "较松的弦", "两根必定一样高"]]}, {"title": "设计我们的乐器", "number": 5, "questions": [[305, "设计橡皮筋琴，先要说明什么？", "怎样使橡皮筋振动发声", "设计方案要明确乐器的发声方式。", "准备放在哪个抽屉", "演奏时穿什么衣服"], [305, "列出材料和数量，有助于按计划制作乐器。", true, "设计方案应包含制作所需的材料。"], [305, "设计能演奏旋律的乐器，只要能发出一个响亮的音就够了。", false, "演奏旋律需要不同高低的音。"], [305, "想做能吹出不同音调的排箫，可以怎样设计？", "用长短不同的管子", "管内空气柱长短不同，能产生不同音调。", "只改变管子的颜色", "给相同的管子贴不同编号"], [305, "画设计图时，应标出能改变音调的结构。", true, "图示和文字能帮助别人理解设计意图。"], [305, "评价乐器能否演奏指定旋律，最应关注什么？", "音的数量和音准", "能发出所需的音且音准合适，才能演奏旋律。", "材料价格", "装饰的颜色数量"], [305, "只要外观漂亮，就可以省去乐器的试奏。", false, "还要试奏，检查发声、音准和演奏效果。"], [305, "小组要做一架能奏出三个音的排箫，哪份方案更合适？", "准备三根长度合适且不同的管子", "不同长度的空气柱可以产生不同音调。", "同一根管子贴三种颜色", "做三根完全一样的管子"]]}, {"title": "改进我们的乐器", "number": 6, "questions": [[306, "改进乐器前，应该先测试并记录具体问题。", true, "知道哪里不符合要求，才能有针对性地改进。"], [306, "橡皮筋琴有一根弦音调偏低，可以先试什么？", "适当拉紧这根弦", "适当拉紧通常能提高音调，调整后还要试奏。", "只把它拨得更响", "把琴盒涂成红色"], [306, "调整好琴弦后，凭感觉就能确定问题已经解决。", false, "改进后需要重新测试。"], [306, "想知道调整管长有没有用，最好怎样做？", "比较调整前后的音调", "保持其他条件一致，比较前后效果。", "只记录制作时间", "同时更换所有材料"], [306, "改进一次没有达标，可以继续分析原因并调整。", true, "工程制作常常要经过多次测试和改进。"], [306, "试奏发现两个音几乎一样，应该怎样记录？", "写明是哪两根弦及测试结果", "具体记录能帮助查找问题和比较改进效果。", "只写“不太好”", "只画乐器外形"], [306, "改进的次数越多，乐器就一定越好。", false, "评价改进要看测试结果是否达到目标。"], [306, "小组每次只调整一根弦的松紧并记录音调，便于找出有效的改进办法。", true, "逐项调整并复测，有助于判断哪项变化起了作用。"]]}, {"title": "声音的传播", "number": 7, "questions": [[307, "声音可以通过气体、液体和固体传播。", true, "声音传播需要借助能振动的物质。"], [307, "耳朵贴在长桌一端，能听见另一端的轻敲声，桌子起什么作用？", "传递振动", "固体也能传播声音。", "阻止一切振动", "制造真空"], [307, "声音只能朝着说话者面前的方向传播。", false, "声音可以向四面八方传播。"], [307, "慢慢抽出玻璃罩里的空气，里面的闹钟声通常怎样变化？", "越来越弱", "空气越来越稀薄，通过空气传出的声音变弱。", "越来越强", "音量始终不变"], [307, "在水中也可以传递声音。", true, "水是液体，也能够传递振动。"], [307, "月球表面两人隔着一段真空，为什么不能直接听到对方说话？", "真空中没有传声物质", "声音不能在真空中传播。", "声音传播得太快", "声音只能向上走"], [307, "抽气实验里听不清铃声，就能证明闹钟停止了振动。", false, "传声条件改变，即使闹钟振动也可能听不清。"], [307, "土电话的棉线拉直后，声音能通过什么传到另一只纸杯？", "绷紧的棉线", "棉线能传递振动，说明固体能传声。", "纸杯的颜色", "两人之间的真空"]]}, {"title": "保护听力", "number": 8, "questions": [[308, "声音通过外耳道后，首先会引起什么振动？", "鼓膜", "鼓膜很薄且有弹性，能随声音振动。", "鼻腔", "食管"], [308, "长时间处于很响的声音中，可能损伤听力。", true, "强声会使鼓膜振动过强，应远离噪声或做好防护。"], [308, "测量教室里声音的大小，用什么仪器和单位？", "分贝仪、分贝", "分贝仪可以测量声音的强弱，读数用分贝表示。", "温度计、摄氏度", "秒表、秒"], [308, "听到刺耳的噪声，靠近声源就能保护听力。", false, "应该远离强声，必要时使用防护耳罩。"], [308, "每秒振动超过20000次的声音叫超声波。", true, "人耳通常听不到超声波，它可用于医学检查。"], [308, "每秒振动低于20次的声音叫什么？", "次声波", "人耳通常听不到次声波。", "超声波", "回声"], [308, "向暖水瓶灌水时，水位越高，瓶内空气柱越长。", false, "水位升高，空气柱变短，听到的声音通常变得更高。"], [308, "小文在活动现场靠近大音箱，感到声音刺耳。她应该怎样做？", "远离音箱并做好听力防护", "强声可能损伤听力，减少暴露并做好防护。", "靠得更近听清歌词", "把耳机音量调得更大"]]}]}]}};
+const $=s=>document.querySelector(s), main=$('main');
+const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const storeKey='grade4.practice.v1.';
+function load(key,fallback){
+ try{return JSON.parse(localStorage.getItem(storeKey+key))??fallback}
+ catch{return fallback}
+}
+function save(key,value){
+ try{localStorage.setItem(storeKey+key,JSON.stringify(value))}
+ catch{$('#warning').hidden=false}
+}
+const names=load('names',['我']);
+let user=load('active',0),subject,book,questions,lessons,data,round,scope,viewIndex;
+const phone=matchMedia('(max-width:680px), (max-height:500px) and (max-width:960px)');
+const titleForUnit=i=>'第'+'一二三四'[i]+'单元';
+const correct=q=>typeof q[2]==='boolean'?(q[2]?'对':'错'):q[2];
+function shuffle(list){
+ const a=[...list];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+function page(html,view='home',keepScroll=false){
+ const y=keepScroll?window.scrollY:0;
+ if(phone.matches&&view!=='home'&&!history.state?.practice){
+  try{history.pushState({practice:true},'')}catch{/* Some file viewers disallow history changes. */}
+ }
+ document.body.dataset.view=view;
+ main.innerHTML=html;
+ main.focus({preventScroll:true});window.scrollTo(0,y)
+}
+function commit(){
+ save(subject+'.'+user,data)
+}
+function changeBook(){
+ subject=location.hash==='#science'?'science':location.hash==='#ethics'?'ethics':load('subject','ethics');
+ book=books[subject];
+ save('subject',subject);
+ lessons=[];questions={};
+ for(const [i,u] of book.units.entries()){
+  u.ids=[];
+  for(const l of u.lessons){
+   l.unit=i;l.key='lesson'+lessons.length;
+   l.ids=l.questions.map((q,j)=>{
+    const id=q[0]+'-'+j;
+    questions[id]={q,l};
+    return id
+   });
+   lessons.push(l);u.ids.push(...l.ids)
+  }
+ }
+ data=load(subject+'.'+user,{unit:0,answers:{},stars:[],sessions:{},last:null});
+ document.body.dataset.subject=subject;
+ document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===subject));
+ $('#profile span').textContent=names[user];
+ document.body.classList.toggle('large',load('large.'+user,false));
+ home()
+}
+function stats(ids){
+ const done=ids.filter(id=>data.answers[id]).length;
+ const good=ids.filter(id=>data.answers[id]?.ok).length;
+ return {done,good,count:ids.length}
+}
+const allIds=()=>Object.keys(questions);
+const wrongIds=()=>allIds().filter(id=>data.answers[id]?.ok===false);
+function button(action,text,cls=''){
+ return '<button class="'+cls+'" data-do="'+action+'">'+text+'</button>'
+}
+function meter(n,total){
+ return '<span class="meter"><i style="width:'+Math.round(n/total*100)+'%"></i></span>'
+}
+function home(){
+ round=null;
+ const ids=allIds(),{done,good}=stats(ids),miss=wrongIds();
+ const last=data.sessions[data.last]?data.last:Object.keys(data.sessions).at(-1);
+ const pending=data.sessions[last];
+ const fresh=lessons.find(l=>l.ids.some(id=>!data.answers[id]));
+ const recommend=pending?last:fresh?fresh.key:miss.length?'wrong':'mixed';
+ const title=pending?pending.title:fresh?fresh.title:miss.length?'再练一遍错题':'全册随机练习';
+ const label=pending?'上次练到第 '+(pending.index+1)+' / '+pending.ids.length+' 题':fresh?
+  titleForUnit(fresh.unit)+' · 第 '+fresh.number+' 课　共 8 题':miss.length?'还有 '+miss.length+' 题待订正':'全册都练过啦';
+ const primary=pending?'继续练习':fresh?'开始练习':miss.length?'去订正':'再练 10 题';
+ page(`<div class="hero">
+   ${$('#art').innerHTML}
+   <div class="intro"><div class="eyebrow">${book.edition} · 四年级上册</div>
+   <h1>${title}</h1><p>${label}</p>
+   ${button('start:'+recommend,primary+icon('arrow'),'primary')}</div>
+  </div>
+  <div class="progress"><b>全册进度</b>${meter(done,ids.length)}<span>已练 <b>${done}</b> / ${ids.length} 题</span><span>答对 <b>${good}</b> 题</span></div>
+  <div class="shortcuts">
+   ${button('start:mixed',icon('mix')+'<span>全册随机<small>'+(data.sessions.mixed?'继续上次':'每次 10 题')+'</small></span>','mix')}
+   ${button('list:wrong',icon('mistake')+'<span>错题本<small>'+miss.length+' 题待订正</small></span>','mistake')}
+   ${button('list:stars',icon('star')+'<span>收藏夹<small>已收藏 '+data.stars.length+' 题</small></span>','stars')}
+  </div>
+  <h2 class="lessonsHeading">按课练习</h2>
+  <div class="tabs" role="group" aria-label="选择单元">${book.units.map((u,i)=>button('unit:'+i,titleForUnit(i))).join('')}</div>
+  <div id="lessons"></div>`);
+ unit(data.unit)
+}
+function unit(index){
+ data.unit=index;commit();
+ document.querySelectorAll('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ const u=book.units[index],key='unit'+index;
+ $('#lessons').innerHTML=`<div class="row unitTitle"><h3>${u.title}</h3>${button('start:'+key,(data.sessions[key]?'继续综合练习':'单元练习 · 10 题')+icon('arrow'),'link')}</div>
+ <div class="grid">${u.lessons.map(l=>{
+  const {done,good}=stats(l.ids),saved=data.sessions[l.key];
+  const note=saved?'继续 · 第 '+(saved.index+1)+' 题':good===8?'全部答对':done?'答对 '+good+' / 8 题':'8 题';
+  return button('start:'+l.key,'<b class="number">'+String(l.number).padStart(2,'0')+'</b><span>'+l.title+'<small>'+note+'</small></span>'+icon(good===8?'right':'arrow'),good===8?'complete':'')
+ }).join('')}</div>`
+}
+function list(key){
+ const wrong=key==='wrong',ids=wrong?wrongIds():data.stars;
+ const title=wrong?'错题本':'收藏夹';
+ page(`<div class="sheet">
+  ${button('home','‹ 返回练习册','back')}
+  <div class="row"><h2>${title} · ${ids.length} 题</h2>${ids.length?button('start:'+key,data.sessions[key]?'继续练习':wrong?'错题重练':'练收藏题','primary'):''}</div>
+  <p>${wrong?'独立答对一次，这道题就会移出错题本。':'答题时点星星，就能把想再看的题放在这里。'}</p>
+  ${ids.length?ids.map(id=>{
+   const {q,l}=questions[id];
+   return `<div class="item"><small>${l.title}${wrong?'　答错 '+data.answers[id].errors+' 次':''}</small><h3>${q[1]}</h3><div class="row">
+   ${button('retry:'+id,'单独练这题','link')}
+   ${wrong?'':button('remove:'+id,'取消收藏','back')}</div></div>`
+  }).join(''):'<div class="empty">'+icon(wrong?'right':'star')+(wrong?'没有待订正的错题':'还没有收藏题目')+'</div>'}
+ </div>`,'list')
+}
+// Pick unseen questions first, then draw across lessons.
+function mixed(ids){
+ const result=[];
+ for(const done of [false,true]){
+  const groups=new Map();
+  for(const id of shuffle(ids)){
+   if(!!data.answers[id]!==done)continue;
+   const l=questions[id].l;
+   if(!groups.has(l))groups.set(l,[]);
+   groups.get(l).push(id)
+  }
+  const piles=[...groups.values()];
+  while(piles.some(p=>p.length)){
+   for(const p of piles)if(p.length)result.push(p.pop())
+  }
+ }
+ return result.slice(0,10)
+}
+function start(key,custom,title){
+ scope=key;
+ round=data.sessions[key];
+ if(!round||custom){
+  let ids=custom;
+  if(!ids){
+   const lesson=lessons.find(l=>l.key===key);
+   if(lesson){ids=shuffle(lesson.ids);title=lesson.title;data.unit=lesson.unit}
+   else if(key==='wrong'){ids=shuffle(wrongIds());title='错题重练'}
+   else if(key==='stars'){ids=shuffle(data.stars);title='收藏练习'}
+   else if(key==='mixed'){ids=mixed(allIds());title='全册随机'}
+   else{
+    const u=book.units[Number(key.slice(4))];
+    ids=mixed(u.ids);title=u.title+' · 单元练习'
+   }
+  }
+  if(!ids.length)return home();
+  round={ids,index:0,picks:[],title,orders:ids.map(id=>{
+   const q=questions[id].q;
+   return typeof q[2]==='boolean'?['对','错']:shuffle([q[2],...q.slice(4)])
+  })};
+  data.sessions[key]=round
+ }
+ data.last=key;commit();question()
+}
+function question(index=round.index,justAnswered=false){
+ viewIndex=index;
+ const {ids,picks,orders}=round,id=ids[index];
+ const {q,l}=questions[id],tf=typeof q[2]==='boolean';
+ const chosen=picks[index],answered=chosen!==undefined,ok=chosen===correct(q);
+ const options=orders[index].map((v,j)=>{
+  let state='';
+  if(answered)state=v===correct(q)?'good':v===chosen?'bad':'';
+  return `<button data-do="pick:${j}" class="option ${state}" ${answered?'disabled':''}>
+   ${tf?icon(j?'wrong':'right'):'<b>'+'ABC'[j]+'</b>'}<span>${v}</span>${state&&!tf?icon(state==='good'?'right':'wrong'):''}</button>`
+ }).join('');
+ const feedback=answered?`<div class="feedback ${ok?'good':'bad'}" role="status">
+  <strong>${ok?'答对了！':(chosen===null?'先记一记':'再想想')+'，正确答案是“'+correct(q)+'”'}</strong>
+  <div>${q[3]}</div></div>`:'';
+ const forward=answered?button('next',(index===ids.length-1?'查看结果':'下一题')+icon('arrow'),'primary next'):
+  button('skip','暂时不会，先看解析','skip');
+ page(`<div class="sheet quiz"><div class="quizHead">
+  <div class="row">
+   ${button('home','‹ 返回<span>练习册</span>','back')}
+   <strong>第 ${index+1} / ${ids.length} 题</strong>
+   <button data-do="size" class="textSize" aria-pressed="${document.body.classList.contains('large')}">大字</button>
+   <button data-do="star" class="favorite" aria-label="收藏此题">${icon('star')}<span></span></button>
+  </div>
+  ${meter(picks.length,ids.length)}</div>
+  <div class="task">
+   <div class="source"><b>${tf?'判断题':'单选题'}</b><span>${titleForUnit(l.unit)} · ${l.title}</span>${$('#art').innerHTML}</div>
+   <h1>${q[1]}</h1>
+  </div>
+  <div class="answers ${tf?'tf':''}">${options}</div>
+  ${feedback}
+  <div class="quizFoot"><button class="prev" data-do="prev" ${index===0?'disabled':''}>上一题</button>${forward}</div>
+ </div>`,'quiz',justAnswered);
+ updateStar(id);
+ if(answered)revealExplanation()
+}
+function revealExplanation(){
+ requestAnimationFrame(()=>{
+  const card=$('.feedback'),bar=$('.quizFoot');
+  if(!card||!bar)return;
+  if(!phone.matches){$('.next')?.scrollIntoView({block:'nearest'});return}
+  const box=card.getBoundingClientRect();
+  const overlap=box.bottom+10-bar.getBoundingClientRect().top;
+  if(overlap>0)window.scrollBy(0,Math.min(overlap,Math.max(0,box.top-12)))
+ })
+}
+function updateStar(id){
+ const saved=data.stars.includes(id);
+ $('.favorite').setAttribute('aria-pressed',saved);
+ $('.favorite span').textContent=saved?'已收藏':'收藏'
+}
+function answer(value){
+ if(!round||viewIndex!==round.index||round.index!==round.picks.length)return;
+ const id=round.ids[round.index],ok=value===correct(questions[id].q);
+ round.picks.push(value);
+ data.answers[id]={ok,errors:(data.answers[id]?.errors||0)+Number(!ok)};
+ commit();question(round.index,true)
+}
+function finish(){
+ const {ids,picks,title}=round;
+ const errors=ids.filter((id,i)=>picks[i]!==correct(questions[id].q));
+ delete data.sessions[scope];
+ data.last=null;commit();
+ const lesson=lessons.findIndex(l=>l.key===scope);
+ const next=lesson>=0?lessons[lesson+1]:null;
+ const action=errors.length?button('fix','重练错题 · '+errors.length+' 题','primary'):next?
+  button('start:'+next.key,'下一课 '+icon('arrow'),'primary'):button('home','选新的练习','primary');
+ page(`<div class="sheet results"><div class="resultHead">
+  <span>${title}</span><h1>${errors.length?'完成练习！':'全部答对啦！'}</h1>
+  <strong>答对 ${ids.length-errors.length} / ${ids.length} 题</strong>
+  <div class="actions">${action}${button('again','再练一遍','secondary')}
+  ${errors.length||next?button('home','返回练习册','back'):''}</div></div>
+  <h2>本轮回顾</h2>
+  ${ids.map((id,i)=>{
+   const {q,l}=questions[id],miss=errors.includes(id);
+   return `<details ${miss?'open':''}><summary class="${miss?'miss':''}">${icon(miss?'wrong':'right')}${q[1]}</summary>
+    <small>${l.title}</small><p>我的答案　${picks[i]??'暂时不会'}<br>正确答案　${correct(q)}</p><div>${q[3]}</div></details>`
+  }).join('')}</div>`,'results');
+ round=null;
+ $('.results').onclick=e=>{
+  const action=e.target.closest('button')?.dataset.do;
+  if(action==='fix')start('fix',shuffle(errors),'本轮错题');
+  if(action==='again')start(scope,shuffle(ids),title)
+ }
+}
+// The explanation and next-question buttons occupy the same thumb position.
+let lastForwardTap;
+main.addEventListener('click',event=>{
+ const b=event.target.closest('button');
+ if(!b||b.disabled||!main.contains(b))return;
+ const [action,key]=b.dataset.do.split(':');
+ if(event.pointerType==='touch'&&(action==='next'||action==='skip')){
+  const {timeStamp:t,clientX:x,clientY:y}=event;
+  if(lastForwardTap&&action!==lastForwardTap.action&&t-lastForwardTap.t<320&&Math.hypot(x-lastForwardTap.x,y-lastForwardTap.y)<36)return;
+  lastForwardTap={action,t,x,y}
+ }else lastForwardTap=null;
+ switch(action){
+  case 'unit':unit(Number(key));break;
+  case 'home':leavePractice();break;
+  case 'list':list(key);break;
+  case 'start':start(key);break;
+  case 'retry':start('single',[key],questions[key].l.title);break;
+  case 'remove':data.stars=data.stars.filter(id=>id!==key);commit();list('stars');break;
+  case 'size':{
+   const large=document.body.classList.toggle('large');
+   b.setAttribute('aria-pressed',large);save('large.'+user,large);revealExplanation();break
+  }
+  case 'star':{
+   const id=round.ids[viewIndex];
+   if(data.stars.includes(id))data.stars=data.stars.filter(q=>q!==id);
+   else data.stars.push(id);
+   updateStar(id);commit();break
+  }
+  case 'pick':answer(round.orders[round.index][Number(key)]);break;
+  case 'skip':answer(null);break;
+  case 'prev':if(viewIndex>0)question(viewIndex-1);break;
+  case 'next':
+   if(viewIndex<round.index)question(viewIndex+1);
+   else if(round.index+1===round.ids.length)finish();
+   else{round.index++;commit();question()}
+ }
+});
+function leavePractice(){
+ if(history.state?.practice)history.back();
+ else home()
+}
+$('#home').onclick=leavePractice;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('popstate',()=>{
+ if(document.body.dataset.view!=='home')home()
+});
+window.addEventListener('hashchange',changeBook);
+for(const b of document.querySelectorAll('[data-sub]'))b.onclick=()=>{
+ if(subject!==b.dataset.sub)location.hash=b.dataset.sub
+};
+const profiles=$('#profiles');
+function switchUser(index){
+ user=index;save('active',user);profiles.close();
+ if(history.state?.practice)history.replaceState(null,'');
+ changeBook()
+}
+$('#profile').onclick=()=>{
+ $('#names').replaceChildren();
+ names.forEach((name,index)=>{
+  const b=document.createElement('button');
+  b.textContent=name;b.setAttribute('aria-pressed',user===index);
+  b.onclick=()=>switchUser(index);$('#names').append(b)
+ });
+ $('#nickname').value='';profiles.showModal()
+};
+$('.close').onclick=()=>profiles.close();
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('#nickname').value.trim();
+ if(!name)return $('#nickname').focus();
+ if(!names.includes(name)){names.push(name);save('names',names)}
+ switchUser(names.indexOf(name))
+};
+document.addEventListener('keydown',e=>{
+ if(!round||profiles.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ const i='123'.indexOf(e.key);
+ if(i>=0&&e.key)document.querySelectorAll('.option')[i]?.click();
+ if(e.key==='Enter'&&$('.next')&&document.activeElement===main){e.preventDefault();$('.next').click()}
+});
+changeBook()
+
+</script>
+</body>
+</html>

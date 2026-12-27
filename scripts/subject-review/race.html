@@ -1,0 +1,64 @@
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+<defs>
+ <linearGradient id="cosmos" x2=".85" y2="1"><stop stop-color="#151445"/><stop offset=".57" stop-color="#403499"/><stop offset="1" stop-color="#10183f"/></linearGradient>
+ <linearGradient id="planet" x2=".88" y2=".7"><stop stop-color="#fff4a6"/><stop offset=".45" stop-color="#ff9b78"/><stop offset="1" stop-color="#ac468f"/></linearGradient>
+ <pattern id="stars" width="209" height="97" patternUnits="userSpaceOnUse">
+  <path fill="#fff" d="M45 23l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path fill="#78eaff" d="M140 63l2 4 4 2-4 1-2 5-2-5-4-1 4-2Z"/>
+  <circle cx="88" cy="9" r="2" fill="#ffe782"/><circle cx="26" cy="82" r="2" fill="white"/><circle cx="168" cy="40" r="1.7" fill="white"/>
+ </pattern>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#7fe3e7"/><stop offset=".45" stop-color="#22b7cb"/><stop offset="1" stop-color="#077799"/></linearGradient>
+ <pattern id="waves" width="158" height="53" patternUnits="userSpaceOnUse"><path d="M10 18q18 7 36 0t40 0m12 25q12 5 24 0t24 0" fill="none" stroke="#dfffff" stroke-linecap="round" stroke-width="4" opacity=".55"/></pattern>
+ <pattern id="checks" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h16v16H0z"/><path fill="#242845" d="M0 0h8v8H0zM8 8h8v8H8z"/></pattern>
+ <g id="rocket" stroke="#1a2255" stroke-width="4" stroke-linejoin="round">
+  <path class="jet" d="M73 37 6 49 34 55 11 64 77 67Z" fill="#ff9339" stroke="#ffe177"/><path d="M77 46 34 53 77 60Z" fill="#fff59f" stroke="none"/>
+  <path d="M105 34 71 6H46L63 47V60L46 99H71L105 73" fill="currentColor"/>
+  <path d="M61 35H87V71H61Z" fill="#93b4ec"/>
+  <path d="M75 31Q156 1 218 53Q156 105 75 75Z" fill="#f5fbff"/>
+  <path d="M75 62Q141 82 192 53H217Q156 105 75 75Z" fill="#aec7ec" stroke="none"/>
+  <path d="M174 28Q199 35 218 53Q198 70 174 78Q187 53 174 28Z" fill="currentColor"/>
+  <path d="M67 53 106 44 120 53 106 62Z" fill="currentColor"/>
+  <circle cx="144" cy="53" r="21" fill="currentColor"/><circle cx="144" cy="53" r="13" fill="#203d70"/>
+  <path d="M137 52q1-6 8-7" fill="none" stroke="#c2f7ff" stroke-linecap="round"/>
+ </g>
+ <g id="dragon" stroke="#552839" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M29 60Q12 53 7 29L29 36 24 21Q56 31 54 63" fill="#ffd153"/>
+  <path d="M48 57Q71 9 94 57M90 57Q113 9 136 57" fill="currentColor"/>
+  <circle cx="71" cy="30" r="13" fill="#ffcd96"/><circle cx="113" cy="30" r="13" fill="#ffcd96"/>
+  <path d="M55 29q14-32 33 0Zm42 0q14-32 33 0Z" fill="currentColor"/>
+  <path d="M77 32v2m42-2v2"/>
+  <path d="M21 49Q86 64 151 49L164 35 195 49Q189 82 155 88H65Q37 84 21 49Z" fill="currentColor"/>
+  <path d="M32 58Q126 78 170 55" stroke="#ffe47c" stroke-width="7" fill="none"/>
+  <path d="M149 48 133 36 152 33 138 17 173 28 171 7 186 25" fill="#ff6631"/>
+  <path d="M160 68Q151 38 173 23L192 29 195 39 216 38 218 54 187 59 204 68 170 70" fill="#ffda48"/>
+  <circle cx="182" cy="39" r="6" fill="white"/><circle cx="184" cy="39" r="2"/><path d="M208 43v2M198 55q12 17 22 11" fill="none"/>
+  <g class="paddles"><path d="M79 47 44 96M122 47 87 96" stroke="#713736" stroke-width="6"/><path d="m52 74 11 8-12 18-15-6Zm43 0 11 8-12 18-15-6Z" fill="#ffd34d"/></g>
+  <path d="M7 79q10-1 22 7m-14 6h16m109 1h29m8-6 13-4" stroke="white" stroke-width="5"/>
+ </g>
+</defs>
+</svg>
+<template id="raceTemplate">
+ <div class="race">
+  <svg class="course" viewBox="0 0 1440 310" preserveAspectRatio="none" aria-hidden="true">
+   <g class="spaceArt">
+    <rect width="1440" height="310" fill="url(#cosmos)"/>
+    <path d="M-100 320Q380 -50 1500 60M-100 345Q380 -25 1500 85" fill="none" stroke="#ad72ff" stroke-width="15" opacity=".14"/>
+    <rect width="1440" height="310" fill="url(#stars)"/>
+    <g transform="translate(292 28) rotate(-18)"><circle r="82" fill="url(#planet)"/><ellipse rx="133" ry="18" fill="none" stroke="#ffe198" stroke-width="9"/></g>
+    <circle cx="1194" cy="310" r="98" fill="#709efd"/><circle cx="1225" cy="328" r="102" fill="#384dba"/>
+    <path d="M910 12 798 55M923 17l-48 19M523 263l-73 28" stroke="#d5e9ff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+   </g>
+   <g class="riverArt">
+    <rect width="1440" height="310" fill="#ffebb7"/><circle cx="984" cy="48" r="42" fill="#ff9d57"/>
+    <path d="M0 20Q80 92 175 28T365 38Q440 83 511 42T675 36T901 47L1092 4Q1144 0 1204 44T1440 5V100H0" fill="#75c6b6"/>
+    <path d="M0 44Q80 12 202 55T430 45Q489 14 580 48T806 54T1055 55Q1180 2 1270 42L1440 8V108H0" fill="#248d82"/>
+    <rect y="66" width="1440" height="244" fill="url(#lake)"/><rect y="66" width="1440" height="244" fill="url(#waves)"/>
+    <path d="M0 64H1440" stroke="#f3ffff" stroke-width="6"/>
+   </g>
+  </svg>
+  <div class="lanes">
+   <svg class="goal" width="16" height="100%"><rect width="100%" height="100%" fill="url(#checks)"/></svg>
+   <div class="lane"><svg class="racer" preserveAspectRatio="xMaxYMid meet" viewBox="0 0 225 106"><use href="#rocket" class="spaceArt"/><use href="#dragon" class="riverArt"/></svg></div>
+   <div class="lane"><svg class="racer" preserveAspectRatio="xMaxYMid meet" viewBox="0 0 225 106"><use href="#rocket" class="spaceArt"/><use href="#dragon" class="riverArt"/></svg></div>
+  </div>
+ </div>
+</template>

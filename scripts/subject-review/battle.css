@@ -1,0 +1,114 @@
+.battle{position:absolute;inset:0;display:none;isolation:isolate;overflow:hidden}
+:is([data-course=fort],[data-course=mech])>.battle{display:block}
+:is([data-course=fort],[data-course=mech])>:is(.land,.match,#center),[data-course=mech] .keep,[data-course=fort] .bot{display:none}
+[data-course=mech] .battle{
+ background:radial-gradient(ellipse at 50% 90%,#fff9a8 0%,transparent 18%),linear-gradient(108deg,#0b244e,#104fb2 32%,#28c9ff 49.6%,#fff 49.8% 50.2%,#ff9955 50.4%,#c73441 72%,#4f143a)}
+[data-course=mech] .battle:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg at 50% 50%,#fff2 0 1deg,transparent 1deg 8deg,#fff2 8deg 8.35deg,transparent 8.35deg 12deg);mask-image:radial-gradient(ellipse,transparent 16%,black 70%)}
+[data-course=mech] .horizon{position:absolute;inset:72% -36% -55%;transform:perspective(190px) rotateX(52deg);background:linear-gradient(#7bdeff88 2px,transparent 2px),linear-gradient(90deg,#93adff66 2px,transparent 2px),#1e174cee;background-size:6vw 2.9vh;border-top:4px solid #f3ffff;box-shadow:0 -10px 35px #8bebff}
+[data-course=fort] .battle{background:radial-gradient(circle at 50% 55%,#fffbc1 0 10%,transparent 10.2%),linear-gradient(#5f4799,#ff8682 41%,#ffcd7b 70%)}
+[data-course=fort] .horizon,[data-course=fort] .horizon:before,[data-course=fort] .horizon:after{content:"";position:absolute;inset:0}
+[data-course=fort] .horizon{background:radial-gradient(ellipse at 14% 28%,#ffd6ad 0 8%,transparent 8.5%),radial-gradient(ellipse at 23% 26%,#ffd6ad 0 6%,transparent 6.5%),radial-gradient(ellipse at 70% 22%,#ffc9a2 0 8%,transparent 8.5%),radial-gradient(ellipse at 78% 17%,#ffc9a2 0 7%,transparent 7.5%)}
+[data-course=fort] .horizon:before{background:#a35377;clip-path:polygon(0 60%,10% 33%,18% 54%,24% 37%,38% 76%,43% 66%,50% 89%,63% 56%,69% 62%,78% 36%,83% 57%,93% 41%,100% 61%,100% 100%,0 100%)}
+[data-course=fort] .horizon:after{background:linear-gradient(#526350 79%,#97ba69 79% 84%,#814359 84% 89%,#532d4f 89%);clip-path:polygon(0 57%,20% 68%,31% 60%,48% 80%,50% 99%,52% 80%,61% 69%,76% 61%,100% 74%,100% 100%,0 100%)}
+.sides{position:absolute;inset:3% 22% 8%;display:flex;align-items:center;justify-content:space-between}
+.stadium .sides{inset:4% 6% 7% 14%}
+.fighter{position:relative;width:39%;height:100%;color:#2371ff;--shine:#78ffff}
+.fighter+.fighter{color:#ff5327;--shine:#ffeb7c}
+.model{position:absolute;inset:0 0 8%;filter:drop-shadow(0 5px 0 #14102f55)}
+.fighter+.fighter .model{scale:-1 1}
+.model svg{width:100%;height:100%}
+[data-course=mech] .model svg{animation:ready 1.15s ease-in-out infinite alternate}
+.fighter+.fighter .model svg{animation-delay:-.57s}
+@keyframes ready{to{translate:0 3%;rotate:2deg}}
+.versus{position:absolute;left:50%;top:45%;translate:-50% -50%;transform:skew(-14deg) rotate(-7deg);font:1000 min(5.6vw,9.5vh)/1 Arial Black,Arial,sans-serif;letter-spacing:-.1em;color:#fff269;-webkit-text-stroke:.12em #221839;paint-order:stroke fill;text-shadow:0 .09em #341639;filter:drop-shadow(0 .05em 0 #fff)}
+.stadium .versus{font-size:2.5em;left:54%}
+.guard{position:absolute;inset:5% 2% 6%;border-radius:50% 50% 42% 42%;border:.22em solid #d0fffc;box-shadow:inset 0 0 2em #21e7ff,0 0 .8em #32ffff;background:#65eaff38;opacity:0;transition:opacity .2s}
+.shielded .guard{opacity:1}
+.chain{position:absolute;left:50%;bottom:-5%;translate:-50% 0;white-space:nowrap;font-size:clamp(12px,min(1.45vw,2.55vh),34px);background:#17183e;border:2px solid var(--shine);color:white;border-radius:1em;padding:.18em .85em;box-shadow:0 .15em #12163377}
+.chain:empty{display:none}
+.charged .chain{color:#fff37f;border-color:#fff37f;box-shadow:0 0 1em #ffca39}
+.battle .shot,.battle .impact{pointer-events:none;position:absolute;translate:-50% -50%;z-index:3}
+.battle .shot{width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(white 0 24%,#fff795 31%,currentColor 63%,transparent 71%);filter:drop-shadow(0 0 .55em currentColor)}
+.battle .impact{width:17%;aspect-ratio:1;background:radial-gradient(white 0 21%,#ffe94b 35%,#ff701c 66%);clip-path:polygon(50% 0,59% 32%,84% 10%,75% 39%,100% 38%,79% 55%,96% 76%,64% 68%,66% 99%,47% 74%,22% 96%,30% 66%,0 59%,21% 43%,6% 18%,40% 32%)}
+.battle .impact.blocked{background:#9fffff}
+#arena.sprint .versus{color:#fff57a;text-shadow:0 0 .3em #ff3500,0 .1em #8c1421;font:1000 min(3.4vw,5.5vh)/1.12 "Microsoft YaHei",sans-serif;letter-spacing:.02em;width:2.1em;text-align:center;animation:clash .55s ease-in-out infinite alternate}
+@keyframes clash{to{scale:1.12}}
+#arena[data-course=mech]+#bar{background:linear-gradient(90deg,#11285a,#261641,#611d34)}
+#arena[data-course=fort]+#bar{background:#422343}
+.scenePicker{gap:.27em}
+.scenePicker button{padding:.63em .7em}
+@media(max-width:850px){
+ .scenePicker button{font-size:.9em;padding:.55em .42em}
+ .entryTop .toggle button{padding:.52em .82em}
+}
+@media(max-width:680px){
+ .scenePicker{display:grid;grid-template-columns:repeat(5,1fr)}
+ .scenePicker button{font-size:clamp(11px,3.15vw,14px);padding:.74em 0}
+ .stadium .versus{font-size:1.4em}
+ .stadium .sides{inset:7% 2% 6% 9%}
+ .sides{inset:13% 20% 9%}
+}
+@media(max-width:580px){
+ .sides{inset:10% 13% 9%}
+ .sides .model{inset:3% 0 12%}
+ .sides .fighter{width:40%}
+ .chain{padding:.15em .46em}
+ #arena:is([data-course=fort],[data-course=mech]) .score{top:.45em;width:17%}
+}
+@media(max-height:500px){.sides{inset:1% 24% 6%}.chain{font-size:10px;bottom:-6%}}
+@media(prefers-reduced-motion:reduce){.model svg{animation:none!important}}
+
+#hpControl{display:inline-flex;align-items:center;gap:.35em;color:#435978;font-size:.94em}
+#hpControl button,#fxSwitch{background:var(--tint);border:1px solid var(--line);color:var(--deep);padding:.5em .62em}
+#hpControl button{font:bold 1.16em/1 Arial,sans-serif;width:2em;height:2em;padding:0}
+#hpControl button:disabled{opacity:.38}
+#initialHp{min-width:2em;text-align:center;color:var(--deep);font:900 1.18em/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#fxSwitch{font-size:.94em;white-space:nowrap}
+#fxSwitch[aria-pressed=true]{border-color:var(--accent)}
+#fxSwitch[aria-pressed=false]{color:#62738d;background:#f1f4f8}
+.controls{gap:.78em;justify-content:space-between}
+#students{margin-right:0}
+#volume{width:5em}
+.controls select{max-width:9.6em}
+.battle .effect{position:absolute;pointer-events:none;translate:-50% -50%;z-index:3}
+.battle .ring,.shieldWave,.aura{border:clamp(2px,.42vw,9px) solid white;border-radius:50%;box-shadow:0 0 1.2em currentColor,inset 0 0 1.2em currentColor}
+.battle .ring{width:13%;aspect-ratio:1}
+.battle .spark,.battle .ray{width:3%;height:2.5%;background:white;border-radius:100%;box-shadow:0 0 .42em .16em currentColor}
+.battle .ray{width:.4%;height:19%;background:currentColor}
+.battle .shieldWave,.battle .aura{width:20%;height:74%;border-color:#bcffff;color:#30efff!important;background:radial-gradient(transparent 50%,#6ffaff77)}
+.battle .aura{color:#ffd931!important;border-color:#fff786;background:radial-gradient(transparent 48%,#ffd52699)}
+.battle .callout{z-index:5;color:#fff382;line-height:1.4;font-size:clamp(15px,min(2.6vw,4.5vh),54px);white-space:nowrap;font-weight:1000;-webkit-text-stroke:.16em #572016;paint-order:stroke fill;text-shadow:0 .1em 0 #40152b,0 0 .25em #ff611c}
+.battle .ward{color:#baffff;-webkit-text-stroke-color:#143365;text-shadow:0 .1em 0 #071434,0 0 .3em #09f2ff}
+@media(max-width:965px){
+ .controls{gap:.46em}
+ .controls label{gap:.24em}
+ .controls select{max-width:8.2em;padding-inline:.25em}
+ #students{padding-inline:.42em}
+ #volume{width:4em}
+}
+@media(min-width:681px) and (max-width:760px){
+ .controls{font-size:.94em}
+}
+@media(max-width:680px){
+ .controls{display:grid;grid-template-columns:1fr 1.25fr;gap:.62em}
+ .controls select{max-width:100%}
+ #hpControl{justify-content:space-between}
+ #settings .entryTop button,#settings .controls button,#settings .controls select{min-height:42px}
+ #hpControl button{min-width:38px;height:42px}
+ .titleBlock .practiceLink{font-size:12px;padding:.48em .82em}
+ .banner{min-height:116px}
+ .controls{font-size:clamp(12px,3.5vw,15px)}
+ .bottom .pair button{min-height:46px}
+ #volume{width:18vw}
+ .volumeBox{justify-content:space-between}
+ #arena .chain{font-size:clamp(10px,2.96vw,13px)}
+ #arena .battle .callout{top:43%!important}
+ .tools #sound{display:inline-flex;padding:.48em}
+ .tools #sound svg{width:1.24em;height:1.24em}
+}
+@media(max-width:400px){
+ .tools #music{padding:.42em .45em}
+ header{padding-inline:.44em;gap:.2em}
+ .tools #config svg{display:none}
+ #scope{max-width:28vw}
+}

@@ -1,18 +1,5 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const boards=all('section'),scores=all('.score');
-const names=['数位与计数','认识更大的数','线与角','整数乘法','我们生活的空间','运算顺序与辨析','图形的奥秘','数量关系','数据的表示和分析','生活中的编码','数图形的学问','导航给的时间准吗','全册综合'];
-const pools=[bank[0].filter(([id])=>[1,2,3,4,5,11].includes(id)),...bank,bank.flat()];
-names[100]='线与距离 · 混合';pools[100]=lineChoiceBank;
-for(const id of lineChoiceIds){names[id]=lineNames[id];pools[id]=lineChoiceBank.filter(q=>q[0]===id)}
-names[101]='认识角 · 混合';pools[101]=angleChoiceBank;
-for(const id of angleChoiceIds){names[id]=angleNames[id];pools[id]=angleChoiceBank.filter(q=>q[0]===id)}
-for(const [id,title] of Object.entries(extraNames)){
- names[id]=title;pools[id]=bank.flat().filter(q=>q[0]===Number(id))
-}
-const orderNames={46:'先算哪一步',47:'小括号与中括号',48:'交换律与验算',55:'选对运算律'};
-for(const [id,title] of Object.entries(orderNames)){
- names[id]=title;pools[id]=pools[5].filter(q=>q[0]===Number(id))
-}
 const icons=['M5 16L13 24 27 8','M7 7 25 25M25 7 7 25'];
 const settings=$('#settings'),result=$('#result');
 // Use only a fixed local return page and a known review anchor.
@@ -22,7 +9,7 @@ if(/^(?:k\d\d[a-z]?|[0-4]-[0-3]|unit(?:[1-9]|10|11)|[AB][0-3])$/.test(from)){
  all('a.back').forEach(a=>a.hash=from)
 }
 const initial=Number(params.get('pool'));
-const initialPool=params.has('pool')&&pools[initial]?.length?initial:12;
+const initialPool=params.has('pool')&&pools[initial]?.length?initial:review.defaultPool;
 const BASE=100,DAMAGE=20,HEAL=10;
 let cfg={solo:params.get('solo')==='1',pool:initialPool,n:pools[initialPool].length>=7?7:0,pace:1200,names:['蓝队','橙队']},players=[],phase,mistakes,endTimer,finishTimer,voice=null,sound=false;
 const touches=new Map();
@@ -42,6 +29,7 @@ function tone(seq){
 }
 function positionMatch(){
  if(players.length!==2)return;
+ if(review.position?.())return;
  const area=$('#arena').getBoundingClientRect(),svg=$('.match').getBoundingClientRect();
  const scale=Math.min(svg.width/1440,svg.height/310);
  const room=area.width/2-scores[0].getBoundingClientRect().right-5;
@@ -76,19 +64,19 @@ function differentOrder(a){
  return b
 }
 function pause(){
+ review.pauseMusic?.();
  players.forEach(p=>clearTimeout(p.timer));cancelInputs()
 }
 function newMatch(){
  pause();clearTimeout(endTimer);clearTimeout(finishTimer);
  const pool=pools[cfg.pool],n=cfg.n?Math.min(pool.length,cfg.n):pool.length;
- const groups=cfg.pool===101?angleChoiceIds.map(id=>pools[id]):cfg.pool===100?lineChoiceIds.map(id=>pools[id]):cfg.pool===5?lessonIds.map(id=>pools[id]):bank;
- const decks=shuffle(groups.filter(a=>a.length).map(shuffle)),hand=[5,12,100,101].includes(cfg.pool)?[]:shuffle(pool).slice(0,n);
- if(!hand.length)while(hand.length<n){for(const deck of decks)if(deck.length&&hand.length<n)hand.push(deck.pop())}
+ const hand=drawQuestions(cfg.pool,n);
  document.body.className=cfg.solo?'solo':'';
- $('#brandText').textContent=cfg.solo?'单人训练':'数学拔河赛';
+ $('#brandText').textContent=cfg.solo?'单人训练':review.title;
  $('#notice').innerHTML=cfg.solo?'独立作答　·　共 '+n+' 题':noticeHtml;
- players=(cfg.solo?[hand]:[hand,differentOrder(hand)]).map(cards=>({errors:[],cards,hp:BASE,answered:0,right:0,state:'answer',timer:0}));
+ players=(cfg.solo?[hand]:[hand,differentOrder(hand)]).map(cards=>({errors:[],cards,hp:review.race?0:cfg.initialHp??BASE,answered:0,right:0,state:'answer',timer:0}));
  phase='playing';mistakes=new Map();
+ review.onStart?.();
  $('#scope').textContent=names[cfg.pool];
  $('#progress').textContent=cfg.solo?cfg.names[0]+'　·　答对 0 题':'同题不同序　·　各 '+n+' 题';
  all('.burst').forEach(b=>b.remove());
@@ -103,10 +91,11 @@ function paintHealth(i,delta=0){
  const s=scores[i],hp=players[i].hp;
  s.classList.toggle('fourDigits',hp>=1000);
  s.querySelector('strong').textContent=hp;
- s.setAttribute('aria-label',cfg.names[i]+'剩余血量 '+hp);
- s.querySelector('.health div').style.width=Math.min(100,100*hp/BASE)+'%';
- s.classList.toggle('bonus',hp>BASE);
- s.classList.toggle('low',hp<=BASE*.3);
+ s.setAttribute('aria-label',cfg.names[i]+(review.race?'进度 ':'剩余血量 ')+hp);
+ const maximum=cfg.initialHp??BASE;
+ s.querySelector('.health div').style.width=Math.min(100,100*hp/maximum)+'%';
+ s.classList.toggle('bonus',hp>maximum);
+ s.classList.toggle('low',!review.race&&hp<=maximum*.3);
  if(!delta||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const damage=delta<0;
  const arena=$('#arena'),r=s.getBoundingClientRect(),a=arena.getBoundingClientRect();
@@ -136,16 +125,13 @@ function question(i){
  const tf=typeof q[2]==='boolean',choices=tf?['对','错']:shuffle([q[2],...q.slice(4)]);
  panel.querySelector('.kind').textContent=tf?'判断题':'选择题';
  panel.querySelector('.pos').textContent='第 '+(p.answered+1)+' / '+p.cards.length+' 题';
- prompt.textContent=q[0]===55?q[1].replace('，用了哪条运算律？','\n用了哪条运算律？').replaceAll(' ',' '):q[1];
- const art=linePictures.get(q[1])?.art;
- if(art){panel.classList.add('hasDiagram');prompt.textContent=linePrompt(q[1]);prompt.insertAdjacentHTML('beforeend',art)}
+ renderPrompt(panel,prompt,q);
  area.hidden=false;area.className='answers'+(tf?' tf':'');area.replaceChildren();
  choices.forEach((choice,j)=>{
   const b=document.createElement('button');b.className='option';b.dataset.val=choice;
   b.innerHTML=tf?`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${icons[j]}"/></svg>`:`<b>${'ABCDEF'[j]}</b>`;
   const text=document.createElement('span');text.textContent=choice;
-  const visual=pictureChoice(q[1],choice);
-  if(visual){text.className='pictureOption';text.innerHTML=visual}
+  review.renderChoice?.(text,q,choice);
   b.append(text);
   const commit=()=>{if(p===players[i]&&p.cards[p.answered]===q)answer(i,choice)};
   b.addEventListener('pointerdown',e=>{
@@ -166,7 +152,7 @@ function question(i){
 }
 function answer(i,choice){
  const p=players[i],other=players[1-i];
- if(settings.open||result.open||(phase!=='playing'&&!(phase==='lastTouch'&&p.hp===0))||p.state!=='answer')return;
+ if(settings.open||result.open||(phase!=='playing'&&!(phase==='lastTouch'&&(review.race||p.hp===0)))||p.state!=='answer')return;
  const q=p.cards[p.answered],key=correct(q),ok=choice===key,panel=boards[i];
  p.state='reveal';p.answered++;if(ok)p.right++;
  if(!ok){
@@ -174,19 +160,27 @@ function answer(i,choice){
   mistakes.get(q).push(i);p.errors.push([q[1],choice,correct(q),q[3]])
  }
  const change=ok?-DAMAGE:HEAL;
- if(other){other.hp=Math.max(0,other.hp+change);
+ let feedback;
+ if(other&&review.strike){
+  feedback=review.strike(i,ok);positionMatch()
+ }else if(other&&review.race){
+  const target=ok?i:1-i,old=players[target].hp;
+  players[target].hp=Math.min(BASE,old+Math.abs(change));
+  paintHealth(target,players[target].hp-old);positionMatch()
+ }else if(other){other.hp=Math.max(0,other.hp+change);
  paintHealth(1-i,change);positionMatch()}else $('#progress').textContent=cfg.names[0]+'　·　答对 '+p.right+' 题';
- tone(ok?[550,820]:[370,260]);
+ if(!ok||!review.strike)tone(ok?[550,820]:[370,260]);
  panel.classList.add('answered');
  panel.querySelectorAll('.option').forEach(b=>{
   b.disabled=true;b.classList.add(b.dataset.val===choice?(ok?'good':'bad'):cfg.solo&&b.dataset.val===key?'good':'muted')
  });
  const status=panel.querySelector('.status');status.className='status '+(ok?'ok':'miss');
- status.textContent=cfg.solo?(ok?'答对了！':'应选“'+key+'”。')+q[3]:ok?'答对！对方 −'+DAMAGE:'答错！对方 ＋'+HEAL;
+ status.textContent=feedback??(cfg.solo?(ok?'答对了！':'应选“'+key+'”。')+q[3]:ok?(review.race?'答对！前进 ＋':'答对！对方 −')+DAMAGE:'答错！对方 ＋'+HEAL);
  // A second touch released at the same time must count even on a final hit.
- if(players.some(x=>x.hp===0)||players.every(x=>x.answered===x.cards.length)){
+ const reachedGoal=!cfg.solo&&players.some(x=>x.hp===(review.race?BASE:0));
+ if(reachedGoal||players.every(x=>x.answered===x.cards.length)){
   clearTimeout(endTimer);
-  if(touches.size&&other?.hp===0){
+  if(touches.size&&reachedGoal){
    phase='lastTouch';endTimer=setTimeout(endMatch,80)
   }else endMatch();
   return
@@ -217,15 +211,16 @@ function finish(){
  const node=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  const cup=$('.brand svg').cloneNode(true);cup.classList.add('cup');box.append(cup);
  if(cfg.solo)node(box,'h2','训练完成');else{node(box,'h2',winner);
- node(box,'p',(hp.includes(0)?tie?'双方同时归零':'一方血量归零':'双方已答完')+'　·　剩余血量').className='reason';
+ const reason=review.race?(hp.includes(BASE)?tie?'同时冲线':'成功冲线':'双方已答完')+'　·　赛程进度':(hp.includes(0)?tie?'双方同时归零':'一方血量归零':'双方已答完')+'　·　剩余血量';
+ node(box,'p',reason).className='reason';
  const line=node(box,'div','');line.className='finalScore';
  node(line,'b',hp[0]);line.append('  :  ');node(line,'b',hp[1]);}
  if(storageWarning)node(box,'p','本机未能保存记录。');
  node(box,'p',players.map((p,i)=>cfg.names[i]+(p.answered?' 答对 '+p.right+' / '+p.answered+' 题':' 尚未作答')).join('　·　'));
  if(mistakes.size){
-  const details=node(box,'details','');details.open=cfg.solo;node(details,'summary','错题订正（'+mistakes.size+' 题）');const ol=node(details,'ol','');
+  const details=node(box,'details','');details.open=cfg.solo||!!review.expandErrors;node(details,'summary','错题订正（'+mistakes.size+' 题）');const ol=node(details,'ol','');
   for(const [q,who] of mistakes){
-   const li=node(ol,'li',linePrompt(q[1]));addLineArt(li,q[1]);node(li,'small',who.map(i=>cfg.names[i]).join('、')+' 需要订正　答案为“'+correct(q)+'”');node(li,'small',q[3])
+   const li=node(ol,'li',review.describe(q[1]));review.addArt?.(li,q[1]);node(li,'small',who.map(i=>cfg.names[i]).join('、')+' 需要订正　答案为“'+correct(q)+'”');node(li,'small',q[3])
   }
  }else node(box,'p','已作答的题全部答对！');
 
@@ -240,7 +235,7 @@ function finish(){
 }
 const noticeHtml=$('#notice').innerHTML;
 let solo=false,storageWarning=false;
-const historyKey='grade4.quick.v1';
+const historyKey=review.historyKey;
 function logs(){return JSON.parse(localStorage.getItem(historyKey)||'{}')}
 function storeRounds(){
  storageWarning=false;
@@ -250,7 +245,7 @@ function storeRounds(){
    if(!p.answered)return;
    const id=(cfg.room?cfg.room+'班 ':'')+cfg.names[i];
    const rows=data[id]??=[];
-   rows.unshift({date:Date.now(),name:names[cfg.pool],mode:cfg.solo?'单人':'PK',right:p.right,n:p.answered,errors:p.errors});rows.length=Math.min(30,rows.length)
+   rows.unshift({date:Date.now(),name:names[cfg.pool],mode:cfg.solo?'单人':review.modeName||'PK',right:p.right,n:p.answered,errors:p.errors});rows.length=Math.min(30,rows.length)
   });
   localStorage.setItem(historyKey,JSON.stringify(data))
  }catch{storageWarning=true}
@@ -265,7 +260,7 @@ $('#historyBtn').onclick=()=>{
    const group=node(list,'details','');node(group,'summary',id+'　'+data[id].length+' 轮　答对 '+sum('right')+' / '+sum('n'));
    for(const r of data[id]){
     node(group,'p',new Date(r.date).toLocaleString()+'　'+r.mode+' · '+r.name+'　'+r.right+' / '+r.n);
-    for(const [q,pick,answer,reason] of r.errors){node(group,'div',linePrompt(q));addLineArt(group,q);node(group,'small','选了“'+pick+'”，应选“'+answer+'”。'+reason)}
+    for(const [q,pick,answer,reason] of r.errors){node(group,'div',review.describe(q));review.addArt?.(group,q);node(group,'small','选了“'+pick+'”，应选“'+answer+'”。'+reason)}
    }
   }
   if(!list.children.length)list.textContent='完成一轮后，在这里查看答题和错题记录。'
@@ -274,10 +269,11 @@ $('#historyBtn').onclick=()=>{
 };
 $('#closeLog').onclick=()=>$('#historyBox').close();
 function validate(show=false){
- const ids=(solo?[$('#left')]:[$('#left'),$('#right')]).map(x=>Number(x.value));
- const issue=ids.some(x=>!Number.isInteger(x)||x<1)?solo?'请先输入有效学号。':'请双方都输入有效学号。':ids[0]===ids[1]?'双方学号不能相同。':'';
+ const inputs=solo?[$('#left')]:[$('#left'),$('#right')];
+ const ids=review.guest&&inputs.every(x=>!x.value)?[]:inputs.map(x=>Number(x.value));
+ const issue=ids.some(x=>!Number.isInteger(x)||x<1)?solo?'请先输入有效学号。':'请双方都输入有效学号。':ids.length===2&&ids[0]===ids[1]?'双方学号不能相同。':'';
  $('#rulesText').className=show&&issue?'error':'';
- $('#rulesText').textContent=show&&issue?issue:solo?'判断和选择，答完一轮可以回看错题。':'同题不同序，各有 100 点血。答对扣对方 20，答错给对方加 10。归零即结束，答完比血量。';
+ $('#rulesText').textContent=show&&issue?issue:solo?'判断和选择，答完一轮可以回看错题。':review.rules?.()||'同题不同序，各有 100 点血。答对扣对方 20，答错给对方加 10。归零即结束，答完比血量。';
  return issue?null:ids
 }
 function mode(v){
@@ -298,12 +294,12 @@ all('.enrollee').forEach(side=>{
  }
 });
 function configure(){
- if(phase==='ending'||phase==='lastTouch')return;
+ if(settings.open||phase==='ending'||phase==='lastTouch')return;
  pause();mode(!!cfg.solo);
  $('#pool').value=cfg.pool;$('#amount').value=cfg.n;$('#pace').value=cfg.pace;
- $('#room').value=cfg.room||'';$('#left').value=$('#right').value='';
+ $('#room').value=cfg.room||'';$('#left').value=$('#right').value='';validate();
  $('#cancel').hidden=!players.length;$('#cancel').textContent=phase==='complete'?'返回结果':'继续本局';
- limits();settings.showModal()
+ limits();review.onConfigure?.();settings.showModal()
 }
 settings.oncancel=e=>{if(!players.length)e.preventDefault()};
 function limits(){
@@ -312,44 +308,24 @@ function limits(){
  $('#amount').options[2].textContent='本组全部（'+count+' 题）';
  if(count<+$('#amount').value)$('#amount').value=0
 }
-const lessonIds=[46,47,48,55];
-const sets=document.createElement('optgroup');sets.label='运算顺序与辨析';
-pools.forEach((pool,j)=>{
- if(!pool.length||Object.hasOwn(extraNames,j)||lessonIds.includes(j)||lineChoiceIds.includes(j)||angleChoiceIds.includes(j)||j===100||j===101)return;
- if(j===2){
-  const set=document.createElement('optgroup');set.label='线与距离';
-  $('#pool').append(set);
-  for(const id of [100,...lineChoiceIds])set.append(new Option(names[id]+'　'+pools[id].length+' 题',id));
-  const angles=document.createElement('optgroup');angles.label='认识角';
-  $('#pool').append(angles);
-  for(const id of [101,...angleChoiceIds])angles.append(new Option(names[id]+'　'+pools[id].length+' 题',id))
- }
- if(j===5){
-  $('#pool').append(sets);
-  sets.append(new Option(names[j]+' · 混合 '+pool.length+' 题',j));
-  for(const id of lessonIds)sets.append(new Option(names[id]+'　'+pools[id].length+' 题',id))
- }else $('#pool').add(new Option(names[j]+'　'+pool.length+' 题',j))
-});
-const moreSets=document.createElement('optgroup');moreSets.label='看图与应用';
-for(const id of Object.keys(extraNames))moreSets.append(new Option(names[id]+'　'+pools[id].length+' 题',id));
-$('#pool').append(moreSets);
+setupPools();
 for(let i=1;i<=20;i++)$('#room').add(new Option(i+' 班',i));
 $('#pool').onchange=limits;
 $('#setup').onsubmit=e=>{
  e.preventDefault();const ids=validate(true);if(!ids)return;
- cfg={solo,room:$('#room').value,pool:+$('#pool').value,n:+$('#amount').value,pace:+$('#pace').value,names:ids.map(n=>n+'号')};
- settings.close();newMatch()
+ cfg={solo,room:$('#room').value,pool:+$('#pool').value,n:+$('#amount').value,pace:+$('#pace').value,names:ids.length?ids.map(n=>n+'号'):solo?['我']:['蓝队','橙队']};
+ review.commit?.();settings.close();newMatch()
 };
 
 $('#cancel').onclick=()=>settings.close();
-settings.onclose=()=>{if(phase==='complete'&&!result.open)result.showModal();else players.forEach((_,i)=>schedule(i))};
+settings.onclose=()=>{if(phase==='complete'&&!result.open)result.showModal();else{review.resumeMusic?.();players.forEach((_,i)=>schedule(i))}};
 $('#scope').onclick=$('#config').onclick=configure;
 $('#replace').onclick=()=>{result.close();configure()};
 $('#again').onclick=()=>{result.close();newMatch()};
 result.oncancel=e=>e.preventDefault();
-$('#sound').onclick=()=>{sound=!sound;$('#sound').setAttribute('aria-pressed',sound);tone([523,659])};
+$('#sound').onclick=()=>{sound=!sound;$('#sound').setAttribute('aria-pressed',sound);review.onSound?.();tone([523,659])};
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{const old=$('#notice').innerHTML;$('#notice').textContent='请按 F11 切换全屏';setTimeout(()=>$('#notice').innerHTML=old,2300)}};
 
 window.addEventListener('resize',fit);window.addEventListener('blur',cancelInputs);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause()}else players.forEach((_,i)=>schedule(i))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause()}else{review.resumeMusic?.();players.forEach((_,i)=>schedule(i))}});
 phase='lobby';configure();

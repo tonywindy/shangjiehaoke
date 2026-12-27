@@ -1,0 +1,48 @@
+<form id="setup">
+  <div class="banner">
+    <div class="stadium"><!-- PREVIEW --></div>
+    <div class="titleBlock"><span>四年级上册　/　{{edition}}</span>
+      <h1>{{subject}}<em>知识赛</em></h1>
+      <div class="summary">{{summary}}</div>
+      {{link}}
+    </div>
+  </div>
+  <div class="content">
+    <div class="entryTop">
+      <div class="toggle"><button type="button" id="vs">双人 PK</button><button type="button" id="solo">单人快答</button></div>
+      <div class="scenePicker" role="group" aria-label="比赛场景">
+        <button type="button" data-scene="mech">机甲对决</button>
+        <button type="button" data-scene="fort">城堡攻防</button>
+        <button type="button" data-scene="tug">校园拔河</button>
+        <button type="button" data-scene="river">龙舟竞渡</button>
+        <button type="button" data-scene="space">星际冲刺</button>
+      </div>
+      <button type="button" id="historyBtn">答题记录 ›</button>
+    </div>
+    <div id="units" role="group" aria-label="选择单元"></div>
+    <div id="lessons" role="group" aria-label="选择课时"></div>
+    <select id="pool" hidden aria-label="练习范围"></select>
+    <div class="controls">
+      <button type="button" id="students" aria-expanded="false" aria-controls="enroll">学号（选填）</button>
+      <div id="hpControl" role="group" aria-label="双方起始血量">
+        <span>血量</span>
+        <button type="button" id="hpDown" aria-label="减少 25 点血量">−</button>
+        <output id="initialHp" aria-live="polite">100</output>
+        <button type="button" id="hpUp" aria-label="增加 25 点血量">＋</button>
+      </div>
+      <button type="button" id="fxSwitch" aria-pressed="true" aria-label="对战音效">音效开</button>
+      <div class="volumeBox"><button type="button" id="musicSwitch" aria-label="背景音乐">♫ 音乐</button><input type="range" id="volume" min="0" max="100" value="36" aria-label="背景音乐音量"></div>
+      <label>题量<select id="amount"><option value="5">5 题</option><option value="7" selected>7 题</option><option value="0">本组全部</option></select></label>
+      <label>换题<select id="pace"><option value="1200">1.2 秒</option><option value="2500">2.5 秒</option><option value="0">手动</option></select></label>
+    </div>
+    <div id="enroll" hidden>
+      <div class="enrollee blue"><label><span id="blueName">蓝方学号</span><input id="left" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="输入学号"></label><div class="pad"></div></div>
+      <div id="rules"><label>班级<select id="room"><option value="">不分班</option></select></label></div>
+      <div class="enrollee red"><label>橙方学号<input id="right" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="输入学号"></label><div class="pad"></div></div>
+    </div>
+    <div class="bottom">
+      <div><strong id="chosen"></strong><p id="rulesText" role="status"></p></div>
+      <div class="pair"><button type="button" id="cancel">继续本局</button><button class="primary" id="start">开始对战</button></div>
+    </div>
+  </div>
+</form>

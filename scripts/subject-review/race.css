@@ -1,0 +1,60 @@
+
+.scenePicker,.volumeBox{display:flex;align-items:center;gap:.4em}
+.scenePicker button,#musicSwitch{padding:.56em .8em;border:1px solid var(--line);color:#435978;background:white;font-size:.94em}
+.scenePicker [aria-pressed=true],#musicSwitch[aria-pressed=true],#music[aria-pressed=true]{color:var(--deep);background:var(--tint);border-color:var(--accent)}
+.one .scenePicker,#music[aria-pressed=false]:after,#musicSwitch[aria-pressed=false]:after{display:none}
+#music[aria-pressed=false],#musicSwitch[aria-pressed=false]{text-decoration:line-through;color:#617492}
+#music{font:bold 1.32em/1 Arial;padding:.44em .62em}
+#volume{accent-color:var(--accent);width:6.5em;padding:0;cursor:pointer}
+.race{position:absolute;inset:0;display:none;overflow:hidden}
+[data-course=space]>.race,[data-course=river]>.race{display:block}
+[data-course=space]>.land,[data-course=space]>.match,[data-course=space]>#center,[data-course=space] .riverArt,
+[data-course=river]>.land,[data-course=river]>.match,[data-course=river]>#center,[data-course=river] .spaceArt{display:none}
+#arena .race .course,.course{width:100%;height:100%}
+.lanes{position:absolute;inset:6% 23% 6% 22%}
+[data-course=river] .lanes{top:19%;bottom:2%}
+.lane{position:relative;height:50%;color:#267aff}
+.lane+.lane{color:#ff6622;border-top:2px dashed #ffffff91}
+#arena .race .lanes .goal,.race .lanes .goal{position:absolute;inset:0 0 0 auto;width:16px;height:100%;border:1px solid #132b54}
+#arena .race .lane .racer,.race .lane .racer{position:absolute;width:25%;height:98%;inset:1% auto auto calc(var(--distance,0) * 75%);transition:left .62s cubic-bezier(.2,.72,.24,1);filter:drop-shadow(0 3px 2px #0a2b5544);animation:glide 1.6s ease-in-out infinite alternate}
+.stadium .lanes{left:16%;right:7%}
+.stadium .lane .racer{width:45%;left:13%}
+.stadium .lane+.lane .racer{left:39%}
+.stadium .lanes .goal{width:10px}
+.jet,.paddles{transform-box:fill-box;transform-origin:right;animation:thrust .19s linear alternate infinite}
+.paddles{transform-origin:top;animation:paddle .6s ease-in-out alternate infinite}
+.sprint .race .goal{box-shadow:0 0 1em .28em #ffda35}
+.sprint .racer{animation-duration:.55s}
+@keyframes thrust{to{transform:scaleX(.68)}}
+@keyframes paddle{to{transform:rotate(-42deg)}}
+@keyframes glide{from{translate:0 -2%}to{translate:0 2%}}
+@media(max-width:920px){
+ .controls{gap:.5em}
+ .scenePicker button{padding:.55em .6em}
+ #volume{width:5.5em}
+}
+@media(max-width:680px){
+ .entryTop{flex-wrap:wrap;gap:.6em}
+ .scenePicker{order:3;width:100%}
+ .scenePicker button{font-size:1em;flex:1;padding:.66em .25em}
+ .controls{grid-template-columns:1fr 1.25fr}
+ .controls label{font-size:1em}
+ .volumeBox{justify-content:end}
+ #volume{width:min(19vw,8em)}
+ #musicSwitch{padding:.6em}
+ .stadium .lanes{left:12%;right:3%}
+ .stadium .lane .racer{left:9%;width:50%}
+ #scope{max-width:29vw}
+ #arena .race .lanes .goal,.race .lanes .goal{width:9px}
+ .lanes{left:20%;right:21%}
+ #arena .race .lane .racer,.race .lane .racer{width:32%;left:calc(var(--distance,0) * 68%)}
+ .stadium .race .racer{left:5%;width:50%}
+}
+@media(max-width:580px){
+ #arena:is([data-course=space],[data-course=river]) .lanes{inset:32% 5% 2%}
+ #arena:is([data-course=space],[data-course=river]) .score{top:3%;width:24%;padding:.05em}
+ #arena:is([data-course=space],[data-course=river]) .points{position:absolute;right:7%;top:2%;font-size:.7em}
+ #arena:is([data-course=space],[data-course=river]) .score span{align-self:start;margin:.32em .5em;font-size:2.75vw;max-width:51%}
+ #arena:is([data-course=space],[data-course=river]) .health{margin:.1em auto .25em}
+}
+@media(prefers-reduced-motion:reduce){.racer,.jet,.paddles{animation:none!important}}

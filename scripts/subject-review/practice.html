@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>小狐练习册 · 四上道法与科学</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z"/></symbol>
+  <symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+  <symbol id="mistake" viewBox="0 0 24 24"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 15q0-1 2-1h14M12 7v4m0 2v.25"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m5 12 4 5L20 6"/></symbol>
+  <symbol id="wrong" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ </defs>
+</svg>
+<header><div class="wrap">
+ <button class="brand" id="home" aria-label="小狐练习册首页"><svg class="icon"><use href="#book"/></svg><span>小狐练习册</span></button>
+ <nav aria-label="切换科目"><button data-sub="ethics">道德与法治</button><button data-sub="science">科学</button></nav>
+ <button id="profile"><svg class="icon"><use href="#user"/></svg><span>我</span>⌄</button>
+</div></header>
+<p hidden role="alert" id="warning">浏览器无法保存进度，请在关闭前完成本组练习。</p>
+<main class="wrap" tabindex="-1"></main>
+<footer>四年级上册　·　练习进度保存在当前浏览器</footer>
+<template id="art"><!-- ART --></template>
+<dialog id="profiles">
+ <button class="close" aria-label="关闭">×</button>
+ <h2>谁来练习？</h2>
+ <p>选自己的昵称，进度和错题分开记。</p>
+ <div id="names"></div>
+ <form><label for="nickname">新昵称</label>
+ <div class="row"><input id="nickname" maxlength="10" placeholder="例如 小禾" autocomplete="off" required><button class="primary">开始</button></div></form>
+</dialog>
+<script>
+'use strict';
+const books=/* BOOKS */;
+/* APP */
+</script>
+</body>
+</html>

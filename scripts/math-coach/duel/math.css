@@ -1,0 +1,15 @@
+[data-book=math]{--accent:#5045c6;--deep:#35288e;--tint:#f1efff;--line:#e0dff6}
+.titleBlock .practiceLink{display:inline-flex;color:#2e2869}
+#units{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:.55em}
+#units button{padding:.6em .15em;font-size:1em}
+#lessons:empty{display:none}
+#lessons button{min-height:2.8em}
+@media(max-width:680px){
+ #units{grid-template-columns:repeat(3,minmax(0,1fr));gap:.38em}
+ #units button{font-size:clamp(12px,3.45vw,15px);min-height:44px;padding:.34em .18em;text-wrap:balance}
+ #lessons button{font-size:clamp(12px,3.45vw,15px);min-height:44px}
+ #boards section.hasDiagram .answers{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);height:52%}
+ #boards section.hasDiagram .option{font-size:clamp(13px,3.5vw,19px)}
+ #boards section.hasDiagram .option span{white-space:normal}
+ #boards .answers button span.pictureOption{inset:4% 7%}
+}

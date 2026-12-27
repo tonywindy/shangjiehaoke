@@ -9,10 +9,14 @@ def quick():
     lines=read('../term/questions.js').splitlines()
     return '\n'.join(s for s in lines if not (m:=re.match(r'^\s*\[(\d+),',s)) or int(m[1]) in ids)
 def build():
-    return (read('duel.html').replace('/* CSS */',read('duel.css')+read('entry.css')+read('../term/line-choices.css'))
-            .replace('<!-- STADIUM -->',read('arena.svg'))
-            .replace('/* QUESTIONS */',quick()+'\n'+read('../term/line-choices.js')+'\n'+read('../term/angle-choices.js')+'\n'+read('../term/quick-choices.js'))
-            .replace('/* APP */',read('duel.js')))
+    sys.path.insert(0, str(here.parents[1] / 'subject-review'))
+    from competition import competition_page
+    script = '\n'.join(["const book={id:'math'};", quick(), read('../term/line-choices.js'),
+                         read('../term/angle-choices.js'), read('../term/quick-choices.js'), ''])
+    return competition_page('math', '数学', '数学', '综合快答', '判断 · 选择 · 看图题',
+                            '<a class="practiceLink back" href="review.html">‹ 返回数学复习</a>',
+                            script, read('math-config.js'), read('../term/line-choices.css') + read('math.css'))
+
 if __name__=='__main__':
     output=Path(sys.argv[1]) if len(sys.argv)>1 else here.parents[2]/'public'/'duel.html'
     output.write_text(build(),encoding='utf-8')
