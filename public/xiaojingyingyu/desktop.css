@@ -1,0 +1,415 @@
+﻿/* Loaded by index.html only. The reading desk shares its frame across chapters. */
+.sb-edition {
+  width:100%; min-width:0; padding:9px 11px; border-radius:11px; font-weight:650;
+  color:var(--pine); background:#f0f6ee; border:1px solid #d4e4d8;
+}
+.transcript,.path-summary {display:none}
+.chapter-select {margin-right:auto}
+.review-start {display:inline-flex; margin:20px auto 0; padding:12px 24px; border-radius:14px; background:var(--pine); color:white; font-weight:650}
+@media screen and (min-width:900px) {
+  body[data-view] {
+    --ink:#193e35; --sage:#52695f; --pine:#115e4b; --rust:#b64118;
+    --leaf:#e8f3eb; --line:#dce6db; --sheet:#fffefa; --paper:#fbfaf2; --ivory:#fffefa;
+    --gap:clamp(14px,1.5vw,28px); --edge:clamp(20px,3.3vw,80px);
+    --lift:0 6px 18px #173c2c08,0 2px 3px #173c2c04;
+    --top:clamp(14px,2.3dvh,32px); --frame:calc(100dvh - 65px - 2 * var(--top));
+    color:var(--ink); background:#f0f4ec;
+  }
+  body[data-view] > header {background:#fffefa; border-bottom:1px solid var(--line)}
+  body[data-view] .head-inner,body[data-view]:not(.is-pet-space,.is-dictation,.is-word-study) .workspace-shell {
+    max-width:1880px; padding-inline:var(--edge);
+  }
+  body[data-view]:not(.is-pet-space,.is-dictation,.is-word-study) .workspace-shell {padding-block:var(--top)}
+  body[data-view] .head-inner {height:64px; gap:10px}
+  .head-inner nav {gap:clamp(2px,.45vw,12px)}
+  .head-inner nav a {height:40px; padding:0 clamp(9px,1vw,19px); font-size:clamp(15px,1.08vw,18px); color:#425e52; border-radius:13px}
+  .head-inner nav a:hover {background:var(--leaf); color:var(--pine)}
+  .head-inner nav a[aria-current] {color:white; background:var(--pine)}
+  .head-inner .edition-link {background:none; font-size:14px; border-color:#d7e4da}
+  body[data-view] :focus-visible {outline:3px solid #c47714; outline-offset:2px}
+  body[data-view] :is(.sb-unit-btn,.transcript-lines button,.trail-row,.chart-tile):focus-visible {outline-offset:-3px}
+  .trail-panel {width:min(690px,90vw); padding:0 26px; box-shadow:0 24px 90px #0b2e2840}
+  .trail-panel:has(.album-grid) {width:min(860px,90vw)}
+  .trail-panel .album-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .trail-panel .trail-row {font-size:17px; padding:12px 14px}
+  .trail-panel .trail-row:hover {background:var(--leaf)}
+  .trail-panel .trail-row small {font-size:14px}
+  .trail-panel .trail-scroll {scrollbar-width:thin}
+
+  /* A single spread and two shelves, with all chapter controls together. */
+  body[data-view] .trail-home {
+    grid-template-columns:46% minmax(0,1fr);
+    min-height:var(--frame); padding:clamp(12px,1.2vw,24px) 0 0;
+    border-radius:26px; background:var(--sheet); box-shadow:var(--lift); border-color:var(--line);
+  }
+  .trail-home .trail-cover {margin-left:clamp(12px,1.2vw,24px); border-radius:18px; min-height:320px}
+  .trail-home .trail-cover .footprints {left:18px; right:auto; top:18px; background:#fffefa; color:var(--pine); font-size:15px; box-shadow:0 2px 8px #142f2530}
+  .trail-cover .unit-arrows button {box-shadow:0 2px 6px #142f2526}
+  .trail-home .book-top {gap:10px; padding:clamp(8px,2dvh,26px) 7% 0}
+  .book-top :is(.book-select,.chapter-select) {background:var(--leaf); border-radius:12px; color:var(--pine); padding:0 14px; min-height:38px}
+  .trail-home .trail-intro {padding:18px 7% clamp(18px,4.4dvh,58px); text-align:left}
+  .trail-intro h1 {font-size:clamp(38px,min(4.4vw,6.7dvh),80px); letter-spacing:-.022em; text-wrap:balance}
+  .trail-intro h1.long-title {font-size:clamp(30px,min(3.3vw,5.1dvh),60px)}
+  .trail-intro .trail-byline {justify-content:start; margin:8px 0 clamp(14px,3.2dvh,42px); font-size:clamp(16px,1.3vw,22px)}
+  .trail-intro .trail-byline button {font-size:15px}
+  .path-summary {display:flex; justify-content:space-between; align-items:baseline; font-size:15px; font-weight:650}
+  .path-summary b {font-size:14px;color:var(--sage)}
+  .trail-intro .sentence-path {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(40px,1fr)); align-content:start;
+    min-height:0; margin:8px -4px 0; padding:2px; cursor:auto; overflow:hidden auto;
+    max-height:clamp(90px,13dvh,144px); scrollbar-width:thin;
+  }
+  @supports (width:round(up,1px,1px)) {
+    /* Balance rows of steps, e.g. 15 sentences split into eight and seven. */
+    .trail-intro .sentence-path {
+      --per-row:10;
+      grid-template-columns:repeat(round(up,var(--steps) / round(up,var(--steps) / var(--per-row),1),1),minmax(0,1fr));
+    }
+  }
+  .trail-intro .sentence-path button:nth-child(n) {top:auto; width:100%; height:clamp(42px,5.5dvh,56px)}
+  .trail-intro .sentence-path button span {width:clamp(31px,2.3vw,42px); height:auto; aspect-ratio:1; font-size:clamp(14px,1vw,18px)}
+  .trail-intro .sentence-path button::before {transform:none; border-color:#c7d7c9}
+  .trail-intro .sentence-path button:hover span {box-shadow:0 0 0 3px #b4d8bf}
+  .trail-home .trail-actions {margin-top:clamp(16px,3dvh,42px)}
+  .trail-home .trail-actions button {font-size:clamp(17px,1.3vw,22px); min-height:clamp(47px,6.3dvh,68px)}
+  .trail-home .trail-tools {background:none; padding:clamp(14px,2.5dvh,36px) 2.4%; gap:clamp(5px,1.2dvh,20px) 6%}
+  .trail-tools .shelf-title strong {font-size:clamp(19px,1.45vw,26px)}
+  .trail-tools .shelf-title :is(button,span) {font-size:clamp(14px,1.02vw,17px)}
+  .shelf-links a {padding:8px 0; border-radius:16px; font-size:clamp(14px,1.12vw,19px)}
+  .shelf-links a:hover {background:#fbf5e4; color:var(--ink)}
+  .shelf-links a .spot {width:clamp(48px,min(4.6vw,7.8dvh),90px)}
+  .shelf-links a .spot,.family-shortcuts .spot {transition:transform .18s}
+
+  /* Shared textbook index. Only the unit list scrolls. */
+  body[data-view].has-unit-sidebar .workspace-shell:has(main[data-route]) {
+    grid-template-columns:clamp(205px,19vw,308px) minmax(0,1fr); gap:var(--gap);
+  }
+  body[data-view] .unit-sidebar:has(+main[data-route]){
+    display:flex; flex-direction:column; position:sticky; top:calc(64px + var(--top));
+    max-height:var(--frame); padding:clamp(12px,1.1vw,22px); box-shadow:var(--lift); border-color:var(--line); background:var(--sheet);
+  }
+  .unit-sidebar .sb-heading {font-size:14px; color:var(--sage); letter-spacing:0; margin:0 4px 9px}
+  .unit-sidebar .sb-heading small {font-size:13px; background:none}
+  .unit-sidebar .sb-edition {font-size:16px; height:44px}
+  .unit-sidebar .sb-section.sb-units-section {display:flex; flex-direction:column; min-height:0; margin-top:14px; padding-top:14px}
+  .sb-units-section .sb-unit-list {overflow:auto; scrollbar-width:thin; scrollbar-color:#c8d6ca transparent; gap:5px}
+  .unit-sidebar .sb-unit-list .sb-unit-btn {
+    display:grid; grid-template-columns:50px minmax(0,1fr); grid-template-rows:auto auto;
+    align-items:center; column-gap:9px; row-gap:3px; flex:none; min-height:0;
+    padding:clamp(9px,1.35dvh,18px) 9px; border-radius:13px;
+  }
+  .unit-sidebar .sb-unit-list .sb-unit-num {grid-column:1;grid-row:1/3; font-size:13px; color:var(--sage)}
+  .unit-sidebar .sb-unit-list .sb-unit-title {font-size:clamp(15px,1.12vw,19px); overflow-wrap:anywhere; font-weight:600}
+  .unit-sidebar .sb-unit-list .sb-unit-sub {display:block; grid-column:2; font-size:13px; color:var(--sage)}
+  .unit-sidebar .sb-unit-list [aria-current] {background:var(--pine); border-color:var(--pine)}
+  .unit-sidebar .sb-unit-list [aria-current] span,.unit-sidebar .sb-unit-list [aria-current] strong {color:white}
+  .unit-sidebar .sb-unit-list [aria-current] .sb-unit-sub {color:#cbeadd}
+
+  /* Reading spread and a synchronised, keyboard-navigable transcript. */
+  .workspace-shell .trail-reader {background:var(--sheet); border-color:var(--line); border-radius:22px; box-shadow:var(--lift)}
+  .trail-reader .reader-nav {border-bottom:1px solid var(--line); padding:8px 20px; gap:16px}
+  .reader-nav strong {text-align:left; font-size:clamp(19px,1.55vw,27px)}
+  .reader-nav :is(button,a):hover,.reader-info button:hover {background:var(--leaf); border-radius:12px}
+  .trail-reader .reader-content {
+    grid-template-columns:minmax(0,1fr) minmax(365px,1fr); min-height:clamp(380px,54dvh,730px);
+    gap:clamp(16px,2vw,44px); padding:clamp(18px,1.8vw,34px);
+  }
+  .trail-reader .reader-picture {border-radius:18px; align-self:center; aspect-ratio:1.21; width:100%; max-height:54dvh}
+  .reader-picture:has(img:not([hidden])) {aspect-ratio:16/9; box-shadow:0 5px 16px #173c2c10}
+  .trail-reader .reader-picture:has(.abc-sign) {aspect-ratio:1; max-width:min(100%,47dvh); justify-self:center}
+  .trail-reader .reader-picture img {object-fit:contain; background:var(--paper)}
+  .trail-reader .reader-body {padding:0; gap:clamp(12px,2.2dvh,30px)}
+  .reader-body .spoken {font-size:clamp(25px,min(2.4vw,4.2dvh),43px); line-height:1.32}
+  .reader-body .translation {font-size:clamp(16px,1.23vw,21px); margin-top:10px}
+  .reader-play .peaks {overflow:hidden}
+  .trail-reader .reader-play {padding:8px 12px; background:#f2f6ef; border-radius:40px}
+  .trail-reader .reader-play .listen-main {width:46px; height:46px}
+  .trail-reader .reader-play .peaks {height:44px}
+  .trail-reader .reader-play .pair-btn {min-height:36px; font-size:14px}
+  .trail-reader .reader-body .trail-actions button:first-child {border:1px solid #c2d8c8; border-radius:15px; color:var(--pine)}
+  .transcript {display:block; padding:0 clamp(18px,1.8vw,34px) 14px; border-top:1px solid var(--line)}
+  .transcript-head {display:flex; align-items:center; gap:14px; height:54px}
+  .transcript-head strong {font-size:18px}
+  .transcript-head span {color:var(--sage); font-size:14px}
+  .transcript-head button {margin-left:auto; color:var(--rust); font-size:15px}
+  .transcript-lines {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; overflow:auto; max-height:clamp(112px,calc(var(--frame) - 54dvh - 142px),300px); scrollbar-width:thin}
+  .transcript-lines button {justify-content:flex-start; text-align:left; border:1px solid #e3ebe1; padding:11px; border-radius:13px; gap:12px; font-size:clamp(16px,1.25vw,21px); font-weight:500; line-height:1.28}
+  .transcript-lines b {display:grid; place-items:center; background:#edf3ec; flex:none; width:30px; height:30px; border-radius:50%; color:var(--pine); font-size:14px}
+  .transcript-lines button[aria-current] {background:var(--leaf); border-color:#9dcab6}
+  .transcript-lines button[aria-current] b {background:var(--pine); color:white}
+  .transcript-lines button:hover {border-color:var(--pine)}
+  .trail-reader:not(.stage-read) .reader-content {min-height:calc(var(--frame) - 66px)}
+  .trail-reader .stamp-result .prize {width:min(90%,320px)}
+  .trail-reader .lens {width:min(85%,380px)}
+}
+
+@media screen and (min-width:900px) {
+  /* Word cards, tiles and listening games */
+  body[data-view] .words-page {max-width:none}
+  body[data-view] .words-page.card-mode {gap:12px}
+  .words-page .words-mini-tools {flex-wrap:wrap; gap:7px}
+  body[data-view] .words-page :is(.mini-tool-btn,.word-study-entry,.dictation-entry-btn,.dictation-entry,.words-counter) {
+    font-size:14px; height:40px; min-height:40px; padding:0 14px; border-radius:12px; box-shadow:none;
+  }
+  body[data-view] .words-page .words-counter {display:flex; align-items:center}
+  body[data-view] .words-page :is(.word-study-entry,.dictation-entry-btn,.mini-tool-btn) {
+    background:var(--sheet); border:1px solid #cfdfd5; color:var(--pine);
+  }
+  body[data-view] .words-page :is(.word-study-entry,.dictation-entry-btn,.mini-tool-btn):is(:hover,.is-active) {background:var(--pine); color:white}
+  body[data-view] .words-page .dictation-entry {background:#ffdf88; color:#53390e; border:1px solid #f8cd6b}
+  body[data-view] .words-page .sound-bars {height:26px; width:26px}
+  body[data-view] .words-page .word-card.has-art {grid-template-columns:45% minmax(0,1fr); column-gap:clamp(18px,2.8vw,56px); grid-template-rows:auto auto auto}
+  body[data-view] .words-page .word-card {box-shadow:var(--lift); padding:clamp(14px,2dvh,30px); background:var(--sheet)}
+  body[data-view] .words-page .word-card .word-art {background:#fbf5e6; border:0; justify-content:center; align-items:center}
+  body[data-view] .words-page .word-card.has-art .word-art-img {max-height:calc(var(--frame) - 184px); width:100%; height:auto}
+  body[data-view] .words-page .word-card.has-art .word-head-panel {align-self:end}
+  body[data-view] .words-page .word-head-panel {background:none; padding:4px 50px 6px 0; border:0}
+  body[data-view] .words-page .word-main:not(.long-word) {font-size:clamp(32px,3.15vw,54px); font-family:var(--story); line-height:1.14; overflow-wrap:anywhere}
+  body[data-view] .words-page .word-ipa-row {font-size:17px}
+  body[data-view] .words-page .word-meaning-row {border:0; padding:0}
+  body[data-view] .words-page .word-meaning {font-size:20px}
+  body[data-view] .words-page :is(.audio-pill,.audio-chip) {min-height:40px; border-radius:12px; font-size:14px}
+  body[data-view] .words-page :is(.audio-pill-text,.phonics-header-title,.phoneme-pill,.blend-btn) {font-size:14px}
+  body[data-view] .words-page .word-card.has-art .word-detail {align-self:start}
+  body[data-view] .words-page .word-detail {gap:clamp(10px,2dvh,22px)}
+  body[data-view] .words-page .phonics-columns {flex-wrap:wrap}
+  body[data-view] .words-page .example-box {background:#fff6dc; border:0; padding:14px 17px}
+  body[data-view] .words-page .example-en {font-size:clamp(17px,1.4vw,23px); font-weight:550}
+  body[data-view] .words-page .example-zh {font-size:15px}
+  body[data-view] .words-page .words-deck-nav {margin:10px 0 0; padding:0}
+  body[data-view] .words-page .quiz-card {
+    max-width:none; border-color:#d6e4db; border-radius:22px; box-shadow:var(--lift);
+    background:radial-gradient(#d9e5d7 1px,transparent 1.5px) 0 0/20px 20px,#f8fbf5;
+  }
+  body[data-view] .quiz-card .quiz-progress {max-width:none; display:flex; justify-content:space-between}
+  body[data-view] .quiz-card .quiz-progress .tag {background:#dceddf; color:var(--pine)}
+  body[data-view] .quiz-card .quiz-tip {background:var(--pine); box-shadow:0 3px #113f33; color:white}
+  body[data-view] .quiz-card .quiz-meaning {font-size:clamp(30px,2.6vw,42px); color:var(--ink)}
+  body[data-view] .quiz-card .quiz-slot:not(.filled) {background:#fffef8; border-color:#aecbbb; color:#658e79}
+  body[data-view] .quiz-card .quiz-note:not(.wrong,.correct) {color:var(--sage)}
+  .words-page .quiz-footer .quiz-check {color:white; background:var(--pine); box-shadow:0 3px #113f33}
+  body[data-view] .quiz-card :is(.quiz-slot,.pool-tile) {min-width:clamp(58px,6vw,98px); min-height:clamp(60px,8dvh,90px)}
+  body[data-view] .quiz-card .quiz-pool {padding-block:clamp(20px,4dvh,50px)}
+  body[data-view] .words-page .guess-play {min-height:min(620px,calc(var(--frame) - 58px)); border-radius:22px; background:var(--sheet); box-shadow:var(--lift)}
+  /* Memorization and dictation keep their own scroll surfaces. */
+  body[data-view] main[data-route="memorize"] {max-width:1640px; padding:var(--top) var(--edge)}
+  body[data-view] .word-study {background:var(--sheet); border:1px solid var(--line); box-shadow:var(--lift); padding:clamp(15px,2.5dvh,30px)}
+  body[data-view] .word-study .study-header {position:static; background:none; backdrop-filter:none}
+  .word-study .study-header h1 {font-size:23px}
+  body[data-view] .word-study .study-visual {background:#faf4e4; border:none}
+  body[data-view] .word-study .study-visual img {max-width:600px}
+  .word-study .study-skins {justify-content:center; flex-wrap:wrap}
+  body[data-view] .study-skins .study-skin {box-shadow:none; font-size:15px; padding:0 14px; min-height:36px; border-radius:12px}
+  .study-skin .study-skin-icon {display:none}
+  .word-study .study-skin.is-active {background:var(--pine); color:white; border-color:var(--pine)}
+  .word-study .study-button {border-radius:15px}
+  .word-study .study-phonemes {flex-wrap:wrap}
+  body.is-dictation main[data-route="dictation"] {padding:var(--top) var(--edge); max-width:1880px; margin-inline:auto}
+  .dictation-page {border:1px solid var(--line); background:var(--sheet); box-shadow:var(--lift)}
+  .dictation-page .dict-topbar {background:var(--sheet); padding:14px 22px}
+  .dictation-page .dict-subbar {background:#f2f7f0; padding:10px 22px}
+  .dictation-page :is(.dict-kind-tab,.dict-tool-chip,.dict-switch-pill,.dict-replay-mini) {font-size:14px}
+  .dictation-page .dict-stage {background:radial-gradient(#dbe5db 1px,transparent 1.2px) 0 0/22px 22px,#f7faf5}
+  .dictation-page .dict-asking,.dictation-page .dict-revealed {
+    background:var(--sheet); border:1px solid var(--line); border-radius:24px; box-shadow:var(--lift);
+    padding:clamp(24px,4dvh,52px) clamp(24px,3vw,64px);
+  }
+  .dictation-page .dict-asking:not(:has(.dict-scene-box img:not([hidden]))) {
+    display:flex; align-items:center; text-align:center; max-width:1060px;
+  }
+  .dictation-page.is-word-mode .dict-stage .dict-asking {max-width:780px}
+  .dictation-page .dict-asking:not(:has(.dict-scene-box img:not([hidden]))) :is(.dict-prompt-head,.dict-submit-row) {align-self:center}
+  .dictation-page.is-word-mode .dict-asking .dict-zh-prompt {font-size:clamp(28px,2.7vw,44px)}
+  .dictation-page .dict-asking .dict-pos-tag {font-size:15px; padding:4px 12px}
+  /* A fallback vocabulary card has its answer at the top. Keep only the art. */
+  .dictation-page .dict-asking .dict-scene-box:not(.is-wide) {
+    position:relative; width:min(100%,255px); height:auto; aspect-ratio:1.32; background:#fffbef;
+  }
+  .dictation-page .dict-scene-box:not(.is-wide) img {
+    position:absolute; inset:auto 0 0; width:100%; height:auto; transform:none;
+  }
+  .dictation-page .dict-asking .dict-slot-input {background:#f1f5ec; border-radius:12px 12px 0 0}
+  .dictation-page .dict-slot.is-active .dict-slot-input {background:#e2f2e8; border-color:var(--pine)}
+  .dictation-page .dict-primary-btn {background:var(--pine); border-radius:14px; box-shadow:0 3px #0b4233}
+  .dictation-page .dict-footer {background:var(--sheet); padding-block:12px}
+  .dictation-page .dict-footer button {font-size:14px}
+  @container (max-width:899px) {
+    .dictation-page .dict-stage {padding-inline:14px}
+    .dictation-page .dict-asking .dict-typing-line {gap:10px 8px}
+    .dictation-page .dict-asking :is(.dict-slot-input,.dict-punct) {font-size:23px}
+    .dictation-page .dict-asking .dict-zh-prompt {font-size:20px}
+    .dictation-page .dict-asking .dict-slot {gap:3px}
+    .dictation-page.is-sentence-mode .dict-asking:has(.dict-scene-box img:not([hidden])):has(.dict-typing-line) {
+      display:grid; grid-template-columns:32% minmax(0,1fr); gap:14px 22px; padding:20px;
+    }
+    .dictation-page .dict-asking:has(.dict-typing-line) .dict-scene-box {width:100%; grid-area:1/1/3/2; align-self:end}
+    .dictation-page .dict-asking:has(.dict-scene-box) .dict-prompt-head {grid-area:3/1/5/2; align-self:start}
+    .dictation-page .dict-asking:has(.dict-typing-line)>:not(.dict-scene-box,.dict-prompt-head) {grid-column:2; justify-self:center}
+    .dictation-page .dict-typing-line {grid-row:2}
+    .dictation-page .dict-submit-row {grid-row:4}
+  }
+}
+
+@media screen and (min-width:900px) {
+  /* Reference pages: keep filters in sight while reading. */
+  body[data-view] :is(.notes-page,.phonetics-page,.mistakes-page,.report-page) :is(.paper-card,.notes-stage,.mistakes-stage,.phonetics-stage) {
+    background:var(--sheet); border:1px solid var(--line); border-radius:20px; box-shadow:var(--lift);
+  }
+  body[data-view] .section-head {margin:22px 0 12px}
+  body[data-view] .section-meta {font-size:14px; background:none; color:var(--sage); padding:0}
+  body[data-view] .notes-page .notes-stage {background:#fff6d9; border-color:#eee0b8}
+  body[data-view] .notes-page .notes-title {font:800 clamp(26px,2.2vw,36px)/1.15 var(--story)}
+  body[data-view] .notes-page .export-btn,body[data-view] .mistakes-page .play-all-btn {
+    background:var(--pine); color:white; box-shadow:0 3px #123f31; font-size:15px; border:none;
+  }
+  body[data-view] .notes-page .phrase-card {overflow:hidden}
+  body[data-view] .notes-page .phrase-en {font-size:clamp(18px,1.4vw,24px); font-weight:550}
+  body[data-view] .notes-page :is(.phrase-zh,.phrase-struct,.pattern-usage) {font-size:14px; line-height:1.6}
+  body[data-view] .notes-page .pattern-item {border-left:0; padding:20px; gap:5px}
+  body[data-view] .notes-page .pattern-title {font-size:18px}
+  body[data-view] .notes-page .ex-en {font-size:17px}
+  .phonetics-page {display:grid; grid-template-columns:clamp(270px,22vw,355px) minmax(0,1fr); gap:var(--gap); align-items:start}
+  body[data-view] .phonetics-page .phonetics-stage {
+    padding:22px; position:sticky; top:calc(65px + var(--top)); max-height:var(--frame); overflow:auto; scrollbar-width:thin;
+  }
+  .phonetics-page .ph-kicker,.mistakes-page .mistakes-kicker {display:none}
+  body[data-view] .phonetics-page .ph-title {font-size:clamp(20px,1.55vw,25px); margin-top:0}
+  .phonetics-page .ph-sub {line-height:1.65; margin:8px 0 16px}
+  .phonetics-page .ph-search {max-width:100%; background:#f6f8f4}
+  .phonetics-page .ph-search input {width:100%; min-width:0; font-size:14px}
+  .phonetics-page .ph-group-bar {display:grid; grid-template-columns:1fr; margin-top:16px; gap:5px}
+  body[data-view] .phonetics-page .ph-group-pill {height:45px; width:100%; text-align:left; justify-content:flex-start; border-radius:12px; font-size:15px; border-color:transparent}
+  .phonetics-page .ph-group-pill:not(.is-active):hover {background:var(--leaf)}
+  body[data-view] .phonetics-page .chart-grid {grid-template-columns:repeat(auto-fill,minmax(114px,1fr)); gap:10px}
+  body[data-view] .phonetics-page .chart-group-title {font-size:20px; color:var(--ink)}
+  body[data-view] .phonetics-page .chart-group-sub {color:var(--sage); font-size:14px}
+  body[data-view] .phonetics-page .chart-tile:not(.is-lit) {background:#f4f7ef; border-color:#e5ecdf}
+  body[data-view] .phonetics-page .chart-tile-ipa {font:650 22px/1.45 "Segoe UI",sans-serif}
+  body[data-view] .phonetics-page .chart-tile-hint {font-size:16px}
+  body[data-view] .mistakes-page {max-width:1350px; margin:auto}
+  body[data-view] .mistakes-page .mistakes-stage {background:#fcf6df; padding:24px 32px; margin:0 0 20px}
+  body[data-view] .mistakes-page .mistakes-title {font-size:28px}
+  .mistakes-content {display:grid; grid-template-columns:clamp(220px,19vw,290px) minmax(0,1fr); gap:var(--gap); align-items:start}
+  body[data-view] .mistakes-page .tab-bar {display:flex; flex-direction:column; gap:8px; width:100%; position:sticky; top:calc(65px + var(--top))}
+  body[data-view] .mistakes-page .tab-pill {flex:auto; height:52px; font-size:16px}
+  .mistakes-content .empty-box {text-align:center; padding:clamp(60px,14vh,160px) 25px}
+  .mistakes-content .empty-title {font-size:22px}
+  .mistakes-content .empty-desc {font-size:16px; margin:12px auto; max-width:30em}
+  body[data-view] .mistakes-page .mistake-row {padding:20px 24px}
+  .mistakes-page .mis-play-ico {width:42px; height:42px; border-radius:50%}
+  body[data-view] .mistakes-page :is(.mistake-en,.word-title) {font-size:clamp(20px,1.6vw,26px); font-weight:550}
+  .mistakes-page :is(.mis-go-link,.mis-done-btn,.tag) {font-size:14px}
+  body[data-view] .mistakes-page :is(.mistake-zh,.word-mean) {font-size:16px}
+
+  /* Family and reporting: personal progress alongside actions. */
+  body[data-view] .profile-page {max-width:1450px}
+  .profile-page .trail-family {
+    display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:0 clamp(20px,3.5vw,64px);
+    align-items:start; background:none; padding:0; --rule:var(--line); --paper:var(--sheet); --ivory:var(--sheet);
+  }
+  .trail-family .family-bar,.family-version {grid-column:1/-1}
+  .trail-family .family-bar {min-height:46px; margin-bottom:12px}
+  .family-bar strong {font-size:22px}
+  .trail-family .family-overview {background:var(--sheet); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:var(--lift)}
+  .family-overview .family-hero {margin:0; padding-left:6%; min-height:clamp(210px,31dvh,364px)}
+  .family-overview .family-hero img {inset:0 0 0 auto}
+  .family-overview .family-stats {padding:22px 0; font-size:15px}
+  .family-overview .family-stats b {font-size:32px}
+  .family-overview h2 {margin:16px 24px 8px}
+  .family-overview .family-shortcuts {box-shadow:none; border:none; padding:8px 12px 24px}
+  .family-overview .family-shortcuts .spot {width:clamp(48px,4.8vw,78px); height:auto}
+  .family-controls h2:first-child {margin-top:0}
+  .trail-family h2::before {display:none}
+  .trail-family h2 {font-size:19px}
+  .family-controls .trail-settings {box-shadow:var(--lift)}
+  .family-controls .trail-settings :is(a,button,summary):hover {background:#eef5ee}
+  .trail-family .family-controls .trail-settings>:is(button,a),.family-controls .offline-books summary {min-height:clamp(44px,6.2dvh,64px); padding:0 20px; font-size:16px}
+  .family-controls .trail-settings small {font-size:14px}
+  .family-controls .trail-settings>*+* {border-color:#e7ece4}
+  body[data-view] .report-page {max-width:1550px; margin:auto}
+  body[data-view] .report-page .report-stage {padding:0; border:none; background:none; margin:0 0 18px}
+  .report-page .report-kicker {display:none}
+  body[data-view] .report-page .report-content {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gap)}
+  .report-content>* {grid-column:1/-1; min-width:0}
+  body[data-view] .report-page .kpi-sheet {margin:0; border-radius:19px}
+  body[data-view] .report-page .kpi-cell {padding:18px 26px}
+  body[data-view] .report-page .kpi-num {font:750 clamp(26px,2vw,36px)/1.25 var(--story)}
+  .report-content .trail-recommend {margin:14px 0 0; padding:0; background:none; gap:12px}
+  .report-content .trail-recommend>button {padding:12px 20px; background:var(--sheet); border:1px solid var(--line); font-size:15px}
+  .report-content .trail-recommend>button:first-child {flex:none; background:var(--pine); color:white}
+  .report-content .section-head:has(+.ebbinghaus-stat) {grid-area:3/1}
+  .report-content .section-head:has(+.chart-card) {grid-area:3/2}
+  .report-content .ebbinghaus-stat {grid-area:4/1; display:grid; align-items:center}
+  .report-content .chart-card {grid-area:4/2; display:grid; align-items:center}
+  body[data-view] .report-page .bar-wrap {height:72px}
+  body[data-view] .report-page .us-title {font-size:18px}
+  .unit-stat-row:hover {background:#f3f7ee}
+  .report-page .bar-chart {min-width:0; overflow-x:auto}
+  /* Keep the pet room visible while choosing a companion. */
+  .is-pet-space .pet-world .hud-top {padding:22px 32px}
+  .is-pet-space .hud-right-dock {right:30px; gap:14px}
+  .pet-world .dock-btn {min-width:68px; min-height:66px; border-radius:20px}
+  .pet-world .dock-lbl {font-size:14px}
+  .pet-world .hud-bottom {padding-bottom:26px}
+  .pet-world .egg-incubate-bar {max-width:510px; padding:18px 24px}
+  .is-pet-space .drawer-mask:has(.d-species-list) {justify-content:center; align-items:center}
+  .is-pet-space .side-drawer:has(.d-species-list) {width:min(1040px,91vw); max-height:88dvh; height:auto; border-radius:26px; background:var(--sheet); animation:none}
+  .is-pet-space .d-species-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+  .is-pet-space .d-species-list .d-sp-card {padding:20px; background:#fffaec; border-color:#e7dbb6}
+  .is-pet-space .d-species-list .d-sp-card:is(:hover,.is-active) {background:var(--leaf); border-color:#79b693}
+  .d-sp-card .d-sp-top {flex-wrap:wrap; gap:8px}
+  .is-pet-space .drawer-sub {line-height:1.65}
+}
+@media screen and (min-width:900px) and (max-width:1199px) {
+  .head-inner nav a {padding-inline:9px; gap:5px}
+  .head-inner nav svg {width:16px; height:16px}
+  .head-inner .brand img.brand-symbol {width:112px}
+  .head-inner .edition-link {padding:6px 10px}
+  body[data-view] .words-page :is(.mini-tool-btn,.word-study-entry,.dictation-entry-btn,.dictation-entry) {padding-inline:8px; font-size:13px}
+  body[data-view] .words-page .card-audio-strip {gap:4px}
+  body[data-view] .words-page :is(.audio-pill,.audio-chip) {padding-inline:6px; font-size:13px}
+  body[data-view] .words-page .word-card.has-art {grid-template-columns:40% minmax(0,1fr); column-gap:14px}
+  .trail-reader .reader-content {grid-template-columns:minmax(0,1fr) minmax(336px,1.15fr); padding:15px}
+  .trail-reader .reader-nav {gap:8px}
+  .trail-reader .reader-play {gap:5px}
+  .trail-reader .reader-play .pair-btn {padding:0 8px}
+  body[data-view] .notes-page :is(.phrase-card,.patterns-sheet) {grid-template-columns:1fr}
+  .unit-sidebar .sb-unit-list .sb-unit-sub {display:none}
+  .unit-sidebar .sb-unit-list .sb-unit-btn {grid-template-columns:44px minmax(0,1fr); padding:12px 6px}
+  .is-pet-space .d-species-list .d-sp-card {padding:12px}
+  .trail-home .book-top {padding-inline:5%}
+  .shelf-title strong {font-size:18px}
+}
+@media screen and (min-width:900px) and (max-height:810px) {
+  body[data-view] {--top:13px}
+  .trail-home .book-top {padding-top:6px}
+  .trail-home .trail-intro {padding-block:14px 20px}
+  .trail-intro .trail-byline {margin-block:6px 12px}
+  .trail-home .trail-tools {padding-block:10px 15px; row-gap:4px}
+  .trail-home .trail-actions {margin-top:12px}
+  .trail-reader .reader-content {min-height:clamp(348px,52dvh,410px); padding-block:16px}
+  .trail-reader .reader-body {gap:11px}
+  .transcript-lines {max-height:clamp(112px,calc(var(--frame) - 52dvh - 142px),210px)}
+  body[data-view] .words-page .word-card.has-art .word-art-img {max-height:calc(var(--frame) - 166px)}
+  body[data-view] .words-page .word-detail {gap:8px}
+  body[data-view] .words-page .word-main:not(.long-word) {font-size:30px}
+  .family-overview .family-stats {padding:14px 0}
+  .family-version {padding-block:10px}
+  .dictation-page .dict-stage {padding-block:12px}
+  .dictation-page.is-sentence-mode .dict-stage .dict-asking:has(.dict-typing-line) {padding-block:18px; row-gap:10px}
+}
+@media screen and (min-width:900px) and (max-width:1060px) {
+  .trail-intro .sentence-path {--per-row:9}
+}
+@media screen and (min-width:900px) and (max-width:1000px) {
+  .head-inner nav a svg {display:none}
+}
+@media screen and (max-width:899px) {
+  .head-inner nav a {padding:8px 10px}
+  .book-top .chapter-select {font-size:14px}
+  .trail-home .book-top {justify-content:space-between; padding:12px 4%; gap:8px}
+  .trail-tools .shelf-title span {font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .shelf-links a .spot,.family-shortcuts .spot {transition:none}
+}

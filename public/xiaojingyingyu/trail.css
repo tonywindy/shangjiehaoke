@@ -241,9 +241,6 @@ body:not(.mobile) .guess-play {min-height:min(500px,70dvh)}
  .family-hero {margin-inline:-12px}
  .trail-family .trail-settings>button,.trail-family .trail-settings>a,.trail-family .trail-settings summary {gap:8px;padding:0 11px;font-size:14px}
 }
-body:not(.mobile) .trail-family {border-radius:25px;padding:0 30px 4px;box-shadow:0 5px 22px #2742280d}
-body:not(.mobile) .family-hero {margin-inline:-30px;padding-left:7%;min-height:236px}
-body:not(.mobile) .family-bar {min-height:64px}
 body:not(.mobile) .family-hero img {object-position:50% 48%}
 body:not(.mobile) .family-shortcuts .spot {width:54px;height:54px}
 body:not(.mobile) .family-stats {padding-top:22px}
@@ -253,4 +250,3 @@ body:not(.mobile) .family-grade {margin:9px 0 15px;font-size:18px}
 body:not(.mobile) .family-hero .family-switch {min-height:42px;font-size:16px}
 body:not(.mobile) .family-bar button {font-size:16px}
 body:not(.mobile) .trail-family h2 {font-size:20px}
-body:not(.mobile) .trail-family .trail-settings>:is(a,button),body:not(.mobile) .trail-family .trail-settings summary {min-height:56px;font-size:16px}
