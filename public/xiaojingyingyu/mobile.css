@@ -248,7 +248,6 @@
  .mobile .words-page .word-head-panel { padding:2px 6px; }
  .mobile .words-page .phonics-block { padding:3px; }
  .mobile .words-page .example-box { padding:4px 5px;position:relative; }
- .mobile .words-page .example-play-btn { display:none; }
  .mobile .words-page .example-en::before { content:"▶ ";color:var(--brand-pine);font-size:10px; }
  .mobile .words-page .example-body { gap:2px; }
  .mobile .words-page .example-zh { font-size:12px; }

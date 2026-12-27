@@ -1,8 +1,8 @@
 // Generated per static release. Keep the shell and book art available offline.
 const scope = self.registration.scope
 const prefix = 'maiya-shell:' + scope + ':'
-const cacheName = prefix + 'my5usfi4'
-const script = scope + 'app.js?v=my5usfi4'
+const cacheName = prefix + 'my5xftdn'
+const script = scope + 'app.js?v=my5xftdn'
 const pages = [scope, scope + 'mobile/']
 const art = ['3a','3b','4a','4b','5a','6a','6b','trail','desk','spots'].map(file => 'trail-art/' + file + '.webp')
 const resources = [...art, 'trail-art/fox.png', 'images/trail/logo.svg', 'images/trail/owlet.webp', 'fonts/fredoka-latin.woff2',
@@ -14,11 +14,11 @@ async function installShell() {
   // Keep the previous worker active unless the entire new release matches.
   const responses = await Promise.all(pages.map(url => fetch(url, {cache:'no-cache'})))
   for (const response of responses) {
-    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my5usfi4"')) {
+    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my5xftdn"')) {
       throw new Error('Incomplete app release')
     }
   }
-  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-+uxggctGhAUce70RkEW2LvN/0W9+6F1NzenxZB2706A='}))
+  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-BP9vkAJylR7AaD3T/Alg2G7KcBZhcWcztiU1FMOjA3M='}))
   await Promise.all(pages.map((url, i) => cache.put(url, responses[i])))
   await cache.addAll(resources.map(url => new Request(url, {cache:'no-cache'})))
   await self.skipWaiting()
