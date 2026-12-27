@@ -25,7 +25,10 @@ async function waitForWorker(url, process, output) {
   throw new Error(`本地授权服务启动超时：\n${output()}`);
 }
 
-test('授权码注册、续期、停用授权码和停用账号形成完整闭环', { timeout: 30_000 }, async () => {
+test('授权码注册、续期、停用授权码和停用账号形成完整闭环', { timeout: 60_000 }, () => lifecycle(false));
+test('仅邀请模式下核对邀请期限、撤销、并发激活、权限和停用', { timeout: 60_000 }, () => lifecycle(true));
+
+async function lifecycle(inviteOnly) {
   const persistDirectory = await mkdtemp(resolve(tmpdir(), 'sjhk-workspace-auth-test-'));
   const port = 18788 + Math.floor(Math.random() * 500);
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -42,7 +45,8 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     const adminHash = await hashPassword(initialAdminPassword);
     const variables = {
       WORKSPACE_ADMIN_USERNAME: 'workspaceadmin',
-      WORKSPACE_PERSONAL_MODE: 'false',
+      WORKSPACE_PERSONAL_MODE: String(inviteOnly),
+      WORKSPACE_INVITE_ONLY: String(inviteOnly),
       WORKSPACE_ADMIN_PASSWORD_HASH: adminHash,
       WORKSPACE_SESSION_SECRET: 'test-session-secret-2026',
       WORKSPACE_LICENSE_PEPPER: 'test-license-pepper-2026',
@@ -86,6 +90,57 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
       body: { currentPassword: initialAdminPassword, newPassword: changedAdminPassword },
     });
     assert.equal(result.response.status, 200);
+
+    if (inviteOnly) {
+      assert.equal((await request('/mode')).payload.inviteOnly, true);
+      const generate = async () => {
+        const issued = await request('/admin/licenses', {
+          method: 'POST', cookie: adminCookie, body: {count: 3, plan: 'yearly', redeemBeforeDays: 0},
+        });
+        assert.equal(issued.response.status, 201);
+        assert.equal(issued.payload.codes.length, 1);
+        const [invitation] = issued.payload.codes;
+        assert.equal(invitation.durationDays, 0);
+        assert.ok(Math.abs(Date.parse(invitation.redeemBefore) - Date.now() - 7 * 86400000) < 10000);
+        return invitation;
+      };
+      const join = (licenseCode, username) => request('/auth/register', {
+        method: 'POST', body: {licenseCode, username, role:'admin', password:'Invited2026', acceptedTerms:true, termsVersion:'2026-12-27'},
+      });
+      const revoke = id => request('/admin/licenses/'+id+'/revoke', {method:'POST', cookie:adminCookie, body:{}});
+      assert.equal((await join('', 'noinvitation')).response.status,400);
+      const unused = await generate();
+      assert.equal((await join(unused.code.replace('SJIV','SJHK'), 'oldcode')).response.status,400);
+      assert.equal((await revoke(unused.id)).response.status,200);
+      assert.equal((await join(unused.code,'revoked')).response.status,400);
+      const expired = await generate();
+      const backdate = spawnSync(process.execPath, [wrangler,'d1','execute','AUTH_DB','--local','--persist-to',persistDirectory,
+        '--command', "UPDATE license_codes SET redeem_before='2001-01-01' WHERE id='"+expired.id+"'"],
+      {cwd:workerDirectory,encoding:'utf8'});
+      assert.equal(backdate.status,0,backdate.stderr);
+      assert.equal((await join(expired.code,'expired')).payload.code,'LICENSE_EXPIRED');
+      const fresh = await generate();
+      const both = await Promise.all([join(fresh.code,'teacherone'),join(fresh.code,'teachertwo')]);
+      assert.equal(both.filter(r=>r.response.status===201).length,1);
+      const teacher = both.find(r=>r.response.status===201);
+      assert.equal(teacher.payload.user.role,'user');
+      assert.equal(teacher.payload.authorized,true);
+      assert.equal(teacher.payload.expiresAt,null);
+      assert.equal((await revoke(fresh.id)).response.status,409);
+      assert.equal((await join(fresh.code,'repeat')).response.status,400);
+      assert.equal((await request('/admin/users',{cookie:teacher.cookie})).response.status,403);
+      assert.equal((await request('/admin/licenses',{method:'POST',cookie:teacher.cookie,body:{}})).response.status,403);
+      const setStatus=status=>request('/admin/users/'+teacher.payload.user.id+'/status',{method:'POST',cookie:adminCookie,body:{status}});
+      assert.equal((await setStatus('disabled')).response.status,200);
+      assert.equal((await request('/auth/session',{cookie:teacher.cookie})).payload.authenticated,false);
+      assert.equal((await setStatus('active')).response.status,200);
+      assert.equal((await request('/auth/login',{method:'POST',body:{username:teacher.payload.user.username,password:'Invited2026'}})).payload.authorized,true);
+      if (process.env.WORKSPACE_INVITE_BROWSER === '1') {
+        const { checkInvitation } = await import('./invite.browser.mjs');
+        await checkInvitation(baseUrl, variables.WORKSPACE_ADMIN_USERNAME, changedAdminPassword);
+      }
+      return;
+    }
 
     result = await request('/admin/ai/organize', {
       method: 'POST', cookie: adminCookie,
@@ -256,4 +311,4 @@ test('授权码注册、续期、停用授权码和停用账号形成完整闭�
     }
     await rm(persistDirectory, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
   }
-});
+}

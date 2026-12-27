@@ -511,7 +511,8 @@
   var ready = startSession()
     .then(function (result) {
       applyAuthorizationState(result);
-      if (mode === 'authorized') return migrateLegacyDatabase(result.session.user.id);
+      // An invited teacher must never claim an unassigned pre-account database.
+      if (mode === 'authorized' && result.session.user.role === 'admin') return migrateLegacyDatabase(result.session.user.id);
       if (mode === 'experience') return seedExperience(false);
       return undefined;
     })

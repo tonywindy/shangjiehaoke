@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f3ea">
   <meta name="robots" content="noindex,nofollow">
-  <title>账号与授权 · 上节好课教师工作台</title>
+  <title>教师登录 · 上节好课</title>
   <link rel="stylesheet" href="./auth.css">
 </head>
 <body>
@@ -16,19 +16,15 @@
         <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M36 7S13 5 8.5 20C5 32 15 38 15 38s2.2-14.2 10.6-21C18.2 24 16 36 16 36s17.6 1.1 20-15.5C36.7 15.3 36 7 36 7Z" fill="currentColor"/><path d="M15 38s1.8-14.5 10.7-21.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span class="brand-copy"><strong>上节好课</strong><small>教师工作台</small></span>
       </a>
-      <div class="header-links"><a href="./index.html#plans">版本说明</a><a href="./class.html">进入工作台</a></div>
+      <div class="header-links"><a href="./class.html?experience=1">体验虚拟班</a><a href="./class.html">进入工作台</a></div>
     </div>
   </header>
 
   <main class="auth-page">
     <section class="auth-intro">
-      <p class="auth-kicker">账号与授权</p>
-      <h1>一枚授权码，<br>开始管理自己的班级。</h1>
-      <p>先从公众号获取授权码，再完成账号注册。教学数据优先保存在本机；开启端到端加密同步后，服务器只保存无法直接阅读的密文。</p>
-      <div class="official-account-card">
-        <img src="../images/erweima.png" alt="上节好课公众号二维码">
-        <div><strong>从公众号获取授权</strong><p>微信扫码进入公众号，查看教师工作台授权说明。</p></div>
-      </div>
+      <p class="auth-kicker">上节好课 · 教师账号</p>
+      <h1>登录你的<br>教师工作台</h1>
+      <p>公共课件可直接使用。登录后管理自己的班级和教学记录，在手机与电脑间同步。</p>
       <div class="privacy-card">
         <span class="privacy-icon">✓</span>
         <div><strong>可选端到端加密云同步</strong><p>新设备或主动退出后需输入数据恢复码。请将它和用于重设登录密码的账号找回码分别保存。</p></div>
@@ -38,10 +34,10 @@
     <section class="auth-card" aria-live="polite">
       <p class="form-alert" id="authAlert" hidden></p>
       <div id="signedOutView">
-        <div class="auth-card-head"><h2>欢迎使用教师工作台</h2><p>已有账号直接登录，首次使用请凭授权码注册。</p></div>
+        <div class="auth-card-head"><h2>欢迎使用教师工作台</h2><p>已有账号直接登录。首次加入请使用总管理员发来的邀请。</p></div>
         <div class="auth-tabs" role="tablist">
           <button class="auth-tab active" type="button" data-tab="login">账号登录</button>
-          <button class="auth-tab" type="button" data-tab="register">授权码注册</button>
+          <button class="auth-tab" type="button" data-tab="register">受邀加入</button>
         </div>
         <form class="auth-form" id="loginForm">
           <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required placeholder="请输入用户名"></label>
@@ -63,10 +59,10 @@
           <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required placeholder="3至24位中文、字母或数字"><small>建议使用容易记住、但不包含学生信息的名称。</small></label>
           <label class="field"><span>设置密码</span><input name="password" type="password" autocomplete="new-password" maxlength="72" required placeholder="至少8位，包含字母和数字"></label>
           <label class="field"><span>确认密码</span><input name="confirmPassword" type="password" autocomplete="new-password" maxlength="72" required placeholder="再次输入密码"></label>
-          <label class="field"><span>授权码</span><input class="license-input" name="licenseCode" autocomplete="off" maxlength="29" required placeholder="SJHK-XXXX-XXXX-XXXX-XXXX"></label>
+          <label class="field"><span>邀请码</span><input class="license-input" name="licenseCode" autocomplete="off" maxlength="29" required placeholder="SJIV-XXXX-XXXX-XXXX-XXXX"></label>
           <label class="agreement-field"><input name="agreement" type="checkbox" required><span>我已阅读并同意<a href="./terms.html" target="_blank" rel="noopener">《使用协议与隐私说明》</a>，理解账号密码负责登录，恢复码负责解密云端教学数据。</span></label>
-          <button class="button button-primary" type="submit">验证授权码并注册</button>
-          <p class="auth-footnote">每枚授权码仅能注册一次。没有授权码时，请先从公众号获取。</p>
+          <button class="button button-primary" type="submit">激活教师账号</button>
+          <p class="auth-footnote">一份邀请限一人使用，有效期 7 天。激活后账号长期有效。</p>
         </form>
       </div>
 
@@ -86,7 +82,7 @@
         </div>
         <div class="account-actions">
           <a class="button button-primary" id="enterWorkspace" href="./class.html">进入教师工作台</a>
-          <a class="button button-secondary" id="adminEntry" href="./admin.html" hidden>授权管理后台</a>
+          <a class="button button-secondary" id="adminEntry" href="./admin.html" hidden>邀请教师与管理账号</a>
           <button class="button button-secondary" id="logoutButton" type="button">退出账号</button>
         </div>
         <details class="account-tool" id="renewalSection">

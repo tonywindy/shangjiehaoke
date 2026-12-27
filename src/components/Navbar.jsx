@@ -94,6 +94,9 @@ const Navbar = ({ currentPage = 'home' }) => {
             )
           ))}
 
+          <a className="nav-link" href={withBasePath('/teacher-workspace/account.html')} onClick={closeMenu}>
+            教师登录
+          </a>
           <div className="feedback-container">
             <button
               type="button"

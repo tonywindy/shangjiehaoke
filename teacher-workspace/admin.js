@@ -17,9 +17,9 @@ function formatDate(value, fallback = '—') {
   return new Date(value).toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-const statusLabels = { available: '待使用', redeemed: '已兑换', revoked: '已停用', expired: '已过期', active: '正常', disabled: '已停用' };
-const planLabels = { authorized: '旧版授权', yearly: '一年会员', permanent: '长期会员', admin: '管理员' };
-const eventLabels = { 'license.created': '生成了授权码', 'license.redeemed': '授权码已被兑换', 'license.revoked': '停用了授权码', 'user.registered': '新账号完成注册', 'user.logged_in': '账号登录', 'user.logged_out': '账号退出', 'user.profile_updated': '更新了个人信息', 'user.active': '恢复了账号', 'user.disabled': '停用了账号', 'session.created': '创建了登录会话' };
+const statusLabels = { available: '待激活', redeemed: '已激活', revoked: '已撤销', expired: '已过期', active: '正常', disabled: '已停用' };
+const planLabels = { authorized: '旧版授权', yearly: '一年会员', permanent: '长期教师', admin: '管理员' };
+const eventLabels = { 'license.created': '生成了教师邀请', 'license.redeemed': '教师已激活', 'license.revoked': '撤销了邀请', 'user.registered': '新账号完成注册', 'user.logged_in': '账号登录', 'user.logged_out': '账号退出', 'user.profile_updated': '更新了个人信息', 'user.active': '恢复了账号', 'user.disabled': '停用了账号', 'session.created': '创建了登录会话' };
 
 function statusPill(status) { return `<span class="status-pill ${status}">${statusLabels[status] || status || '—'}</span>`; }
 
@@ -29,7 +29,7 @@ async function loadOverview() {
   document.getElementById('statActiveUsers').textContent = data.stats.activeUsers;
   document.getElementById('statAvailable').textContent = data.stats.availableLicenses;
   document.getElementById('statRedeemed').textContent = data.stats.redeemedLicenses;
-  document.getElementById('eventList').innerHTML = data.events.length ? data.events.map((event) => `<li><i></i><div><strong>${eventLabels[event.event_type] || event.event_type}</strong><span>${event.actor_username || '系统'} · ${formatDate(event.created_at)}</span></div></li>`).join('') : '<li><i></i><div><strong>还没有操作记录</strong><span>生成第一枚授权码后会显示在这里。</span></div></li>';
+  document.getElementById('eventList').innerHTML = data.events.length ? data.events.map((event) => `<li><i></i><div><strong>${eventLabels[event.event_type] || event.event_type}</strong><span>${event.actor_username || '系统'} · ${formatDate(event.created_at)}</span></div></li>`).join('') : '<li><i></i><div><strong>还没有操作记录</strong><span>生成首份邀请后会显示在这里。</span></div></li>';
 }
 
 async function loadLicenses() {
@@ -37,8 +37,8 @@ async function loadLicenses() {
   const data = await api(`/admin/licenses?status=${encodeURIComponent(status)}`);
   document.getElementById('licenseRows').innerHTML = data.licenses.length ? data.licenses.map((license) => `<tr>
     <td><strong>${license.prefix}••••</strong></td><td>${planLabels[license.plan] || license.plan}</td><td>${statusPill(license.status)}</td>
-    <td>${license.redeemerUsername || '—'}</td><td>${formatDate(license.createdAt)}</td><td>${formatDate(license.redeemBefore, '不限期')}</td><td>${license.status === 'redeemed' ? formatDate(license.expiresAt, '长期有效') : '兑换后起算'}</td>
-    <td>${['available', 'redeemed'].includes(license.status) ? `<button class="table-action danger" data-revoke="${license.id}">停用</button>` : '—'}</td></tr>`).join('') : '<tr><td colspan="8" class="empty-state">当前没有授权码记录</td></tr>';
+    <td>${license.redeemerUsername || '—'}</td><td>${formatDate(license.createdAt)}</td><td>${formatDate(license.redeemBefore, '不限期')}</td><td>${license.status === 'redeemed' ? formatDate(license.expiresAt, '长期有效') : '—'}</td>
+    <td>${license.status === 'available' && license.prefix.startsWith('SJIV-') ? `<button class="table-action danger" data-revoke="${license.id}">撤销</button>` : '—'}</td></tr>`).join('') : '<tr><td colspan="8" class="empty-state">暂无邀请记录</td></tr>';
 }
 
 function renderUsers() {
@@ -74,29 +74,43 @@ document.getElementById('adminLoginForm').addEventListener('submit', async (even
 document.querySelectorAll('.admin-nav button').forEach((button) => button.addEventListener('click', async () => {
   document.querySelectorAll('.admin-nav button').forEach((item) => item.classList.toggle('active', item === button));
   document.querySelectorAll('.admin-panel').forEach((panel) => { panel.hidden = panel.id !== `panel-${button.dataset.panel}`; });
-  const labels = { overview: ['授权总览', '查看授权使用和账号情况。'], licenses: ['授权码管理', '查看、筛选和停用已经生成的授权码。'], users: ['账号管理', '查看注册账号并控制使用状态。'] };
+  document.getElementById('generatedCodes').textContent = '';
+  document.getElementById('codeResult').hidden = true;
+  const labels = { overview: ['教师邀请', '邀请同事使用独立的教师工作台。'], licenses: ['邀请记录', '可撤销未激活的邀请。已激活的教师请到账号页管理。'], users: ['账号管理', '查看注册账号并控制使用状态。'] };
   [document.getElementById('panelTitle').textContent, document.getElementById('panelSubtitle').textContent] = labels[button.dataset.panel];
   try { if (button.dataset.panel === 'licenses') await loadLicenses(); if (button.dataset.panel === 'users') await loadUsers(); if (button.dataset.panel === 'overview') await loadOverview(); } catch (error) { notify(error.message); }
 }));
 
 document.getElementById('generateForm').addEventListener('submit', async (event) => {
-  event.preventDefault(); const form = event.currentTarget; const button = form.querySelector('button[type="submit"]'); button.disabled = true; button.textContent = '正在生成…';
-  try { const values = Object.fromEntries(new FormData(form)); const result = await api('/admin/licenses', { method: 'POST', body: JSON.stringify(values) }); const codes = result.codes.map((item) => item.code).join('\n'); document.getElementById('generatedCodes').textContent = codes; document.getElementById('codeResult').hidden = false; notify(result.message); await loadOverview(); }
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = '正在生成…';
+  document.getElementById('codeResult').hidden = true;
+  try {
+    const result = await api('/admin/licenses', { method: 'POST', body: '{}' });
+    const link = new URL('./account.html', location.href);
+    link.hash = new URLSearchParams({invite: result.codes[0].code}).toString();
+    document.getElementById('generatedCodes').textContent = link.href;
+    document.getElementById('codeResult').hidden = false;
+    notify(result.message);
+    await loadOverview();
+  }
   catch (error) { notify(error.message); }
-  finally { button.disabled = false; button.textContent = '生成授权码'; }
+  finally { button.disabled = false; button.textContent = '生成邀请链接'; }
 });
 
 document.getElementById('copyCodes').addEventListener('click', async () => {
   const text = document.getElementById('generatedCodes').textContent;
   try {
     await navigator.clipboard.writeText(text);
-    notify('授权码已复制。');
+    notify('邀请链接已复制。');
   } catch {
     const range = document.createRange();
     range.selectNodeContents(document.getElementById('generatedCodes'));
     const selection = window.getSelection();
     selection.removeAllRanges(); selection.addRange(range);
-    notify('浏览器未允许自动复制，已选中授权码，请手动复制。');
+    notify('浏览器未允许自动复制，已选中链接，请手动复制。');
   }
 });
 document.getElementById('licenseStatus').addEventListener('change', () => loadLicenses().catch((error) => notify(error.message)));
@@ -106,7 +120,7 @@ document.getElementById('userSearch').addEventListener('input', renderUsers);
 
 document.getElementById('licenseRows').addEventListener('click', async (event) => {
   const button = event.target.closest('[data-revoke]'); if (!button) return;
-  if (!confirm('确定停用这枚授权码吗？如果已经被兑换，对应账号会立即退出登录；若账号还有其他有效授权，重新登录后仍可继续使用。需要完全停止使用时，请到“账号”中停用账号。')) return;
+  if (!confirm('撤销后，这份邀请将无法用于激活账号。确认撤销？')) return;
   try { const result = await api(`/admin/licenses/${button.dataset.revoke}/revoke`, { method: 'POST', body: '{}' }); notify(result.message); await Promise.all([loadLicenses(), loadOverview()]); } catch (error) { notify(error.message); }
 });
 

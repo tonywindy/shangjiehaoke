@@ -12,6 +12,9 @@ const signedInView = document.getElementById('signedInView');
 const alertBox = document.getElementById('authAlert');
 const loginForm = document.getElementById('loginForm');
 const registerForm = document.getElementById('registerForm');
+const invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
+if (invitation) history.replaceState(null, '', location.pathname);
+let inviteOnly = false;
 
 function showAlert(message, type = 'error') {
   alertBox.textContent = message;
@@ -52,12 +55,12 @@ function showAccount(session) {
     : session.authorized ? '已授权' : '授权已失效';
   status.classList.toggle('authorized', session.authorized);
   document.getElementById('accountExpiry').textContent = session.expiresAt ? new Date(session.expiresAt).toLocaleDateString('zh-CN') : '长期有效';
-  document.getElementById('adminEntry').hidden = session.personal || session.user.role !== 'admin';
-  if (session.personal) {
-    document.getElementById('accountRole').textContent = '个人账号';
+  document.getElementById('adminEntry').hidden = session.user.role !== 'admin' || !session.authorized;
+  if (session.personal || session.inviteOnly) {
+    document.getElementById('accountRole').textContent = session.user.role === 'admin' ? '总管理员' : '教师';
     document.getElementById('accountExpiry').parentElement.hidden = true;
   }
-  document.getElementById('renewalSection').hidden = session.user.role === 'admin';
+  document.getElementById('renewalSection').hidden = session.inviteOnly || session.user.role === 'admin';
   document.getElementById('passwordSection').hidden = false;
   const passwordNotice = document.getElementById('passwordNotice');
   passwordNotice.hidden = !session.user.mustChangePassword;
@@ -100,7 +103,7 @@ registerForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const values = Object.fromEntries(new FormData(registerForm));
   if (values.password !== values.confirmPassword) return showAlert('两次输入的密码不一致。');
-  setSubmitting(registerForm, true, '正在验证授权码…');
+  setSubmitting(registerForm, true, '正在验证邀请…');
   try {
     const session = await api('/auth/register', {
       method: 'POST',
@@ -109,9 +112,12 @@ registerForm.addEventListener('submit', async (event) => {
         password: values.password,
         licenseCode: values.licenseCode,
         acceptedTerms: values.agreement === 'on',
-        termsVersion: '2026-08-27',
+        termsVersion: inviteOnly ? '2026-12-27' : '2026-08-27',
       }),
     });
+    registerForm.reset();
+    window.WorkspaceDevice.forget();
+    await window.WorkspaceDevice.observe(session);
     showAccount(session);
     showAlert(session.message || '注册成功，正在进入工作台…', 'success');
     setTimeout(() => { location.href = './class.html'; }, 650);
@@ -255,11 +261,15 @@ document.getElementById('passwordForm').addEventListener('submit', async (event)
 });
 
 async function initialize() {
-  const mode = await api('/mode').catch(() => ({}));
-  if (mode.personal) {
+  const mode = await api('/mode').catch(() => ({personal:true}));
+  inviteOnly = mode.inviteOnly === true;
+  if (inviteOnly) {
+    if (invitation) {
+      registerForm.elements.licenseCode.value = invitation;
+      setTab('register');
+    } else if (new URLSearchParams(location.search).get('tab') === 'register') setTab('register');
+  } else if (mode.personal) {
     document.querySelector('.auth-tabs').remove();
-    document.querySelector('.official-account-card').remove();
-    document.querySelector('.header-links a').remove();
     document.querySelector('.auth-intro h1').textContent = '个人教学工作台';
     document.querySelector('.auth-intro h1 + p').textContent = '用已有账号登录，在电脑与手机之间同步课堂记录。';
     document.querySelector('.auth-card-head p').textContent = '请使用你的个人账号登录。';
@@ -272,6 +282,7 @@ async function initialize() {
     if (session.authenticated) {
       await window.WorkspaceDevice.observe(session);
       showAccount(session);
+      if (invitation) showAlert('当前浏览器已有登录账号。请在未登录的浏览器中重新打开原邀请链接，邀请尚未使用。');
       const locked = await requireUnlock(session);
       if (!locked && session.authorized && new URLSearchParams(location.search).has('unlock')) {
         location.replace('./class.html');

@@ -25,6 +25,7 @@ export type WorkspaceAuthEnv = {
   MIMO_API_KEY?: string;
   WORKSPACE_ADMIN_USERNAME?: string;
   WORKSPACE_PERSONAL_MODE?: string;
+  WORKSPACE_INVITE_ONLY?: string;
   WORKSPACE_ADMIN_PASSWORD_HASH?: string;
   WORKSPACE_SESSION_SECRET?: string;
   WORKSPACE_LICENSE_PEPPER?: string;
@@ -247,10 +248,15 @@ function formatLicenseCode(value: string): string {
   return normalizeLicenseCode(value).match(/.{1,4}/g)?.join('-') || '';
 }
 
-function createLicenseCode(): string {
+function inviteOnly(env: WorkspaceAuthEnv): boolean {
+  return env.WORKSPACE_INVITE_ONLY === 'true';
+}
+
+function createLicenseCode(invitation: boolean): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const random = crypto.getRandomValues(new Uint8Array(16));
-  let value = 'SJHK';
+  // Separate namespace so an old, unused membership code cannot open an account.
+  let value = invitation ? 'SJIV' : 'SJHK';
   for (const byte of random) value += alphabet[byte % alphabet.length];
   return formatLicenseCode(value);
 }
@@ -423,6 +429,7 @@ async function sessionPayload(env: WorkspaceAuthEnv, user: SessionUser | UserRow
     ok: true,
     authenticated: true,
     personal: env.WORKSPACE_PERSONAL_MODE === 'true' && user.role === 'admin',
+    inviteOnly: inviteOnly(env),
     device: 'session_id' in user ? deviceState(user) : undefined,
     ...(await authorization(env, user)),
     user: publicUser(user),
@@ -489,7 +496,8 @@ function isResponse(value: SessionUser | Response): value is Response {
 }
 
 async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<Response> {
-  if (env.WORKSPACE_PERSONAL_MODE === 'true') return failure(request, 403, '个人工作台已关闭公开注册。', 'PERSONAL_MODE');
+  const invitation = inviteOnly(env);
+  if (!invitation && env.WORKSPACE_PERSONAL_MODE === 'true') return failure(request, 403, '个人工作台已关闭公开注册。', 'PERSONAL_MODE');
   if (!(await checkRateLimit(request, env, 'register', 8, 15 * 60_000))) {
     return failure(request, 429, '注册尝试过于频繁，请15分钟后再试。', 'RATE_LIMITED');
   }
@@ -509,23 +517,24 @@ async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<
   if (!validPassword(password)) {
     return failure(request, 400, '密码至少8位，并同时包含文字或字母和数字。', 'INVALID_PASSWORD');
   }
-  if (code.length !== 20 || !code.startsWith('SJHK')) {
-    return failure(request, 400, '请输入完整授权码。', 'INVALID_LICENSE');
+  if (code.length !== 20 || !code.startsWith(invitation ? 'SJIV' : 'SJHK')) {
+    return failure(request, 400, invitation ? '请使用管理员发来的完整邀请链接或邀请码。' : '请输入完整授权码。', 'INVALID_LICENSE');
   }
-  if (input.acceptedTerms !== true || input.termsVersion !== '2026-08-27') {
+  const termsVersion = invitation ? '2026-12-27' : '2026-08-27';
+  if (input.acceptedTerms !== true || input.termsVersion !== termsVersion) {
     return failure(request, 400, '请先阅读并同意使用协议与隐私说明。', 'TERMS_REQUIRED');
   }
   const codeHash = await licenseHash(code, env);
   const timestamp = nowIso();
   const license = await env.AUTH_DB.prepare('SELECT * FROM license_codes WHERE code_hash = ?')
     .bind(codeHash).first<LicenseRow>();
-  if (!license || license.status !== 'available') {
-    return failure(request, 400, '授权码无效、已使用或已停用。', 'INVALID_LICENSE');
+  if (!license || license.status !== 'available' || (invitation && (!license.redeem_before || license.plan !== 'permanent'))) {
+    return failure(request, 400, '邀请码无效、已使用或已撤销。', 'INVALID_LICENSE');
   }
   if (license.redeem_before && license.redeem_before <= timestamp) {
     await env.AUTH_DB.prepare("UPDATE license_codes SET status = 'expired' WHERE id = ? AND status = 'available'")
       .bind(license.id).run();
-    return failure(request, 400, '该授权码已经超过注册期限。', 'LICENSE_EXPIRED');
+    return failure(request, 400, '邀请已过期，请联系管理员重新邀请。', 'LICENSE_EXPIRED');
   }
   const existing = await env.AUTH_DB.prepare('SELECT id FROM users WHERE username = ?').bind(username).first();
   if (existing) return failure(request, 409, '这个用户名已被使用。', 'USERNAME_TAKEN');
@@ -542,16 +551,16 @@ async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<
         SET status = 'redeemed', redeemed_by = ?, redeemed_at = ?, expires_at = ?
         WHERE id = ? AND status = 'available'
           AND (redeem_before IS NULL OR redeem_before > ?)
-      `).bind(userId, timestamp, expiresAt, license.id, timestamp),
+      `).bind(userId, timestamp, expiresAt, license.id, nowIso()),
       env.AUTH_DB.prepare(`
         INSERT INTO users (
           id, username, password_hash, role, status, must_change_password,
           terms_version, terms_accepted_at, created_at, updated_at, last_login_at
         )
-        SELECT ?, ?, ?, 'user', 'active', 0, '2026-08-27', ?, ?, ?, ?
+        SELECT ?, ?, ?, 'user', 'active', 0, ?, ?, ?, ?, ?
         FROM license_codes
         WHERE id = ? AND status = 'redeemed' AND redeemed_by = ?
-      `).bind(userId, username, passwordHash, timestamp, timestamp, timestamp, timestamp, license.id, userId),
+      `).bind(userId, username, passwordHash, termsVersion, timestamp, timestamp, timestamp, timestamp, license.id, userId),
       await auditStatement(request, env, userId, 'license.redeemed', 'license', license.id),
       await auditStatement(request, env, userId, 'user.registered', 'user', userId),
     ]);
@@ -566,7 +575,7 @@ async function handleRegister(request: Request, env: WorkspaceAuthEnv): Promise<
   if (!token) return failure(request, 409, '账号状态已变化，请重新登录。', 'SESSION_CHANGED');
   return json(request, {
     ...(await sessionPayload(env, user)),
-    message: '注册成功，已为你开通授权版。',
+    message: '教师账号已激活，正在进入工作台。',
   }, 201, { 'Set-Cookie': sessionCookie(request, token) });
 }
 
@@ -777,6 +786,7 @@ async function handleUpdateProfile(request: Request, env: WorkspaceAuthEnv): Pro
 }
 
 async function handleRenew(request: Request, env: WorkspaceAuthEnv): Promise<Response> {
+  if (inviteOnly(env)) return failure(request, 403, '邀请仅用于新教师加入。', 'INVITE_ONLY');
   const user = await requireSession(request, env);
   if (isResponse(user)) return user;
   if (user.role !== 'user') return failure(request, 400, '管理员账号不需要续费。', 'RENEWAL_NOT_REQUIRED');
@@ -915,6 +925,8 @@ async function handleAdminCreateLicenses(request: Request, env: WorkspaceAuthEnv
   } catch {
     return failure(request, 400, '授权码参数不正确。', 'INVALID_REQUEST');
   }
+  const invitation = inviteOnly(env);
+  if (invitation) input = { count: 1, plan: 'permanent', redeemBeforeDays: 7 };
   const count = Math.min(100, Math.max(1, Number(input.count || 1)));
   if (!['yearly', 'permanent'].includes(String(input.plan))) {
     return failure(request, 400, '请选择一年会员或长期会员。', 'INVALID_PLAN');
@@ -929,7 +941,7 @@ async function handleAdminCreateLicenses(request: Request, env: WorkspaceAuthEnv
   const codes: Array<{ id: string; code: string; plan: string; durationDays: number; redeemBefore: string | null }> = [];
   const statements: D1PreparedStatement[] = [];
   for (let index = 0; index < count; index += 1) {
-    const code = createLicenseCode();
+    const code = createLicenseCode(invitation);
     const id = crypto.randomUUID();
     codes.push({ id, code, plan, durationDays, redeemBefore });
     statements.push(env.AUTH_DB.prepare(`
@@ -945,7 +957,7 @@ async function handleAdminCreateLicenses(request: Request, env: WorkspaceAuthEnv
   await env.AUTH_DB.batch(statements);
   return json(request, {
     ok: true,
-    message: `已生成${codes.length}个授权码，完整号码仅在本次显示。`,
+    message: invitation ? '已生成邀请，请私下发送给一位教师。' : `已生成${codes.length}个授权码，完整号码仅在本次显示。`,
     codes,
   }, 201);
 }
@@ -960,6 +972,19 @@ async function handleAdminRevokeLicense(
   const license = await env.AUTH_DB.prepare('SELECT * FROM license_codes WHERE id = ?')
     .bind(licenseId).first<LicenseRow>();
   if (!license) return failure(request, 404, '没有找到这个授权码。', 'LICENSE_NOT_FOUND');
+  if (inviteOnly(env)) {
+    if (!license.code_prefix.startsWith('SJIV-')) return failure(request, 400, '仅可撤销教师邀请。', 'NOT_INVITATION');
+    const timestamp = nowIso();
+    const [change] = await env.AUTH_DB.batch([
+      env.AUTH_DB.prepare(`UPDATE license_codes SET status = 'revoked', revoked_at = ?
+        WHERE id = ? AND status = 'available' AND redeem_before > ?`).bind(timestamp, license.id, timestamp),
+      env.AUTH_DB.prepare(`INSERT INTO audit_events (id, actor_user_id, event_type, target_type, target_id, created_at)
+        SELECT ?, ?, 'license.revoked', 'license', ?, ? WHERE changes() = 1`)
+        .bind(crypto.randomUUID(), admin.id, license.id, timestamp),
+    ]);
+    if (!change.meta.changes) return failure(request, 409, '邀请已失效或被使用，请刷新列表。', 'INVITE_UNAVAILABLE');
+    return json(request, { ok: true, message: '已撤销邀请。' });
+  }
   if (license.status === 'revoked') return json(request, { ok: true, message: '该授权码已经停用。' });
   const timestamp = nowIso();
   const statements = [
@@ -1469,7 +1494,7 @@ export async function handleWorkspaceRequest(
 
   try {
     if (url.pathname === `${API_PREFIX}/mode` && request.method === 'GET') {
-      return json(request, { personal: env.WORKSPACE_PERSONAL_MODE === 'true' });
+      return json(request, { personal: env.WORKSPACE_PERSONAL_MODE === 'true', inviteOnly: inviteOnly(env) });
     }
     if ([`${API_PREFIX}/auth/devices`, `${API_PREFIX}/auth/activity`].includes(url.pathname)) {
       return handleDevices(request, env, url.pathname.slice(API_PREFIX.length));

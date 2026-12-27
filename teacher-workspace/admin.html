@@ -5,13 +5,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <meta name="robots" content="noindex,nofollow">
-  <title>授权管理后台 · 上节好课</title>
+  <title>教师管理 · 上节好课</title>
   <link rel="stylesheet" href="./auth.css">
 </head>
 <body class="admin-body">
   <section class="admin-login" id="adminLogin" hidden>
-    <p class="auth-kicker">授权管理后台</p>
-    <h1>管理员登录</h1><p>登录后可以生成授权码、停用授权和管理账号。</p>
+    <p class="auth-kicker">教师管理</p>
+    <h1>管理员登录</h1><p>仅总管理员可邀请教师、撤销邀请和管理教师账号。</p>
     <form id="adminLoginForm">
       <label class="field"><span>管理员用户名</span><input name="username" autocomplete="username" required></label>
       <label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password" required></label>
@@ -30,41 +30,36 @@
     </header>
     <div class="admin-layout">
       <aside class="admin-sidebar">
-        <div class="admin-name"><small>TEACHER WORKSPACE</small><strong>授权控制台</strong></div>
+        <div class="admin-name"><small>TEACHER WORKSPACE</small><strong>教师管理</strong></div>
         <nav class="admin-nav">
           <button class="active" type="button" data-panel="overview"><i>⌂</i>总览</button>
-          <button type="button" data-panel="licenses"><i>钥</i>授权码</button>
+          <button type="button" data-panel="licenses"><i>钥</i>邀请记录</button>
           <button type="button" data-panel="users"><i>人</i>账号</button>
         </nav>
         <div class="sidebar-note">这里只保存账号和授权状态。学生名单、课堂、作业及学情记录不会显示在后台。</div>
       </aside>
       <main class="admin-main">
-        <header class="admin-top"><div><h1 id="panelTitle">授权总览</h1><p id="panelSubtitle">查看授权使用和账号情况。</p></div><div class="admin-user"><b id="adminAvatar">管</b><span id="adminUsername">管理员</span></div></header>
+        <header class="admin-top"><div><h1 id="panelTitle">教师邀请</h1><p id="panelSubtitle">邀请同事使用独立的教师工作台。</p></div><div class="admin-user"><b id="adminAvatar">管</b><span id="adminUsername">管理员</span></div></header>
 
         <section class="admin-panel" id="panel-overview">
           <div class="stat-grid">
             <article class="stat-card"><strong id="statUsers">0</strong><span>注册账号</span></article>
             <article class="stat-card green"><strong id="statActiveUsers">0</strong><span>正常账号</span></article>
-            <article class="stat-card amber"><strong id="statAvailable">0</strong><span>待使用授权码</span></article>
-            <article class="stat-card green"><strong id="statRedeemed">0</strong><span>已兑换授权码</span></article>
+            <article class="stat-card amber"><strong id="statAvailable">0</strong><span>待激活邀请</span></article>
+            <article class="stat-card green"><strong id="statRedeemed">0</strong><span>已激活邀请</span></article>
           </div>
           <div class="admin-grid">
-            <section class="admin-card"><div class="admin-card-head"><div><h2>生成授权码</h2><p>完整授权码只会在生成这一次显示，请立即保存。</p></div></div><div class="card-content">
-              <form class="generate-form" id="generateForm">
-                <label class="field"><span>生成数量</span><input name="count" type="number" min="1" max="100" value="1" required></label>
-                <label class="field"><span>会员类型</span><select name="plan"><option value="yearly">一年会员</option><option value="permanent">长期会员</option></select><small>一年会员从兑换当天起有效365天；长期会员不设置到期日</small></label>
-                <label class="field"><span>授权码注册期限</span><input name="redeemBeforeDays" type="number" min="0" max="3650" value="30"><small>生成后多少天内必须注册；0 表示不限期</small></label>
-                <button class="button button-primary" type="submit">生成授权码</button>
-              </form>
-              <div class="code-result" id="codeResult" hidden><div class="code-result-head"><h3>请立即复制保存</h3><button class="button button-secondary button-small" id="copyCodes" type="button">复制全部</button></div><p>刷新或关闭页面后，后台只能看到授权码前缀。</p><div class="code-list" id="generatedCodes"></div></div>
+            <section class="admin-card"><div class="admin-card-head"><div><h2>邀请教师</h2><p>由对方设置密码。每位教师拥有独立班级，默认不开通管理员 AI。</p></div></div><div class="card-content">
+              <form class="invite-form" id="generateForm"><p>每次生成一份邀请，7 天内限一人激活。激活后账号长期有效。</p><button class="button button-primary" type="submit">生成邀请链接</button></form>
+              <div class="code-result" id="codeResult" hidden><div class="code-result-head"><h3>仅显示一次</h3><button class="button button-secondary button-small" id="copyCodes" type="button">复制链接</button></div><p>请私下发给一位教师，勿公开转发。离开本页后仅保留邀请编号。</p><div class="code-list" id="generatedCodes"></div></div>
             </div></section>
-            <section class="admin-card"><div class="admin-card-head"><div><h2>最近操作</h2><p>授权生成、兑换和账号状态变化。</p></div></div><div class="card-content"><ul class="event-list" id="eventList"></ul></div></section>
+            <section class="admin-card"><div class="admin-card-head"><div><h2>最近操作</h2><p>邀请、激活和账号状态变化。</p></div></div><div class="card-content"><ul class="event-list" id="eventList"></ul></div></section>
           </div>
         </section>
 
         <section class="admin-panel" id="panel-licenses" hidden>
-          <div class="toolbar"><div class="toolbar-group"><select id="licenseStatus"><option value="all">全部状态</option><option value="available">待使用</option><option value="redeemed">已兑换</option><option value="revoked">已停用</option><option value="expired">已过期</option></select><button class="button button-secondary button-small" id="refreshLicenses" type="button">刷新</button></div></div>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>授权码前缀</th><th>类型</th><th>状态</th><th>兑换账号</th><th>生成时间</th><th>注册期限</th><th>授权到期</th><th>操作</th></tr></thead><tbody id="licenseRows"></tbody></table></div>
+          <div class="toolbar"><div class="toolbar-group"><select id="licenseStatus"><option value="all">全部状态</option><option value="available">待激活</option><option value="redeemed">已激活</option><option value="revoked">已撤销</option><option value="expired">已过期</option></select><button class="button button-secondary button-small" id="refreshLicenses" type="button">刷新</button></div></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>邀请编号</th><th>类型</th><th>状态</th><th>激活账号</th><th>生成时间</th><th>激活期限</th><th>账号有效期</th><th>操作</th></tr></thead><tbody id="licenseRows"></tbody></table></div>
         </section>
 
         <section class="admin-panel" id="panel-users" hidden>

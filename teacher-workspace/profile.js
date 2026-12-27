@@ -343,11 +343,19 @@ function render(session) {
   guestCard.hidden = authenticated;
   profileContent.hidden = !authenticated;
   if (!authenticated) return;
-  if (session.personal) {
+  if (session.inviteOnly && session.user.role === 'admin' && !viewLife.root.getElementById('inviteTeachers')) {
+    const link = document.createElement('a');
+    link.id = 'inviteTeachers';
+    link.href = 'admin.html';
+    link.className = 'profile-button primary';
+    link.textContent = '邀请教师';
+    viewLife.root.querySelector('.profile-actions').prepend(link);
+  }
+  if (session.personal || session.inviteOnly) {
     viewLife.root.querySelector('.profile-meta').firstElementChild.hidden = true;
     viewLife.root.getElementById('profileStatus').parentElement.hidden = true;
     viewLife.root.getElementById('profileExpiry').parentElement.hidden = true;
-    viewLife.root.querySelector('.identity-head p').textContent = '个人工作台';
+    viewLife.root.querySelector('.identity-head p').textContent = session.user.role === 'admin' ? '总管理员' : '教师账号';
   }
   cacheTeacherName(session);
   const name = teacherName(session);
