@@ -26,9 +26,10 @@
   <main>
     <img src="../trail-art/fox.png" width="108" height="108" alt="">
     <h1>小径英语</h1>
-    <p>安卓版 1.4.4 · 65.85 MB · Android 8.0 及以上</p>
+    <p id="version">安卓正式版 · Android 8.0 及以上</p>
     <section id="browser">
-      <a class="action" href="https://oss.mingxin123.work/little-trail/android/Little-Trail-1.4.4-cloud-ca8893c0a1ff5d44.apk">下载安卓安装包</a>
+      <a id="download" class="action" href="./">正在获取最新版…</a>
+      <p id="hint" role="status"></p>
       <p>已有旧版？直接覆盖安装，保留学习记录。</p>
       <div id="desktop">
         <img src="qr.png" width="184" height="184" alt="安卓下载页二维码">
@@ -45,7 +46,33 @@
     <a href="../mobile/">直接使用手机网页版</a>
   </main>
   <script>
-    if (/MicroMessenger/i.test(navigator.userAgent)) {
+    const ua = navigator.userAgent
+    async function loadRelease() {
+      const download = document.getElementById('download')
+      const hint = document.getElementById('hint')
+      const timeout = new AbortController()
+      const timer = setTimeout(() => timeout.abort(), 10000)
+      try {
+        const response = await fetch('./latest', { cache: 'no-store', signal: timeout.signal })
+        if (!response.ok) throw Error('Channel unavailable')
+        const {versionName, apk} = await response.json()
+        if (!/^Little-Trail-[0-9.]+-cloud-[a-f0-9]{16}\.apk$/.test(apk.file)) throw Error('Invalid filename')
+        document.getElementById('version').textContent =
+          '安卓版 ' + versionName + ' · ' + (apk.bytes / 1000000).toFixed(2) + ' MB · Android 8.0 及以上'
+        download.href = 'https://oss.mingxin123.work/little-trail/android/' + apk.file
+        download.textContent = '下载最新安卓版'
+        if (/Android/i.test(ua) && window.top === window.self) {
+          hint.textContent = '正在请求下载，若没有弹出提示，请点上方按钮。'
+          download.click()
+        }
+      } catch {
+        download.textContent = '重新检查最新版'
+        hint.textContent = '暂时无法获取正式版，请稍后重试。'
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+    if (/MicroMessenger/i.test(ua)) {
       document.getElementById('browser').hidden = true
       document.getElementById('wechat').hidden = false
       const address = location.origin + location.pathname
@@ -59,6 +86,8 @@
           status.textContent = '请长按上方网址复制'
         }
       }
+    } else {
+      loadRelease()
     }
   </script>
 </body>
