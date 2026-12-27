@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小径英语 · 安卓版下载</title>
+  <link rel="icon" href="../trail-art/fox.png">
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; font:16px/1.65 system-ui,sans-serif; background:#fff9e9; color:#164d3a }
+    main { margin:auto; max-width:430px; padding:clamp(24px,8vh,84px) 24px 32px; text-align:center }
+    h1 { font-size:32px; letter-spacing:.06em; margin:6px 0 0 }
+    img { display:block; margin:auto }
+    p { margin:6px 0 22px; color:#55685b; font-size:15px }
+    a { color:inherit; text-underline-offset:4px }
+    .action { display:block; width:100%; background:#155840; color:white; font:inherit; font-weight:700;
+      border:0; border-radius:16px; padding:14px; text-decoration:none; cursor:pointer }
+    .action:active { background:#103d2e }
+    #link { display:block; margin:8px 0; user-select:all; -webkit-user-select:all; overflow-wrap:anywhere; font-size:14px }
+    #status { min-height:1.6em; margin-bottom:12px }
+    #desktop { display:none }
+    @media (min-width:760px) { #desktop { display:block; margin:24px auto } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../trail-art/fox.png" width="108" height="108" alt="">
+    <h1>小径英语</h1>
+    <p>安卓版 1.4.4 · 65.85 MB · Android 8.0 及以上</p>
+    <section id="browser">
+      <a class="action" href="https://oss.mingxin123.work/little-trail/android/Little-Trail-1.4.4-cloud-ca8893c0a1ff5d44.apk">下载安卓安装包</a>
+      <p>已有旧版？直接覆盖安装，保留学习记录。</p>
+      <div id="desktop">
+        <img src="qr.png" width="184" height="184" alt="安卓下载页二维码">
+        <p>用安卓手机扫码打开本页</p>
+      </div>
+    </section>
+    <section id="wechat" hidden>
+      <strong>请用手机浏览器下载</strong>
+      <p>点右上角「···」，选择「在浏览器打开」。<br>也可以复制下方网址，粘贴到浏览器地址栏。</p>
+      <button class="action" id="copy">复制下载页链接</button>
+      <span id="link"></span>
+      <p id="status" role="status"></p>
+    </section>
+    <a href="../mobile/">直接使用手机网页版</a>
+  </main>
+  <script>
+    if (/MicroMessenger/i.test(navigator.userAgent)) {
+      document.getElementById('browser').hidden = true
+      document.getElementById('wechat').hidden = false
+      const address = location.origin + location.pathname
+      document.getElementById('link').textContent = address
+      document.getElementById('copy').onclick = async () => {
+        const status = document.getElementById('status')
+        try {
+          await navigator.clipboard.writeText(address)
+          status.textContent = '已复制，请粘贴到手机浏览器打开'
+        } catch {
+          status.textContent = '请长按上方网址复制'
+        }
+      }
+    }
+  </script>
+</body>
+</html>
