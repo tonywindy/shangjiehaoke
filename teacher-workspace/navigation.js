@@ -1,4 +1,4 @@
-import { mountRail } from './studio.js';
+import { mountRail, mountPocketMenu } from './studio.js';
 // Only fixed, public teaching templates can be mounted. Account and admin
 // pages always use a document navigation with their own authentication.
 import { mount as today } from './today-bridge.js';
@@ -106,6 +106,25 @@ export function startNavigation(shell) {
   if (!side) return;
   const app = side.parentElement;
   mountRail(side, address, root);
+  const shortcuts = mountPocketMenu(side, async action => {
+    if (action === 'lookup') return side.querySelector('[data-kopen]').click();
+    const key = ({ note:'today', task:'tasks', profile:'profile', 'review-export':'review-export' })[action] || 'class';
+    const link = [...links].find(([, name]) => name === key)?.[0];
+    if (!link || app.hasAttribute('aria-busy')) return;
+    if (key !== current) await go(new URL(link.href));
+    if (current !== key || app.dataset.ready !== key || document.querySelector('#deviceLock')) return;
+    if (action === 'note' || action === 'task') {
+      const input = app.querySelector(action === 'note' ? '#inp' : '#qi');
+      input?.focus({preventScroll:true});
+      input?.scrollIntoView({block:'center'});
+    } else if (key === 'class') {
+      const room = app.querySelector('.atelier');
+      if (!room || room.inert) return;
+      if (room.classList.contains('new-class')) return shell.openClassOnboarding();
+      window.scrollTo(0,0);
+      room.querySelector(action === 'history' ? '#openHomeworkHistory' : '[data-tool="'+action+'"]')?.click();
+    }
+  });
   let current = route(location);
   let life = lifetime();
   let generation = 0;
@@ -152,6 +171,7 @@ export function startNavigation(shell) {
 
   async function mount(fn) {
     life.navigate = openView;
+    life.openShortcuts = () => shortcuts.click();
     app.dataset.view = current;
     shell.mountHeader();
     access.mountStatus();

@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-export async function checkInvitation(worker, owner, password) {
+export async function checkInvitation(worker, owner, password, resetOwner) {
   const server = await preview({preview:{host:'127.0.0.1',port:4315,proxy:{'/api':worker}}});
   let browser;
   try {
@@ -72,6 +72,41 @@ export async function checkInvitation(worker, owner, password) {
     admin.on('dialog',d=>d.accept());
     await admin.click('[data-revoke]');
     await admin.waitForSelector('[data-revoke]',{state:'detached'});
+    const assistant=base+'ai-math-assistant/';
+    await teacher.goto(assistant);
+    await teacher.getByText('当前账号未开通数学助手').waitFor();
+    await admin.goto(root+'profile.html');
+    await admin.click('#mathAssistant');
+    await admin.waitForSelector('.ai-math-app');
+    assert.equal((await admin.request.get(base+'api/workspace/math/auth/me')).status(),200);
+    await admin.click('[aria-label="退出教师账号"]');
+    await admin.waitForURL(/account\.html/);
+    assert.equal((await admin.request.get(base+'api/workspace/math/auth/me')).status(),401);
+    await admin.goto(assistant);
+    await admin.getByText('使用教师账号登录').click();
+    await admin.waitForSelector('#loginForm');
+    await admin.fill('#loginForm [name=username]',owner);
+    await admin.fill('#loginForm [name=password]',password);
+    await admin.click('#loginForm [type=submit]');
+    await admin.waitForSelector('.ai-math-app');
+    const {setupKey,temporary}=resetOwner();
+    const first=await page(390);
+    await first.goto(root+'account.html#setup='+setupKey);
+    await first.waitForSelector('#loginForm');
+    assert.ok(!first.url().includes('setup='));
+    await first.fill('#loginForm [name=username]',owner);
+    await first.fill('#loginForm [name=password]',temporary);
+    await first.click('#loginForm [type=submit]');
+    await first.waitForSelector('#passwordForm');
+    assert.equal(await first.isVisible('#enterWorkspace'),false);
+    await first.fill('#passwordForm [name=currentPassword]',temporary);
+    await first.fill('#passwordForm [name=newPassword]',password);
+    await first.fill('#passwordForm [name=confirmPassword]',password);
+    await first.click('#passwordForm [type=submit]');
+    await first.waitForURL(/class\.html/);
+    await first.goto(assistant);
+    await first.waitForSelector('.ai-math-app');
+    console.log('PASS administrator setup, AI login return, common logout, invited user isolation');
     assert.deepEqual(errors,[]);
     console.log('PASS public links, admin invitation, mobile activation, isolated classroom databases, profile access and revocation');
   } finally {

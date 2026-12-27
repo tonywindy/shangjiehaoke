@@ -1,5 +1,6 @@
 @import "./studio.css";
 @import "./room.css";
+@import "./pocket.css";
 :root{
   --green:#1e9455;
   --green-d:#177f48;

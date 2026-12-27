@@ -283,6 +283,14 @@ svg{display:block}
   <div inert class="body atelier" data-mode="daily">
     <section class="room">
       <div class="room-tools">
+        <div class="pocket-head">
+          <strong id="pocketMode">我的教室</strong><span id="pocketTotal"></span>
+          <select id="pocketView" aria-label="教室视图">
+            <option value="map">全班座位</option><option value="large">大字点名</option>
+            <option value="wall">学生卡片</option><option value="list">花名册</option>
+          </select>
+          <button id="changeMode" data-symbol="more" aria-label="切换课堂操作"></button>
+        </div>
         <div class="lesson-tools" id="dailyBar">
           <strong>我的教室</strong><span id="viewSub" aria-live="polite">正在读取名单…</span>
           <div class="seg" id="viewSeg">
@@ -292,12 +300,12 @@ svg{display:block}
         <div class="lesson-tools" id="markBar" hidden>
           <select id="mkMode" aria-label="打点状态"><option value="support">待提升</option><option value="mastered">已掌握</option></select>
           <span id="mkInstruction">只记录选中的学生</span>
-          <button id="mkAll">选全班</button><span id="mkCnt" aria-live="polite"></span><button id="mkCancel">取消</button><button id="mkDone" class="ink">保存</button>
+          <button id="mkAll">选全班</button><button id="mkCnt" aria-live="polite" aria-haspopup="dialog" title="核对已选学生"></button><button id="mkCancel">取消</button><button id="mkDone" class="ink">保存</button>
         </div>
         <div class="lesson-tools" id="praiseBar" hidden>
           <select id="praiseType" aria-label="课堂表现"><option>表扬</option><option>提醒</option></select>
           <input id="praiseText" maxlength="150" placeholder="积极发言" aria-label="课堂评语">
-          <button id="praiseAll">选全班</button><span id="praiseCount"></span><button data-return>取消</button><button id="sendPraise" class="ink">记录</button>
+          <button id="praiseAll">选全班</button><button id="praiseCount" aria-haspopup="dialog" title="核对已选学生"></button><button data-return>取消</button><button id="sendPraise" class="ink">记录</button>
         </div>
         <div class="lesson-tools" id="homeworkBar" hidden>
           <input type="date" id="hwDate" aria-label="作业日期">
@@ -331,6 +339,7 @@ svg{display:block}
               <span class="chalk-label">本节知识点</span>
               <span id="mkKp"></span>
               <select hidden id="mkSel" aria-label="选择本节知识点"></select>
+              <button hidden id="pickLesson" aria-haspopup="dialog" aria-label="选择本节知识点"></button>
               <a href="v07/index.html?focus=kps#class" id="addLessons" data-studio-link hidden>＋ 导入知识点</a>
               <i class="chalk-tray"></i>
             </div>
@@ -344,12 +353,26 @@ svg{display:block}
       <div class="room-caption"><div id="legend"></div><button id="undoClass" hidden>撤销</button></div>
       <nav class="lesson-dock" aria-label="教室模式">
         <button data-tool="daily" data-symbol="daily">日常</button>
-        <button data-tool="praise" data-symbol="praise">点评</button>
+        <button data-tool="praise" data-symbol="praise"><span><span class="phone-only">课堂</span>点评</span></button>
         <button data-tool="mark" data-symbol="mark" id="markBtn">学情打点</button>
-        <button data-tool="homework" data-symbol="tasks" id="openHomework">作业</button>
+        <button data-tool="homework" data-symbol="tasks" id="openHomework"><span><span class="phone-only">查</span>作业</span></button>
         <button data-tool="support" data-symbol="support">补差</button>
         <button data-tool="arrange" data-symbol="arrange">排座</button>
       </nav>
+      <dialog class="pocket-menu lesson-sheet" aria-labelledby="lessonTitle">
+        <div class="pocket-body">
+          <header><strong id="lessonTitle">本节知识点</strong><button aria-label="关闭知识点" id="closeLessons">×</button></header>
+          <input type="search" placeholder="搜索单元或知识点" id="lessonSearch" aria-label="搜索单元或知识点">
+          <div id="lessonOptions"></div>
+        </div>
+      </dialog>
+      <dialog class="selection-sheet" aria-labelledby="selectionTitle">
+        <div class="selection-body">
+          <strong id="selectionTitle"></strong>
+          <div id="selectionList"></div>
+          <button id="closeSelection">返回教室</button>
+        </div>
+      </dialog>
     </section>
     <aside class="rp">
       <section class="day-card">

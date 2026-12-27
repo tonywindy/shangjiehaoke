@@ -13,7 +13,10 @@ const alertBox = document.getElementById('authAlert');
 const loginForm = document.getElementById('loginForm');
 const registerForm = document.getElementById('registerForm');
 const invitation = new URLSearchParams(location.hash.slice(1)).get('invite');
-if (invitation) history.replaceState(null, '', location.pathname);
+const setupKey = new URLSearchParams(location.hash.slice(1)).get('setup');
+const toMath = new URLSearchParams(location.search).get('to') === 'math';
+const destination = toMath ? '../ai-math-assistant/' : './class.html';
+if (invitation || setupKey) history.replaceState(null, '', location.pathname + location.search);
 let inviteOnly = false;
 
 function showAlert(message, type = 'error') {
@@ -56,6 +59,7 @@ function showAccount(session) {
   status.classList.toggle('authorized', session.authorized);
   document.getElementById('accountExpiry').textContent = session.expiresAt ? new Date(session.expiresAt).toLocaleDateString('zh-CN') : '长期有效';
   document.getElementById('adminEntry').hidden = session.user.role !== 'admin' || !session.authorized;
+  document.getElementById('enterWorkspace').hidden = !session.authorized;
   if (session.personal || session.inviteOnly) {
     document.getElementById('accountRole').textContent = session.user.role === 'admin' ? '总管理员' : '教师';
     document.getElementById('accountExpiry').parentElement.hidden = true;
@@ -67,6 +71,7 @@ function showAccount(session) {
   if (session.user.mustChangePassword) {
     passwordNotice.textContent = '这是初始或临时密码。请先修改密码，再进入授权功能。';
     document.getElementById('passwordSection').open = true;
+    document.querySelector('#passwordForm [name=currentPassword]').focus();
   }
 }
 
@@ -77,7 +82,9 @@ loginForm.addEventListener('submit', async (event) => {
   setSubmitting(loginForm, true, '正在登录…');
   try {
     const values = Object.fromEntries(new FormData(loginForm));
+    if (setupKey) values.setupKey = setupKey;
     const session = await api('/auth/login', { method: 'POST', body: JSON.stringify(values) });
+    loginForm.reset();
     window.WorkspaceDevice.forget();
     if (!session.authorized || session.user.mustChangePassword) {
       showAccount(session);
@@ -86,12 +93,11 @@ loginForm.addEventListener('submit', async (event) => {
         : '登录成功，但授权已失效。你可以在下方输入新授权码续费。');
       return;
     }
-    loginForm.reset();
     await window.WorkspaceDevice.observe(session);
     showAccount(session);
     if (await requireUnlock(session)) return;
-    showAlert('登录成功，正在进入工作台…', 'success');
-    setTimeout(() => { location.href = './class.html'; }, 500);
+    showAlert(toMath ? '登录成功，正在进入数学助手…' : '登录成功，正在进入工作台…', 'success');
+    setTimeout(() => { location.href = destination; }, 500);
   } catch (error) {
     showAlert(error.message);
   } finally {
@@ -156,7 +162,7 @@ unlockForm.addEventListener('submit', async event => {
     const session = await api('/auth/session');
     if (!session.authorized || session.user.id !== accountId) throw new Error('请重新登录。');
     await unlockWorkspace(accountId, new FormData(unlockForm).get('dataCode'));
-    location.replace('./class.html');
+    location.replace(destination);
   } catch (error) {
     showAlert(error.message);
   } finally {
@@ -250,8 +256,8 @@ document.getElementById('passwordForm').addEventListener('submit', async (event)
     form.reset();
     const session = await api('/auth/session');
     showAccount(session);
-    if (session.authorized && new URLSearchParams(location.search).get('change') === '1') {
-      setTimeout(() => { location.href = session.user.role === 'admin' ? './admin.html' : './class.html'; }, 700);
+    if (session.authorized && !(await requireUnlock(session))) {
+      setTimeout(() => { location.href = destination; }, 700);
     }
   } catch (error) {
     showAlert(error.message);
@@ -261,6 +267,11 @@ document.getElementById('passwordForm').addEventListener('submit', async (event)
 });
 
 async function initialize() {
+  if (setupKey) {
+    document.querySelector('.auth-card-head h2').textContent = '管理员首次改密';
+    document.querySelector('.auth-card-head p').textContent = '输入管理员账号和初始密码，登录后请立即设置新密码。此入口仅供本人使用。';
+    document.querySelector('.auth-tabs').hidden = true;
+  }
   const mode = await api('/mode').catch(() => ({personal:true}));
   inviteOnly = mode.inviteOnly === true;
   if (inviteOnly) {
@@ -284,8 +295,8 @@ async function initialize() {
       showAccount(session);
       if (invitation) showAlert('当前浏览器已有登录账号。请在未登录的浏览器中重新打开原邀请链接，邀请尚未使用。');
       const locked = await requireUnlock(session);
-      if (!locked && session.authorized && new URLSearchParams(location.search).has('unlock')) {
-        location.replace('./class.html');
+      if (!locked && session.authorized && (toMath || new URLSearchParams(location.search).has('unlock'))) {
+        location.replace(destination);
       }
     }
   } catch (error) {

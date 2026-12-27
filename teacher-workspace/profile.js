@@ -350,6 +350,11 @@ function render(session) {
     link.className = 'profile-button primary';
     link.textContent = '邀请教师';
     viewLife.root.querySelector('.profile-actions').prepend(link);
+    const assistant = link.cloneNode();
+    assistant.id = 'mathAssistant';
+    assistant.href = '../ai-math-assistant/';
+    assistant.textContent = 'AI 数学助手';
+    link.after(assistant);
   }
   if (session.personal || session.inviteOnly) {
     viewLife.root.querySelector('.profile-meta').firstElementChild.hidden = true;

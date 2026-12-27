@@ -169,6 +169,7 @@ button { color: inherit; }
 .teacher-profile small { color: #899b96; font-size: 9px; }
 .teacher-profile > button { width: 34px; height: 34px; border: 1px solid var(--ai-line); border-radius: 10px; display: grid; place-items: center; color: var(--ai-green); background: #fff; cursor: pointer; }
 .teacher-profile > button:hover { border-color: #b8cec7; background: var(--ai-mint-light); }
+.teacher-profile > a { padding: 8px 10px; color: var(--ai-green); white-space: nowrap; font-size: 13px; text-decoration: none; border-radius: 10px; background: var(--ai-mint-light); }
 
 .assistant-content { width: min(1280px, 100%); margin: 0 auto; padding: 24px 42px 60px; }
 .prototype-banner { min-height: 38px; margin-bottom: 24px; padding: 8px 14px; border: 1px solid #ead7ac; border-radius: 11px; display: flex; align-items: center; gap: 10px; background: #fff9e9; }

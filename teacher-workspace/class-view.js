@@ -1,5 +1,6 @@
 import { draftFor, icon, keepInput, mentions } from './studio.js';
 import { pupil, chalkArt, bookshelf } from './room-art.js';
+import { uniformPalette, uniformPupil } from './morning-uniform.js';
 export async function mount(viewLife) {
 var $=function(s){return viewLife.root.querySelector(s)},$$=function(s){return[].slice.call(viewLife.root.querySelectorAll(s))};
 var tmr;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tmr);tmr=viewLife.delay(function(){t.classList.remove('on')},2200)}
@@ -498,11 +499,29 @@ var SEATS=[];
 function seatLabel(r,c){return (r+1)+'排'+(c+1)+'座'}
 
 const atelier = $('.atelier');
+atelier.insertAdjacentHTML('afterbegin',uniformPalette());
+const phone = window.matchMedia('(max-width:720px)');
+const phoneTitles={daily:'我的教室',mark:'学情打点',praise:'课堂点评',homework:'查作业',arrange:'排座',support:'补差'};
+$('#changeMode').onclick=viewLife.openShortcuts;
+$('#q').type='search';
+function syncPhoneView(){
+  const large=phone.matches && atelier.classList.contains('large-roll');
+  $('#pocketView').value=large?'large':$('#viewSeg .on').dataset.view;
+  $('#q').placeholder=phone.matches?'姓名或学号':'按姓名或学号找座位';
+  $('#q').dispatchEvent(new Event('input'));
+}
+viewLife.on(phone,'change',syncPhoneView);
+$('#pocketView').onchange=e=>{
+  const value=e.target.value;
+  atelier.classList.toggle('large-roll',value==='large');
+  showView(value==='large'?'map':value);
+  $('#seatMap').parentElement.scrollTop=0;
+  syncPhoneView();
+};
 const modes = { daily:'dailyBar', mark:'markBar', praise:'praiseBar', homework:'homeworkBar', arrange:'arrangeBar', support:'supportBar' };
 let mode='daily', originalSeats, originKey='', dirtySeats=false, undoBatch=null, lesson, busy=false;
 const hits = new Set();
 const supports = new Map();
-const avatarCache = new Map();
 const seatButtons = new Map();
 let layoutKey='';
 const seatAt = key => key.split(':').reduce((row,n)=>row[Number(n)], SEATS);
@@ -525,9 +544,8 @@ function drawSeats() {
       const seats=desk.map((st,si)=>{
         const key=[ri,di,si].join(':'), location=seatLabel(ri,di*cfg.seatsPerDesk+si);
         if(!st)return '<button class="seat empty" data-key="'+key+'" aria-label="'+location+' 空位">空位</button>';
-        if(!avatarCache.has(st.i))avatarCache.set(st.i,pupil(st.i));
         return '<button class="seat" data-key="'+key+'" data-i="'+st.i+'" data-seat="'+location+'">'+
-          avatarCache.get(st.i)+'<span class="seat-card"><span class="nm">'+esc(st.name)+'</span><span class="no"></span></span></button>';
+          uniformPupil(st.dbId,reverse)+'<span class="seat-card"><span class="nm">'+esc(st.name)+'</span><span class="no"></span></span></button>';
       });
       return '<div class="desk">'+seats.join('')+'</div>';
     });
@@ -544,7 +562,8 @@ function paintSeat(btn) {
   const selected=mode==='arrange'?originKey===btn.dataset.key:st&&hits.has(st.i);
   btn.classList.toggle('hit',!!selected);
   if(!st)return;
-  let status='', label=st.no+' 号';
+  const mastery=mode==='daily'&&$('#colorMode').value==='mastery';
+  let status='', label=st.no+' 号', cornerLabel;
   let reason='';
   if(mode==='homework'){
     status=HOMEWORK_STATUSES[st.dbId];
@@ -556,15 +575,17 @@ function paintSeat(btn) {
     }else label='暂无待补';
   }else if(selected&&mode==='praise'){
     label=$('#praiseType').value;status=label==='表扬'?'star':'n';
-  }else if(mode==='mark'||(mode==='daily'&&$('#colorMode').value==='mastery')){
+  }else if(mode==='mark'||mastery){
     status=selected?($('#mkMode').value==='mastered'?'m':'n'):st.mas;
     label=MASLBL[status];
   }else if(mode==='daily'&&st.last!=null){
     status=st.last>14?'n':st.last<=7?'m':'d';
     label=st.last===0?'今天已记录':attentionText(st);
+    cornerLabel=st.last===0?'今天':st.last>99?'99天+':st.last+'天前';
   }
   btn.dataset.tone=status;
-  btn.querySelector('.no').textContent=label;
+  btn.classList.toggle('record-mode',mode==='mark'||mode==='homework'||mode==='support');
+  btn.querySelector('.no').textContent=cornerLabel??label;
   btn.title=[st.name,btn.dataset.seat,label,reason].filter(Boolean).join(' · ');
   btn.setAttribute('aria-label',btn.title);
   if(['arrange','mark','praise'].includes(mode))btn.setAttribute('aria-pressed',String(!!selected));
@@ -673,10 +694,38 @@ function renderList(){
 function updateCount(){
   const n=hits.size;
   $('#mkCnt').textContent=$('#praiseCount').textContent='已选 '+n+' 人';
+  $('#mkCnt').disabled=$('#praiseCount').disabled=!n;
   $('#mkDone').disabled=$('#sendPraise').disabled=!n;
   $('#mkAll').textContent=$('#praiseAll').textContent=n===STU.length?'清空':'选全班';
   $('#saveSeats').disabled=!dirtySeats;
 }
+const selectedSheet=$('.selection-sheet');
+function showSelected(){
+  const list=$('#selectionList');
+  list.replaceChildren();
+  $('#selectionTitle').textContent='核对名单 · 已选 '+hits.size+' 人';
+  for(const i of hits){
+    const row=document.createElement('button');
+    row.dataset.removeHit=i;
+    row.textContent=STU[i].no+' 号　'+STU[i].name;
+    const remove=document.createElement('span');
+    remove.textContent='取消选择';
+    row.append(remove);
+    list.append(row);
+  }
+  selectedSheet.showModal();
+  list.scrollTop=0;
+}
+$('#mkCnt').onclick=$('#praiseCount').onclick=showSelected;
+selectedSheet.onclick=event=>{
+  if(event.target===selectedSheet || event.target.id==='closeSelection')selectedSheet.close();
+  const item=event.target.closest('[data-remove-hit]');
+  if(!item)return;
+  hits.delete(Number(item.dataset.removeHit));
+  item.remove();onSelectionChange();
+  $('#selectionTitle').textContent='核对名单 · 已选 '+hits.size+' 人';
+  if(!hits.size)selectedSheet.close();
+};
 function setMode(next,force=false){
   if(busy&&!force)return;
   if(!force&&mode===next){if(next==='daily')showView('map');return;}
@@ -688,11 +737,17 @@ function setMode(next,force=false){
   if(originalSeats){SEATS=originalSeats;originalSeats=null}
   if(next==='arrange')originalSeats=SEATS.map(row=>row.map(d=>d.slice()));
   mode=atelier.dataset.mode=next;
+  $('#pocketMode').textContent=phoneTitles[next];
+  $('#pocketTotal').textContent=STU.length+' 人';
+  $$('#pocketView option').forEach(o=>{o.disabled=next!=='daily'&&['wall','list'].includes(o.value)});
+  if(phone.matches&&next!=='daily')window.scrollTo(0,0);
   originKey='';dirtySeats=false;hits.clear();
   if(next!=='daily')showView('map');
   for(const [key,id] of Object.entries(modes))$('#'+id).hidden=next!==key;
   $$('[data-tool]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tool===next)));
   $('#mkSel').disabled=next!=='daily'&&next!=='mark';
+  $('#pickLesson').disabled=$('#mkSel').disabled;
+  if($('#q').value)$('#q').dispatchEvent(new Event('input'));
   updateCount();renderMap();
 }
 function onSelectionChange(){
@@ -756,6 +811,7 @@ function clickSeat(btn){
   }
 }
 function showView(v){
+  $('#pocketView').value=atelier.classList.contains('large-roll')&&v==='map'?'large':v;
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   $('#mapWrap').style.display=v==='map'?'':'none';
   $('#wall').classList.toggle('on',v==='wall');
@@ -821,10 +877,52 @@ function updateBoard(){
   $('#mkKp').textContent=kp?kp.name+' ﹀':STU.length?'':'我的新班级';
   $('#mkSel').title=kp?.name||'';
   $('#mkSel').hidden=!kp;
+  $('#pickLesson').hidden=!kp;
+  $('#pickLesson').setAttribute('aria-label','本节知识点 '+(kp?.name||''));
   $('#addLessons').hidden=!!kp||!STU.length;
   $('.chalk-label').textContent=kp?(kp.unitName||'本节知识点'):'上 节 好 课';
 }
+const lessonSheet=$('.lesson-sheet');
+function filterLessons(){
+  const query=$('#lessonSearch').value.trim().toLowerCase();
+  const options=$('#lessonOptions');
+  const group=document.createDocumentFragment();
+  let unit;
+  for(const kp of CLASS_KPS){
+    const label=kp.unitName||'知识点';
+    if(!(label+kp.name).toLowerCase().includes(query))continue;
+    if(label!==unit){
+      const heading=document.createElement('h3');
+      heading.textContent=label;group.append(heading);unit=label;
+    }
+    const choice=document.createElement('button');
+    choice.textContent=kp.name;
+    choice.dataset.lesson=kp.id;
+    choice.setAttribute('aria-pressed',String(kp.id===$('#mkSel').value));
+    group.append(choice);
+  }
+  if(!group.childElementCount)group.append('没有找到相关知识点');
+  options.replaceChildren(group);options.scrollTop=0;
+}
+$('#pickLesson').onclick=()=>{
+  $('#lessonSearch').value='';filterLessons();lessonSheet.showModal();
+  $('#lessonOptions [aria-pressed=true]')?.scrollIntoView({block:'center'});
+};
+$('#lessonSearch').oninput=filterLessons;
+$('#closeLessons').onclick=()=>lessonSheet.close();
+lessonSheet.onclick=event=>{
+  if(event.target===lessonSheet)lessonSheet.close();
+  const option=event.target.closest('[data-lesson]');
+  if(!option)return;
+  lessonSheet.close();
+  const picker=$('#mkSel');
+  if(picker.value===option.dataset.lesson)return;
+  picker.value=option.dataset.lesson;
+  picker.dispatchEvent(new Event('change'));
+};
+viewLife.on(phone,'change',()=>lessonSheet.close());
 function setupRoom(){
+  syncPhoneView();
   lesson=draftFor(CLASS_DB,CLASS_ACTIVE_ID,'lesson');
   keepInput(viewLife,draftFor(CLASS_DB,CLASS_ACTIVE_ID,'ci'),ci,$('#noteCategory'));
   keepInput(viewLife,draftFor(CLASS_DB,CLASS_ACTIVE_ID,'praise'),$('#praiseText'),$('#praiseType'));
@@ -999,6 +1097,7 @@ viewLife.on(document, 'submit',function(e){
 });
 viewLife.on(document, 'keydown',function(e){
   if(e.key==='Escape'){
+    if(document.querySelector('dialog[open]'))return;
     if($('#hwHistoryDrawer').classList.contains('on'))closeHomeworkHistory();
     else if($('#sheet').classList.contains('on'))close();
     else if($('.classroom').classList.contains('immersive'))focusMode(false);
@@ -1101,8 +1200,7 @@ async function send(){
 var cur=null;
 function openStu(i,seat){
   cur=STU[i];cur.seat=seat||cur.seat||'—';
-  $('#shAv').textContent=cur.name.trim().charAt(0);
-  $('#shAv').style.background=cur.color;
+  $('#shAv').innerHTML=uniformPupil(cur.dbId,true);
   $('#shT').firstChild.textContent=cur.name.replace(/\s/g,'');
   $('#shS').textContent=cur.no+'号 · '+(cur.seat)+' · '+CLASS_ACTIVE_NAME;
   $$('.stab').forEach(function(x,k){x.classList.toggle('on',k===0)});
@@ -1245,6 +1343,7 @@ $('#q').addEventListener('input',function(){
     s.style.outline=hit&&v?'2px solid var(--green)':'';
     s.style.outlineOffset=hit&&v?'1px':'';
     s.style.opacity=hit?'1':'.22';
+    s.classList.toggle('no-match',!hit);
   });
   $$('.sc').forEach(function(card){
     var st=STU[+card.dataset.i],hit=!v||st.name.replace(/\s/g,'').indexOf(v)>=0||String(st.no).indexOf(v)>=0;
@@ -1254,6 +1353,11 @@ $('#q').addEventListener('input',function(){
     var st=STU[+row.dataset.i],hit=!v||st.name.replace(/\s/g,'').indexOf(v)>=0||String(st.no).indexOf(v)>=0;
     row.style.display=hit?'':'none';
   });
+  const large=phone.matches && atelier.classList.contains('large-roll');
+  const matches=$$('#seatMap .seat[data-i]:not(.no-match)');
+  $('#seatMap').classList.toggle('filtering',!!v && mode!=='arrange');
+  $('#seatMap').classList.toggle('no-results',!!v&&!matches.length);
+  if(v&&large)$('#seatMap').parentElement.scrollTop=0;
 });
 
 

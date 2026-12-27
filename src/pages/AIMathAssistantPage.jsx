@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import '../../teacher-workspace/device-guard.js';
+import { signOut } from '../../teacher-workspace/encrypted-sync.js';
+import { workspaceApi, workspaceApiUrl } from '../../teacher-workspace/api-client.js';
 import { withBasePath } from '../utils/basePath.js';
 
 const KNOWLEDGE_OPTIONS = [
@@ -9,12 +12,15 @@ const KNOWLEDGE_OPTIONS = [
   { value: 'application', label: '周长实际问题' },
 ];
 
-const AI_API_BASE_URL = import.meta.env.VITE_AI_API_BASE_URL || 'https://api.shangjiehaoke.com';
-
-const apiFetch = (path, options = {}) => fetch(`${AI_API_BASE_URL}${path}`, {
-  credentials: 'include',
-  ...options,
-});
+const apiFetch = async (path, options = {}) => {
+  if (!path.startsWith('/api/')) throw new Error('无效的助手接口');
+  const response = await fetch(workspaceApiUrl('/math/' + path.slice(5)), {
+    credentials: 'include', cache: 'no-store', ...options,
+  });
+  if (response.status === 423) window.location.reload();
+  if (response.status === 401) window.dispatchEvent(new Event('math-session-ended'));
+  return response;
+};
 
 const DEMO_DIAGNOSIS = {
   recognizedAnswer: '8 + 5 = 13',
@@ -80,34 +86,7 @@ const Icon = ({ name, size = 20 }) => {
   );
 };
 
-const LoginScreen = ({ onLogin }) => {
-  const [username, setUsername] = useState('ganlaoshi');
-  const [password, setPassword] = useState('');
-  const [status, setStatus] = useState('idle');
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setStatus('loading');
-    setError('');
-    try {
-      const response = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error?.message || '登录失败');
-      setPassword('');
-      onLogin(payload.teacher);
-    } catch (loginError) {
-      setStatus('error');
-      setError(loginError.message || '登录失败，请稍后重试');
-      return;
-    }
-    setStatus('idle');
-  };
-
+const LoginScreen = ({ denied }) => {
   return (
     <main className="login-shell">
       <section className="login-story">
@@ -128,25 +107,16 @@ const LoginScreen = ({ onLogin }) => {
       </section>
 
       <section className="login-panel">
-        <form className="login-card" onSubmit={handleSubmit}>
-          <span className="login-card-index">01 / TEACHER ACCESS</span>
-          <h2>教师登录</h2>
-          <p>登录后才能使用 AI 诊断额度，并查看自己的历史记录。</p>
-          <label>
-            <span>教师账号</span>
-            <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" placeholder="请输入教师账号" required />
-          </label>
-          <label>
-            <span>密码</span>
-            <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" placeholder="请输入密码" required />
-          </label>
-          {error && <div className="login-error"><Icon name="info" size={15} /> {error}</div>}
-          <button type="submit" disabled={status === 'loading'}>
-            {status === 'loading' ? '正在验证…' : '进入教师工作台'}
-            {status !== 'loading' && <Icon name="arrow" size={18} />}
+        <div className="login-card">
+          <span className="login-card-index">上节好课 · 教师账号</span>
+          <h2>{denied ? '当前账号未开通数学助手' : '登录 AI 数学助手'}</h2>
+          <p>{denied ? '数学助手目前只对已关联的总管理员开放。你的班级工作台仍可正常使用。' : '使用教师工作台账号登录，继续查看诊断历史和学习画像。'}</p>
+          <button type="button" onClick={() => location.assign(withBasePath(denied
+            ? '/teacher-workspace/class.html' : '/teacher-workspace/account.html?to=math'))}>
+            {denied ? '返回教师工作台' : '使用教师账号登录'} <Icon name="arrow" size={18} />
           </button>
-          <small><Icon name="shield" size={13} /> 登录状态采用安全 Cookie 保存，密码不会存入浏览器。</small>
-        </form>
+          <small><Icon name="shield" size={13} /> 与教师工作台共用登录和锁屏</small>
+        </div>
       </section>
     </main>
   );
@@ -1116,13 +1086,22 @@ const AIMathAssistantPage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    apiFetch('/api/auth/me', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          handleAuthExpired();
+    workspaceApi('/auth/session', { signal: controller.signal })
+      .then(async session => {
+        if (controller.signal.aborted) return;
+        if (!session.authenticated) return handleAuthExpired();
+        if (session.user.mustChangePassword) {
+          location.replace(withBasePath('/teacher-workspace/account.html?to=math'));
           return;
         }
+        await window.WorkspaceDevice.observe(session);
+        if (controller.signal.aborted) return;
+        if (session.user.role !== 'admin' || !session.authorized) return setAuthStatus('denied');
+        const response = await apiFetch('/api/auth/me', { signal: controller.signal });
+        if (response.status === 403) return setAuthStatus('denied');
+        if (!response.ok) return handleAuthExpired();
         const payload = await response.json();
+        if (controller.signal.aborted) return;
         setTeacher(payload.teacher);
         setAuthStatus('authenticated');
       })
@@ -1170,16 +1149,26 @@ const AIMathAssistantPage = () => {
     setActiveView('diagnosis');
   };
 
-  const handleLogin = (loggedInTeacher) => {
-    setTeacher(loggedInTeacher);
-    setAuthStatus('authenticated');
-  };
+  useEffect(() => {
+    const onStorage = event => {
+      if (event.key === 'sjhk-session-ended' || event.key === 'sjhk-workspace-replaced') location.reload();
+    };
+    const onShow = event => { if (event.persisted) location.reload(); };
+    window.addEventListener('math-session-ended', handleAuthExpired);
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('math-session-ended', handleAuthExpired);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onShow);
+    };
+  }, [handleAuthExpired]);
 
   const handleLogout = async () => {
     try {
-      await apiFetch('/api/auth/logout', { method: 'POST' });
-    } finally {
-      handleAuthExpired();
+      if (await signOut()) location.replace(withBasePath('/teacher-workspace/account.html'));
+    } catch (error) {
+      window.alert('退出未完成，请重试。' + error.message);
     }
   };
 
@@ -1188,7 +1177,7 @@ const AIMathAssistantPage = () => {
   }
 
   if (authStatus !== 'authenticated' || !teacher) {
-    return <LoginScreen onLogin={handleLogin} />;
+    return <LoginScreen denied={authStatus === 'denied'} />;
   }
 
   return (
@@ -1200,10 +1189,11 @@ const AIMathAssistantPage = () => {
           <CurriculumSelector knowledge={knowledge} setKnowledge={handleKnowledgeChange} />
           <div className="teacher-profile">
             <span className="teacher-avatar">{teacher.displayName?.slice(0, 1) || '师'}</span>
-            <span><strong>{teacher.displayName}</strong><small>三年级数学</small></span>
+            <span><strong>{teacher.displayName}</strong><small>总管理员</small></span>
             <button onClick={() => setClassManagerOpen(true)} title="班级与学生" aria-label="打开班级与学生管理"><Icon name="users" size={17} /></button>
             <button onClick={() => setHistoryOpen(true)} title="诊断记录" aria-label="打开诊断记录"><Icon name="history" size={17} /></button>
-            <button onClick={handleLogout} title="退出登录" aria-label="退出登录"><Icon name="logout" size={17} /></button>
+            <a href={withBasePath('/teacher-workspace/class.html')} title="返回教师工作台">工作台</a>
+            <button onClick={handleLogout} title="退出教师账号" aria-label="退出教师账号"><Icon name="logout" size={17} /></button>
           </div>
         </header>
 

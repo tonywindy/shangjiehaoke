@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash,randomBytes} from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -26,7 +27,7 @@ async function waitForWorker(url, process, output) {
 }
 
 test('授权码注册、续期、停用授权码和停用账号形成完整闭环', { timeout: 60_000 }, () => lifecycle(false));
-test('仅邀请模式下核对邀请期限、撤销、并发激活、权限和停用', { timeout: 60_000 }, () => lifecycle(true));
+test('邀请、首次改密、数学助手统一身份与权限隔离', { timeout: 120_000 }, () => lifecycle(true));
 
 async function lifecycle(inviteOnly) {
   const persistDirectory = await mkdtemp(resolve(tmpdir(), 'sjhk-workspace-auth-test-'));
@@ -40,7 +41,12 @@ async function lifecycle(inviteOnly) {
     ], { cwd: workerDirectory, encoding: 'utf8' });
     assert.equal(migration.status, 0, `${migration.error || ''}\n${migration.stdout}\n${migration.stderr}`);
 
-    const initialAdminPassword = 'Admin2026';
+    const localSql = (db, command)=>{
+      const result=spawnSync(process.execPath,[wrangler,'d1','execute',db,'--local','--persist-to',persistDirectory,'--command',command],
+        {cwd:workerDirectory,encoding:'utf8'});
+      assert.equal(result.status,0,result.stderr);
+    };
+    const initialAdminPassword = inviteOnly ? String(24681357) : 'Admin2026';
     const changedAdminPassword = 'Admin2027';
     const adminHash = await hashPassword(initialAdminPassword);
     const variables = {
@@ -85,6 +91,24 @@ async function lifecycle(inviteOnly) {
     assert.equal(result.payload.user.mustChangePassword, true);
     let adminCookie = result.cookie;
 
+    if (inviteOnly) {
+      const dbMigration=spawnSync(process.execPath,[wrangler,'d1','migrations','apply','DB','--local','--persist-to',persistDirectory],
+        {cwd:workerDirectory,encoding:'utf8'});
+      assert.equal(dbMigration.status,0,dbMigration.stderr);
+      localSql('DB',`INSERT INTO teachers (id,email,display_name) VALUES ('teacher-primary','test@example.invalid','测试教师');
+        INSERT INTO classes (id,teacher_id,name) VALUES ('existing','teacher-primary','旧班级');`);
+      const setupKey=randomBytes(32).toString('base64url');
+      localSql('AUTH_DB',`INSERT INTO math_teacher_links(user_id,teacher_id) SELECT id,'teacher-primary' FROM users WHERE role='admin';
+        UPDATE users SET setup_link_hash='${createHash('sha256').update(setupKey).digest('base64url')}' WHERE role='admin';`);
+      assert.equal((await request('/auth/session',{cookie:adminCookie})).payload.authenticated,false);
+      const body={username:'workspaceadmin',password:initialAdminPassword};
+      assert.equal((await request('/auth/login',{method:'POST',body})).response.status,403);
+      const entry=await request('/auth/login',{method:'POST',body:{...body,setupKey}});
+      assert.equal(entry.payload.user.mustChangePassword,true);
+      adminCookie=entry.cookie;
+      assert.equal((await request('/math/auth/me',{cookie:adminCookie})).response.status,403);
+    }
+
     result = await request('/auth/change-password', {
       method: 'POST', cookie: adminCookie,
       body: { currentPassword: initialAdminPassword, newPassword: changedAdminPassword },
@@ -92,6 +116,12 @@ async function lifecycle(inviteOnly) {
     assert.equal(result.response.status, 200);
 
     if (inviteOnly) {
+      assert.equal((await request('/math/auth/me',{cookie:adminCookie})).payload.teacher.id,'teacher-primary');
+      const roster=await request('/math/classes',{cookie:adminCookie});
+      assert.ok(roster.payload.classes.some(c=>c.id==='existing'));
+      assert.equal((await request('/math/auth/me')).response.status,401);
+      assert.equal((await fetch(baseUrl+'/api/auth/me')).status,401);
+      assert.equal((await fetch(baseUrl+'/api/classes')).status,401);
       assert.equal((await request('/mode')).payload.inviteOnly, true);
       const generate = async () => {
         const issued = await request('/admin/licenses', {
@@ -126,6 +156,7 @@ async function lifecycle(inviteOnly) {
       assert.equal(teacher.payload.user.role,'user');
       assert.equal(teacher.payload.authorized,true);
       assert.equal(teacher.payload.expiresAt,null);
+      assert.equal((await request('/math/classes',{cookie:teacher.cookie})).response.status,403);
       assert.equal((await revoke(fresh.id)).response.status,409);
       assert.equal((await join(fresh.code,'repeat')).response.status,400);
       assert.equal((await request('/admin/users',{cookie:teacher.cookie})).response.status,403);
@@ -137,7 +168,12 @@ async function lifecycle(inviteOnly) {
       assert.equal((await request('/auth/login',{method:'POST',body:{username:teacher.payload.user.username,password:'Invited2026'}})).payload.authorized,true);
       if (process.env.WORKSPACE_INVITE_BROWSER === '1') {
         const { checkInvitation } = await import('./invite.browser.mjs');
-        await checkInvitation(baseUrl, variables.WORKSPACE_ADMIN_USERNAME, changedAdminPassword);
+        const newKey = randomBytes(32).toString('base64url');
+        await checkInvitation(baseUrl, variables.WORKSPACE_ADMIN_USERNAME, changedAdminPassword, () => {
+          localSql('AUTH_DB',`UPDATE users SET must_change_password=1, password_hash='${adminHash}',
+            setup_link_hash='${createHash('sha256').update(newKey).digest('base64url')}' WHERE role='admin'`);
+          return {setupKey:newKey, temporary:initialAdminPassword};
+        });
       }
       return;
     }

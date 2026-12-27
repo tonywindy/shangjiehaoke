@@ -38,6 +38,7 @@ type UserRow = {
   username: string;
   display_name: string | null;
   password_hash: string;
+  setup_link_hash: string | null;
   role: 'user' | 'admin';
   status: 'active' | 'disabled';
   must_change_password: number;
@@ -478,6 +479,15 @@ async function requireAdmin(request: Request, env: WorkspaceAuthEnv): Promise<Se
   return user;
 }
 
+export async function assistantIdentity(request: Request, env: WorkspaceAuthEnv) {
+  const user = await requireAdmin(request, env);
+  if (isResponse(user)) return user;
+  const link = await env.AUTH_DB.prepare('SELECT teacher_id FROM math_teacher_links WHERE user_id = ?')
+    .bind(user.id).first<{teacher_id: string}>();
+  if (!link) return failure(request, 403, '此账号尚未关联数学助手。', 'ASSISTANT_NOT_LINKED');
+  return { teacherId: link.teacher_id, username: user.username, displayName: user.display_name, device: deviceState(user) };
+}
+
 async function requireAuthorizedSession(
   request: Request,
   env: WorkspaceAuthEnv,
@@ -583,7 +593,7 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   if (!(await checkRateLimit(request, env, 'login', 12, 15 * 60_000))) {
     return failure(request, 429, '登录尝试过于频繁，请15分钟后再试。', 'RATE_LIMITED');
   }
-  let input: { username?: string; password?: string; trusted?: string };
+  let input: { username?: string; password?: string; trusted?: string; setupKey?: string };
   try {
     input = await bodyJson(request);
   } catch {
@@ -593,6 +603,9 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   const password = String(input.password || '');
   if (username === normalizeUsername(env.WORKSPACE_ADMIN_USERNAME)) await ensureAdmin(env);
   const user = await env.AUTH_DB.prepare('SELECT * FROM users WHERE username = ?').bind(username).first<UserRow>();
+  if (user?.setup_link_hash && !timingSafeTextEqual(user.setup_link_hash, await sha256(String(input.setupKey || '')))) {
+    return failure(request, 403, '首次改密请使用保存在本机的管理员激活入口。', 'SETUP_LINK_REQUIRED');
+  }
   if (!user || password.length > 72 || !(await verifyWorkspacePassword(password, user.password_hash, env))) {
     return failure(request, 401, '用户名或密码不正确。', 'LOGIN_FAILED');
   }
@@ -642,7 +655,7 @@ async function handleChangePassword(request: Request, env: WorkspaceAuthEnv): Pr
   const timestamp = nowIso();
   const [change] = await env.AUTH_DB.batch([
     env.AUTH_DB.prepare(`
-      UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ? AND password_hash = ?
+      UPDATE users SET password_hash = ?, must_change_password = 0, setup_link_hash = NULL, updated_at = ? WHERE id = ? AND password_hash = ?
     `).bind(passwordHash, timestamp, user.id, user.password_hash),
     env.AUTH_DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id <> ?').bind(user.id, user.session_id),
     await auditStatement(request, env, user.id, 'user.password_changed', 'user', user.id),
@@ -748,7 +761,7 @@ async function recoverAccount(request: Request, env: WorkspaceAuthEnv) {
   const passwordHash = await hashWorkspacePassword(password, env);
   // Consume once and invalidate sessions in the same transaction, including concurrent retries.
   const [result] = await env.AUTH_DB.batch([
-    env.AUTH_DB.prepare(`UPDATE users SET password_hash = ?, recovery_hash = NULL,
+    env.AUTH_DB.prepare(`UPDATE users SET password_hash = ?, recovery_hash = NULL, setup_link_hash = NULL,
       must_change_password = 0, updated_at = ? WHERE id = ? AND recovery_hash = ? AND status = 'active'`)
       .bind(passwordHash, nowIso(), userId, hash),
     env.AUTH_DB.prepare(`DELETE FROM sessions WHERE user_id = ? AND EXISTS

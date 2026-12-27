@@ -1,0 +1,202 @@
+/* Touch layout. Keep the classroom grid identical in every recording mode. */
+.pocket-head,.phone-only,.pocket-add,.pocket-menu:not([open]),#pickLesson{display:none}
+/* Switching from the side drawer to a bottom sheet changes the transform axis.
+   A closed drawer must stay hidden throughout that transition. */
+body:has(.classroom,[data-view=tasks]) #sheet{
+  visibility:hidden;pointer-events:none;transition-property:transform,visibility}
+body:has(.classroom,[data-view=tasks]) #sheet.on{visibility:visible;pointer-events:auto}
+.selection-sheet{border:0;padding:0;margin:auto;width:min(400px,94vw);max-width:100%;color:var(--text);background:white;border-radius:22px}
+.selection-sheet::backdrop{background:#102a2666;backdrop-filter:blur(3px)}
+.selection-body{display:flex;flex-direction:column;max-height:75dvh;gap:14px;padding:20px}
+.selection-body strong{font-size:18px}
+#selectionList{min-height:0;overflow:auto;overscroll-behavior:contain}
+#selectionList button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;
+  background:white;overflow-wrap:anywhere;text-align:left;font-size:15px;border-bottom:1px solid var(--line)}
+#selectionList span{color:var(--green);font-size:13px;flex:none}
+#closeSelection{min-height:46px;color:white;background:var(--green);border-radius:13px}
+.classroom .atelier .lesson-tools :is(#mkCnt,#praiseCount):enabled{color:var(--green-d);background:var(--green-l);border-color:transparent}
+.classroom .atelier .lesson-tools :is(#mkCnt,#praiseCount):disabled{opacity:1;color:var(--text-2);border-color:transparent;background:none}
+@media(max-width:720px){
+  .selection-sheet{width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;animation:pocket-up .2s ease-out}
+  .selection-body{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .classroom .atelier .lesson-tools :is(#mkCnt,#praiseCount):enabled::after{content:'›';margin-left:2px}
+  html:root{--mobile-nav:calc(68px + env(safe-area-inset-bottom));--top-size:56px}
+  body [data-view] .studio-rail{padding:5px 8px env(safe-area-inset-bottom);border-radius:19px 19px 0 0;box-shadow:0 -6px 24px #16392f0a}
+  body [data-view] .studio-rail nav{align-items:center}
+  body [data-view] .studio-rail nav a.rail-item{height:56px;gap:2px;font-weight:500;color:#63756e}
+  body [data-view] .studio-rail nav a.rail-item:nth-last-child(-n+2){display:none}
+  body [data-view] .studio-rail nav a.rail-item.on{background:transparent;font-weight:700;color:#09684f}
+  body [data-view] .studio-rail nav a.rail-item svg{width:23px;height:23px}
+  body [data-view] .studio-rail nav a.rail-item.on svg{fill:#dcf5e9}
+  .studio-rail .pocket-add{
+    display:grid;place-items:center;margin:0 10px;padding:0;width:49px;height:49px;border-radius:18px;
+    background:linear-gradient(140deg,#219777,#09654e);color:white;border:1px solid #177b62;
+    box-shadow:inset 0 1px #ffffff30,0 4px 11px #09664f35;
+  }
+  .pocket-menu[open]{
+    display:block;position:fixed;inset:auto 0 0;padding:0;margin:0 auto;max-height:88dvh;
+    width:100%;max-width:540px;border:none;border-radius:26px 26px 0 0;
+    background:#fff;color:#1b322d;box-shadow:0 -10px 40px #122f231a;
+    animation:pocket-up .22s cubic-bezier(.22,.85,.26,1);
+  }
+  .pocket-menu::backdrop{background:#102a2666;backdrop-filter:blur(3px)}
+  .pocket-body{padding:12px 18px calc(20px + env(safe-area-inset-bottom))}
+  .pocket-body header,.pocket-body footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pocket-body header{height:52px;margin-bottom:10px;font-size:19px}
+  .pocket-body section{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
+  .pocket-body button{display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:0;border:0;color:#243e34;font-family:inherit;font-weight:550;font-size:14px;
+    min-height:46px;flex:1;cursor:pointer;outline-offset:-2px}
+  .pocket-body header button{border:0;flex:none;width:44px;background:transparent;color:#66756d;font-size:26px}
+  .pocket-body section button{height:82px;flex-direction:column;border-radius:16px;background:#f3f7f5}
+  .pocket-body svg{color:var(--green)}
+  .pocket-body section button:nth-child(4){background:#fff4df}
+  .pocket-body section button:nth-child(4) svg{color:#bc761c}
+  .pocket-body section button:nth-child(5){background:#dff4ea}
+  .pocket-body section button:nth-child(6){background:#e9f0fd}
+  .pocket-body section button:nth-child(6) svg{color:#486da5}
+  .pocket-body footer{border-top:1px solid #e3ebe6;margin-top:19px;padding-top:12px}
+  .pocket-body footer button{background:white}
+  .pocket-body button:active,.studio-rail .pocket-add:active{transform:scale(.96)}
+  body:has(.pocket-menu[open]){overflow:hidden}
+  @keyframes pocket-up{from{transform:translateY(14%);opacity:0}}
+  body [data-view] .main > :is(.top,.topbar){gap:8px;padding-inline:12px;background:#fff}
+  body [data-view] .main > :is(.top,.topbar) :is(.picker,.shell-picker){
+    height:42px;padding-inline:0;gap:4px;background:transparent;font-size:15px;color:#124e3f}
+  body [data-view] .main > :is(.top,.topbar) :is(.search,.shell-search){height:38px;border:0;border-radius:13px;background:#f1f5f3;padding-inline:10px}
+  body [data-view] .main > :is(.top,.topbar) input{min-width:0}
+  body [data-view] .main > :is(.top,.topbar) input:focus{font-size:16px}
+  body [data-view] .main > :is(.top,.topbar) .workspace-access-badge{flex:none;max-width:80px}
+  /* The view picker remains accessible during a lesson. */
+  .classroom .atelier{--gap:10px}
+  .classroom .atelier .room{grid-template-rows:51px minmax(0,1fr) 34px 56px;min-height:475px}
+  .classroom .atelier .room-tools{gap:3px;z-index:17}
+  .classroom .room-tools #dailyBar{display:none}
+  .classroom .room-tools .pocket-head{display:flex;align-items:center;flex:1;gap:6px;min-width:0}
+  .pocket-head strong{font-size:18px;letter-spacing:-.5px}
+  .pocket-head span{font-size:12px;color:var(--text-2);white-space:nowrap}
+  .classroom .atelier .pocket-head #pocketView{margin-left:auto;height:42px;border:0;
+    color:var(--green-d);padding-inline:4px;background:transparent;font-size:13px;max-width:100px}
+  .classroom .atelier .pocket-head #changeMode,
+  .classroom .atelier .room-tools>button,.classroom .atelier .room-more summary{
+    width:39px;height:44px;color:var(--text-2);border:0;background:transparent}
+  .classroom .atelier[data-mode=daily] #changeMode{display:none}
+  .classroom .atelier .room-more>div{top:46px;width:184px;max-height:65dvh;overflow:auto}
+  .classroom .room-field{border-radius:18px}
+  .classroom #seatMap :is(.deskrow,.desk){min-height:0;grid-template-rows:minmax(0,1fr)}
+  .classroom .school-wall{height:69px}
+  .classroom .blackboard{width:68%}
+  .classroom .blackboard :is(#mkKp,#addLessons){font-size:14px}
+  .classroom .atelier #legend{line-height:1.45;color:#63786e}
+  .classroom .atelier .room-caption{justify-content:center;gap:6px}
+  .classroom .room-caption #undoClass{height:42px;font-size:13px}
+  .classroom .room .lesson-dock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-self:center;
+    background:none;padding:0;border:0;box-shadow:none}
+  .classroom .room .lesson-dock button{height:50px;flex-direction:row;gap:6px;border-radius:14px;
+    background:white;color:#235447;border:1px solid #d8e6df;font-size:14px;box-shadow:0 2px 6px #14382d08}
+  .classroom .room .lesson-dock button:active{transform:scale(.97)}
+  .classroom .room .lesson-dock #markBtn{background:#126d55;color:#fff;border-color:#126d55}
+  .classroom .lesson-dock .phone-only{display:inline}
+  .classroom .room .lesson-dock :is([data-tool=daily],[data-tool=arrange],[data-tool=support]),
+  .classroom .new-class .room .lesson-dock,.classroom .atelier:not([data-mode=daily]) .lesson-dock{display:none}
+  .classroom .new-class .room{grid-template-rows:100%}
+  .classroom .atelier .rp{gap:12px}
+  /* One dedicated thumb bar replaces both navigation rows while recording. */
+  body .classroom:has(.atelier:not([data-mode=daily])) .studio-rail,
+  .classroom .atelier:not([data-mode=daily]) .rp{display:none}
+  .classroom .atelier:not([data-mode=daily]) .room-tools .lesson-tools:not([hidden]){
+    position:fixed;inset:auto 0 0;display:grid;gap:7px 8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:44px 48px;
+    border-top:1px solid #dfeae3;border-radius:21px 21px 0 0;background:white;box-shadow:0 -5px 18px #16392f0d;
+  }
+  .classroom .atelier .lesson-tools:not(#dailyBar)>:is(select,input,button,a){
+    display:flex;width:100%;max-width:none;height:100%;border-radius:12px;padding-inline:7px;font-size:14px;white-space:nowrap}
+  .classroom .atelier .lesson-tools:not(#dailyBar)>:is(select,input){background:#f2f6f4;font-size:16px;border-color:#e0eae4}
+  .classroom .atelier .lesson-tools:not(#dailyBar)>button.ink{grid-row:2;grid-column:3/-1;font-size:16px;background:var(--green);color:white}
+  .classroom .atelier .lesson-tools :is(#mkCancel,#hwCancel,[data-return]){grid-row:2;grid-column:1/3}
+  :is(#praiseType,#mkMode,#mkAll,#praiseAll,#mkCnt,#hwDate){grid-column:span 2}
+  .classroom #mkCnt,.classroom #praiseCount,.classroom #hwCounts,.classroom #arrangeTip,.classroom #supportTip{
+    display:block;min-width:0;margin:0;text-align:center;color:#1c5546;font-size:13px;white-space:normal}
+  .classroom #mkCnt{grid-column:5/-1}
+  .classroom #mkAll,.classroom #praiseAll{grid-column:3/5;grid-row:1}
+  .classroom #praiseText{grid-column:3/6}
+  .classroom #praiseAll{grid-column:6/-1}
+  .classroom .atelier #praiseBar #praiseAll{font-size:12px;padding:0}
+  .classroom #praiseCount,.classroom #hwCounts{grid-row:2;grid-column:3/5}
+  .classroom .atelier #praiseBar #sendPraise,.classroom .atelier #homeworkBar #hwSave{grid-column:5/-1;font-size:14px}
+  .classroom #hwDate{grid-column:1/4}
+  .classroom #hwTitle{grid-column:4/-1}
+  .classroom #hwCounts{font-size:11px;line-height:1.4}
+  .classroom :is(#arrangeBar,#supportBar) strong{display:none}
+  .classroom :is(#arrangeTip,#supportTip){grid-column:1/5}
+  .classroom :is(#arrangeBar,#supportBar) a{grid-column:5/-1}
+  .classroom .atelier #supportBar [data-return]{grid-column:1/-1;background:var(--green);color:white}
+  .classroom #mkSel{display:none}
+  .classroom #pickLesson:not([hidden]){display:block;position:absolute;inset:0;z-index:2;width:100%;height:100%;
+    background:transparent;border:0;cursor:pointer}
+  .classroom .lesson-sheet[open]{bottom:var(--keyboard-inset,0px);max-height:calc(92dvh - var(--keyboard-inset,0px))}
+  .lesson-sheet .pocket-body{display:flex;flex-direction:column;max-height:inherit}
+  .lesson-sheet .pocket-body header{flex:none}
+  #lessonSearch{flex:none;width:100%;height:46px;border:0;border-radius:14px;padding:0 14px;
+    background:#f1f5f3;font-size:16px;margin-bottom:12px}
+  #lessonOptions{overflow:auto;min-height:0;overscroll-behavior:contain;scroll-padding-top:38px;color:var(--text-2)}
+  #lessonOptions h3{position:sticky;top:0;background:white;margin:0;padding:9px 3px;font-size:13px;color:#557469}
+  #lessonOptions button{justify-content:space-between;width:100%;padding:11px 12px;border-radius:10px;font-weight:500;
+    text-align:left;background:transparent;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  #lessonOptions [aria-pressed=true]{background:#e5f5ec;color:#0b644d;font-weight:650}
+  #lessonOptions [aria-pressed=true]::after{content:'✓';margin-left:10px}
+  body [data-view].with-keyboard .studio-rail{display:none}
+  .classroom.with-keyboard .atelier:not([data-mode=daily]) .room-tools .lesson-tools:not([hidden]){
+    bottom:var(--keyboard-inset)}
+  .classroom.with-keyboard .atelier .room{height:calc(100dvh - var(--keyboard-inset) - var(--top-size) - var(--mobile-nav) - 20px);min-height:285px}
+  .classroom.with-keyboard .room-field .mapwrap{min-height:0}
+  .classroom.with-keyboard .school-wall{display:none}
+  body:has(.with-keyboard) #sheet{bottom:var(--keyboard-inset,0px)}
+  .classroom .atelier .seat-reaction{display:none}
+  .classroom .atelier:not(.large-roll) #seatMap .seat.hit:after{
+    width:14px;line-height:14px;font-size:10px;right:-3px;top:-6px}
+  @media(max-height:800px){
+    .classroom .atelier:not(.large-roll) #seatMap{min-height:calc(var(--rows)*52px + 12px)}
+    .classroom .atelier:not(.large-roll) #seatMap .seat{height:calc(100% - 8px);min-height:44px}
+  }
+  [data-view=tasks] #qi:focus-visible{outline:none}
+  .classroom.immersive .atelier:not([data-mode=daily]) .room{height:calc(100dvh - 2 * var(--gap) - var(--mobile-nav))}
+  /* A large-text alternative to the spatial map, using the same seat buttons. */
+  .classroom .large-roll #seatMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:none;grid-auto-rows:minmax(72px,auto);gap:10px;align-content:start;
+    padding:12px;height:auto;width:100%;min-height:0;min-width:0}
+  .classroom .large-roll #seatMap :is(.deskrow,.desk){display:contents}
+  .classroom .large-roll #seatMap .deskrow::before{content:none}
+  .classroom .large-roll #seatMap .seat:not(.empty){background:var(--surface);border-bottom:3px solid var(--edge);box-shadow:2px 4px 5px #203c471a}
+  .classroom .large-roll #seatMap .seat{height:100%;max-height:none;padding:8px;gap:8px;
+    flex-direction:row;justify-content:flex-start;border-radius:12px;max-width:none}
+  .classroom .large-roll #seatMap .seat.empty{justify-content:center}
+  .classroom .large-roll #seatMap .seat .pupil{display:block;position:static;width:32%;height:auto;max-height:46px;max-width:42px}
+  .classroom .large-roll #seatMap .seat .seat-card{position:static;text-align:left;flex:1;height:auto;box-shadow:none;border:0;background:none}
+  .classroom .large-roll #seatMap .seat .nm{font-size:17px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  .classroom .large-roll #seatMap .seat .no{display:block;font-size:12px;line-height:1.5}
+  .classroom .large-roll #seatMap.filtering :is(.no-match,.empty){display:none}
+  .classroom .large-roll #seatMap.filtering.no-results::after{content:'没有匹配的学生';grid-column:1/-1;text-align:center;padding:20px}
+  body:has(.classroom) #sheet,body:has([data-view=tasks]) #sheet{
+    inset:auto 0 0;width:100%;height:min(80dvh,760px);max-height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);border-radius:24px 24px 0 0;
+    transition:transform .24s ease-out,visibility .24s;transform:translateY(105%);overflow:hidden}
+  body:has(.classroom) #sheet.on,body:has([data-view=tasks]) #sheet.on{transform:translateY(0)}
+  body:has(.sheet.on){overflow:hidden}
+  body #sheet :is(.stab,.act2,#shX){min-height:44px}
+  body #sheet header{padding:16px 18px 10px}
+  body #sheet .sb{padding-inline:16px;overscroll-behavior:contain}
+  body .toast{bottom:calc(var(--mobile-nav) + 60px)}
+  @media(max-height:640px){
+    .classroom .atelier .room{min-height:0}
+    .room-field .mapwrap{min-height:0}
+    .classroom .school-wall{height:54px}
+    .classroom .atelier .room-caption{font-size:10px}
+  }
+  @media(max-width:365px){
+    .classroom .pocket-head span{display:none}
+    .classroom .atelier #homeworkBar #hwDate{font-size:14px;padding-inline:3px}
+    .classroom .room .lesson-dock button{gap:4px;font-size:13px}
+    .classroom .atelier .pocket-head #pocketView{width:85px}
+  }
+}

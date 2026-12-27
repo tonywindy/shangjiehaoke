@@ -9,31 +9,18 @@ import {
 import {
   ZHIPU_IMAGE_MODEL,
 } from './ai/zhipu-image';
-import {
-  clearSessionCookie,
-  issueSessionToken,
-  readSessionCookie,
-  sessionCookie,
-  verifyPassword,
-  verifySessionToken,
-} from './auth';
-import { handleWorkspaceRequest, type WorkspaceAuthEnv } from './workspace-auth';
+import { assistantIdentity, handleWorkspaceRequest, type WorkspaceAuthEnv } from './workspace-auth';
 import { handleAliyunTokenRequest, handleAliyunTtsRequest, type AliyunTokenEnv } from './aliyun-token';
 
 const SERVICE_NAME = '上节好课 · AI小学数学精准教学助手 API';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const DAILY_CLIENT_LIMIT = 50;
 const DAILY_GLOBAL_LIMIT = 500;
-const DAILY_LOGIN_ATTEMPT_LIMIT = 30;
-const PRIMARY_TEACHER_ID = 'teacher-primary';
+const MATH_PREFIX = '/api/workspace/math';
 
 type AppEnv = Env & WorkspaceAuthEnv & AliyunTokenEnv & {
   GLM_API_KEY?: string;
   RATE_LIMIT_SALT?: string;
-  SESSION_SECRET?: string;
-  TEACHER_USERNAME?: string;
-  TEACHER_PASSWORD_HASH?: string;
-  TEACHER_DISPLAY_NAME?: string;
 };
 
 type Teacher = {
@@ -169,42 +156,6 @@ async function checkRateLimit(request: Request, env: AppEnv): Promise<{ allowed:
     allowed: clientCount <= DAILY_CLIENT_LIMIT && globalCount <= DAILY_GLOBAL_LIMIT,
     retryAfter: 86_400,
   };
-}
-
-async function checkLoginRateLimit(request: Request, env: AppEnv): Promise<boolean> {
-  if (!env.RATE_LIMIT_SALT) return false;
-  const usageDate = new Date().toISOString().slice(0, 10);
-  const hash = await clientHash(request, env.RATE_LIMIT_SALT);
-  const count = await incrementUsage(env.DB, usageDate, `auth:${hash}`);
-  return count <= DAILY_LOGIN_ATTEMPT_LIMIT;
-}
-
-async function ensurePrimaryTeacher(env: AppEnv): Promise<Teacher> {
-  const username = env.TEACHER_USERNAME || 'teacher';
-  const displayName = env.TEACHER_DISPLAY_NAME || '教师';
-  const email = username.includes('@') ? username : `${username}@local.shangjiehaoke.com`;
-  await env.DB.prepare(`
-    INSERT INTO teachers (id, email, display_name, status, updated_at)
-    VALUES (?, ?, ?, 'active', CURRENT_TIMESTAMP)
-    ON CONFLICT (id) DO UPDATE SET
-      email = excluded.email,
-      display_name = excluded.display_name,
-      updated_at = CURRENT_TIMESTAMP
-  `).bind(PRIMARY_TEACHER_ID, email, displayName).run();
-  return { id: PRIMARY_TEACHER_ID, username, displayName };
-}
-
-async function authenticate(request: Request, env: AppEnv): Promise<Teacher | null> {
-  if (!env.SESSION_SECRET) return null;
-  const token = readSessionCookie(request);
-  if (!token) return null;
-  const session = await verifySessionToken(env.SESSION_SECRET, token);
-  if (!session) return null;
-  const record = await env.DB.prepare(
-    "SELECT id, display_name FROM teachers WHERE id = ? AND status = 'active'",
-  ).bind(session.sub).first<{ id: string; display_name: string }>();
-  if (!record) return null;
-  return { id: record.id, username: session.username, displayName: record.display_name };
 }
 
 async function ensureDefaultClass(env: AppEnv, teacher: Teacher): Promise<string> {
@@ -474,8 +425,11 @@ export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
 
-    const workspaceResponse = await handleWorkspaceRequest(request, env, url);
-    if (workspaceResponse) return workspaceResponse;
+    const assistantRoute = url.pathname.startsWith(MATH_PREFIX + '/');
+    if (!assistantRoute) {
+      const workspaceResponse = await handleWorkspaceRequest(request, env, url);
+      if (workspaceResponse) return workspaceResponse;
+    }
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
@@ -489,75 +443,28 @@ export default {
       return handleAliyunTtsRequest(request, env, corsHeaders(request));
     }
 
-    if (request.method === 'POST' && url.pathname === '/api/auth/login') {
-      if (!originAllowed(request)) {
-        return json(request, {
-          ok: false,
-          error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
-        }, 403);
+    // Only the scoped workspace cookie is accepted. Retired AI cookies grant no access.
+    let teacher: Teacher | null = null;
+    if (assistantRoute) {
+      if (request.method !== 'GET' && !originAllowed(request)) {
+        return json(request, { ok: false, error: { code: 'ORIGIN_NOT_ALLOWED' } }, 403);
       }
-      if (!env.SESSION_SECRET || !env.TEACHER_USERNAME || !env.TEACHER_PASSWORD_HASH) {
-        return json(request, {
-          ok: false,
-          error: { code: 'AUTH_NOT_CONFIGURED', message: '教师登录尚未完成配置' },
-        }, 503);
+      const identity = await assistantIdentity(request, env);
+      if (identity instanceof Response) return identity;
+      const record = await env.DB.prepare(
+        "SELECT id, display_name FROM teachers WHERE id = ? AND status = 'active'",
+      ).bind(identity.teacherId).first<{id:string; display_name:string}>();
+      if (!record) return unauthorized(request);
+      teacher = { id:record.id, username:identity.username, displayName:identity.displayName || record.display_name };
+      url.pathname = '/api' + url.pathname.slice(MATH_PREFIX.length);
+      if (request.method === 'GET' && url.pathname === '/api/auth/me') {
+        return json(request, {ok:true, teacher});
       }
-      if (!(await checkLoginRateLimit(request, env))) {
-        return json(request, {
-          ok: false,
-          error: { code: 'LOGIN_LIMIT_REACHED', message: '今天的登录尝试次数过多，请稍后再试' },
-        }, 429, { 'Retry-After': '86400' });
-      }
-
-      try {
-        const body = await request.json<{ username?: string; password?: string }>();
-        const username = body.username?.trim() || '';
-        const password = body.password || '';
-        const usernameMatches = username === env.TEACHER_USERNAME;
-        const passwordMatches = password.length <= 256
-          && await verifyPassword(password, env.TEACHER_PASSWORD_HASH);
-        if (!usernameMatches || !passwordMatches) {
-          return json(request, {
-            ok: false,
-            error: { code: 'LOGIN_FAILED', message: '账号或密码不正确' },
-          }, 401);
-        }
-
-        const teacher = await ensurePrimaryTeacher(env);
-        const token = await issueSessionToken(env.SESSION_SECRET, {
-          sub: teacher.id,
-          username: teacher.username,
-          displayName: teacher.displayName,
-        });
-        return json(request, { ok: true, teacher }, 200, {
-          'Set-Cookie': sessionCookie(token),
-        });
-      } catch {
-        return json(request, {
-          ok: false,
-          error: { code: 'LOGIN_REQUEST_INVALID', message: '请输入正确的教师账号和密码' },
-        }, 400);
-      }
-    }
-
-    if (request.method === 'GET' && url.pathname === '/api/auth/me') {
-      const teacher = await authenticate(request, env);
-      if (!teacher) return unauthorized(request);
-      return json(request, { ok: true, teacher });
-    }
-
-    if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
-      if (!originAllowed(request)) {
-        return json(request, {
-          ok: false,
-          error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
-        }, 403);
-      }
-      return json(request, { ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
+    } else if (url.pathname.startsWith('/api/auth/')) {
+      return unauthorized(request);
     }
 
     if (request.method === 'GET' && url.pathname === '/api/classes') {
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       await ensureDefaultClass(env, teacher);
       const [classResults, studentResults] = await Promise.all([
@@ -608,7 +515,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       try {
         const body = await request.json<{ name?: string; schoolYear?: string }>();
@@ -657,7 +563,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       try {
         const classId = decodeURIComponent(classMatch[1]);
@@ -696,7 +601,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       try {
         const classId = decodeURIComponent(classStudentsMatch[1]);
@@ -753,7 +657,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       try {
         const studentId = decodeURIComponent(studentMatch[1]);
@@ -849,7 +752,6 @@ export default {
         }, 403);
       }
 
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
 
       if (!env.GLM_API_KEY) {
@@ -980,7 +882,6 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname === '/api/diagnoses') {
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       const requestedLimit = Number(url.searchParams.get('limit') || 20);
       const limit = Math.min(Math.max(Number.isInteger(requestedLimit) ? requestedLimit : 20, 1), 50);
@@ -1019,7 +920,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       if (!env.GLM_API_KEY) {
         return json(request, {
@@ -1184,7 +1084,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
 
       try {
@@ -1261,7 +1160,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       if (!env.GLM_API_KEY) {
         return json(request, {
@@ -1443,7 +1341,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       const profileId = decodeURIComponent(profileEvaluationMatch[1]);
       const profile = await loadLayeringProfile(env, teacher, { profileId });
@@ -1546,7 +1443,6 @@ export default {
           error: { code: 'ORIGIN_NOT_ALLOWED', message: '请求来源不受信任' },
         }, 403);
       }
-      const teacher = await authenticate(request, env);
       if (!teacher) return unauthorized(request);
       try {
         const profileId = decodeURIComponent(profileMatch[1]);
