@@ -1,4 +1,11 @@
 # Cloudflare Pages automatically maps built HTML files such as
 # /works.html to their extensionless canonical URLs (/works).
-# Keep only the intentional legacy alias below.
 /quotes         /contact       301
+
+# Retire old cache-first workers without redirecting the worker script itself.
+/maiyayingyu/sw.js /retire-english-sw.js 200
+/maiyayingyu /xiaojingyingyu/ 301
+/maiyayingyu/fonts/yidu-round-zh-bold.woff2 /xiaojingyingyu/fonts/trail-round-zh-bold.woff2 301
+/maiyayingyu/fonts/yidu-round-zh-reg.woff2 /xiaojingyingyu/fonts/trail-round-zh-reg.woff2 301
+/maiyayingyu/images/brand/yidu-owl.png /xiaojingyingyu/images/trail/owlet.webp 301
+/maiyayingyu/* /xiaojingyingyu/:splat 301

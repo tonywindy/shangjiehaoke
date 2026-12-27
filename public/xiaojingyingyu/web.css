@@ -1,6 +1,6 @@
 @font-face{font-family:"YiduFredoka";src:url("./fonts/fredoka-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:"YiduRoundZH";src:url("./fonts/yidu-round-zh-reg.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
-@font-face{font-family:"YiduRoundZH";src:url("./fonts/yidu-round-zh-bold.woff2") format("woff2");font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:"YiduRoundZH";src:url("./fonts/trail-round-zh-reg.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"YiduRoundZH";src:url("./fonts/trail-round-zh-bold.woff2") format("woff2");font-weight:600 900;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink-primary);font-family:"YiduFredoka","YiduRoundZH","Hiragino Maru Gothic ProN","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background-color:#f5faf7}
@@ -26,6 +26,10 @@ nav a{padding:9px 15px;border-radius:14px;font-size:16px;font-weight:700;color:#
 nav a:hover{background:#eaf7f0;color:#0f6c44}
 nav a[aria-current]{background:#158f5c;color:#ffffff}
 .workspace-shell{max-width:1240px;margin:auto;padding:20px 32px 40px}
+@media(min-width:981px){
+ body[data-view="home"] :is(.head-inner,.workspace-shell){max-width:none;padding-inline:clamp(24px,2.5vw,64px)}
+ body[data-view="home"] .workspace-shell{padding-block:clamp(14px,2dvh,26px)}
+}
 body:has(.sheet-mask,.modal-mask){overflow:hidden}
 .sheet-panel,.modal-box{overscroll-behavior:contain}
 .sheet-panel,.modal-box{animation:slide-in .22s ease-out}

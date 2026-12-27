@@ -1,22 +1,16 @@
-import React, { useRef, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import Navbar from '../components/Navbar';
 import { TEACHING_TOOL_PAGES } from '../data/works-data';
 import './WorksPage.css';
 
-/**
- * 作品展示页面组件
- * 展示各种教育相关的项目和工具
- */
-const WorksPage = () => {
-  const previewDialog = useRef(null);
-  const [preview, setPreview] = useState(null);
+const narrowScreen = window.matchMedia('(max-width: 780px)');
+function watchScreen(update) {
+  narrowScreen.addEventListener('change', update);
+  return () => narrowScreen.removeEventListener('change', update);
+}
 
-  function openPreview(event, work) {
-    if (!work.mobilePath || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    setPreview(work);
-    previewDialog.current.showModal();
-  }
+const WorksPage = () => {
+  const mobile = useSyncExternalStore(watchScreen, () => narrowScreen.matches);
 
   return (
     <div className="works-page">
@@ -31,11 +25,8 @@ const WorksPage = () => {
 
           <div className="works-grid">
             {TEACHING_TOOL_PAGES.map((work) => (
-              <a href={work.path}
-                className={work.mobilePath ? 'work-item work-item-maiya' : 'work-item'}
-                key={work.id}
-                aria-haspopup={work.mobilePath ? 'dialog' : undefined}
-                onClick={(event) => openPreview(event, work)}>
+              <a href={mobile && work.mobilePath ? work.mobilePath : work.path}
+                className="work-item" key={work.id}>
                 <div className="work-image-container">
                   <img src={work.cover} alt={work.title} loading="lazy" />
                   {work.coverTitle && (
@@ -60,26 +51,6 @@ const WorksPage = () => {
         </div>
       </div>
 
-      <dialog
-        ref={previewDialog}
-        className="work-preview"
-        aria-labelledby="work-preview-title"
-        onClose={() => setPreview(null)}
-      >
-        {preview && (
-          <>
-            <div className="work-preview-bar">
-              <h2 id="work-preview-title">{preview.title}</h2>
-              <div className="work-preview-actions">
-                <a href={preview.path} target="_blank" rel="noopener">完整打开</a>
-                <a href={preview.mobilePath} target="_blank" rel="noopener">手机版</a>
-                <button type="button" onClick={() => previewDialog.current.close()}>关闭</button>
-              </div>
-            </div>
-            <iframe title={preview.title} src={preview.path} allow="microphone 'self'" />
-          </>
-        )}
-      </dialog>
     </div>
   );
 };
