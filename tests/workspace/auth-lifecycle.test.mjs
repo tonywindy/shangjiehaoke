@@ -16,7 +16,8 @@ async function waitForWorker(url, process, output) {
   for (let attempt = 0; attempt < 80; attempt += 1) {
     if (process.exitCode != null) throw new Error(`本地授权服务提前退出：\n${output()}`);
     try {
-      const response = await fetch(`${url}/api/workspace/health`);
+      const response = await fetch(`${url}/api/workspace/health`, { headers: { Connection: 'close' } });
+      await response.text();
       if (response.ok) return;
     } catch {
       // Wrangler 启动和初始化 D1 时会短暂拒绝连接。
@@ -69,6 +70,8 @@ async function lifecycle(inviteOnly) {
       const response = await fetch(`${baseUrl}/api/workspace${path}`, {
         method,
         headers: {
+          // Synchronous D1 fixture setup can outlast the local Worker's keep-alive.
+          Connection: 'close',
           Accept: 'application/json',
           Origin: origin,
           ...(body ? { 'Content-Type': 'application/json' } : {}),
