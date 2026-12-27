@@ -535,6 +535,7 @@ viewLife.root.getElementById('profileLogout').addEventListener('click', async ()
 const deviceForm = viewLife.root.getElementById('deviceForm');
 const deviceName = viewLife.root.getElementById('deviceName');
 const trustedDevice = viewLife.root.getElementById('trustedDevice');
+const rememberLogin = viewLife.root.getElementById('rememberLogin');
 const devicePassword = viewLife.root.getElementById('devicePassword');
 const deviceInfo = viewLife.root.getElementById('deviceInfo');
 const deviceList = viewLife.root.getElementById('deviceList');
@@ -546,16 +547,18 @@ async function loadDevices() {
   if (!currentDevice) return;
   deviceName.value = currentDevice.name;
   trustedDevice.checked = Boolean(currentDevice.trusted);
+  rememberLogin.checked = Boolean(currentDevice.remember);
   devicePassword.hidden = true;
-  deviceInfo.textContent = currentDevice.trusted
+  devicePassword.required = false;
+  deviceInfo.textContent = (currentDevice.remember ? '免登录至 ' + formatSyncTime(currentDevice.expiresAt) + '。' : '') + (currentDevice.trusted
     ? '本机已信任。离线权限最长 24 小时，重新联网后核对设备状态。'
-    : '本机仅限联网使用。移除其他设备会结束其登录，离线设备重新联网后生效。';
+    : '本机仅限联网使用。移除其他设备会结束其登录，离线设备重新联网后生效。');
   deviceList.replaceChildren();
   for (const item of result.devices) {
     const row = document.createElement('div');
     const label = document.createElement('span');
     const current = currentDevice.id === item.id;
-    label.textContent = [item.name, current ? '本机' : '', item.trusted ? '可信' : '普通', formatSyncTime(item.lastSeen)].filter(Boolean).join(' · ');
+    label.textContent = [item.name, current ? '本机' : '', item.remember ? '免登录' : '自动锁屏', item.trusted ? '可信' : '', formatSyncTime(item.lastSeen)].filter(Boolean).join(' · ');
     row.append(label);
     if (!current) {
       const remove = document.createElement('button');
@@ -574,8 +577,8 @@ async function loadDevices() {
   }
 }
 
-trustedDevice.onchange = () => {
-  devicePassword.hidden = !trustedDevice.checked || Boolean(currentDevice?.trusted);
+rememberLogin.onchange = trustedDevice.onchange = () => {
+  devicePassword.hidden = !((trustedDevice.checked && !currentDevice?.trusted) || (rememberLogin.checked && !currentDevice?.remember));
   devicePassword.required = !devicePassword.hidden;
 };
 
@@ -585,7 +588,7 @@ deviceForm.onsubmit = async event => {
   button.disabled = true;
   try {
     await api('/auth/devices', { method: 'POST', body: JSON.stringify({
-      action: 'update', id: currentDevice.id, trusted: trustedDevice.checked,
+      action: 'update', id: currentDevice.id, trusted: trustedDevice.checked, remember: rememberLogin.checked,
       name: deviceName.value, password: devicePassword.value,
     }) });
     if (!trustedDevice.checked) window.WorkspaceDevice.forget();

@@ -215,6 +215,7 @@ async function lifecycle(inviteOnly) {
     });
     const second = await request('/auth/session', { cookie: other.cookie });
     assert.equal(second.payload.device.idleMinutes, 15);
+    assert.equal(second.payload.device.remember, false);
     const devices = await request('/auth/devices', { cookie: userCookie });
     assert.equal(devices.payload.devices.length, 2);
     const change = { action: 'update', id: devices.payload.current, trusted: true, name: '私人电脑' };
@@ -226,6 +227,32 @@ async function lifecycle(inviteOnly) {
     const activity = await request('/auth/activity', { method: 'POST', cookie: userCookie, body: {} });
     assert.equal(activity.payload.device.trusted, true);
     assert.equal(activity.payload.device.name, change.name);
+    const remembered = { ...change, remember: true };
+    const updateDevice = body => request('/auth/devices', { method: 'POST', cookie: userCookie, body });
+    assert.equal((await updateDevice(remembered)).response.status, 401);
+    const enabled = await updateDevice({ ...remembered, password: 'Teacher2026' });
+    assert.equal(enabled.response.status, 200);
+    assert.match(enabled.response.headers.get('set-cookie'), /Max-Age=2592000; HttpOnly/);
+    const afterEnable = (await request('/auth/session', {cookie:userCookie})).payload.device;
+    assert.equal(afterEnable.lockAt, Date.parse(afterEnable.expiresAt));
+    assert.equal(afterEnable.remember, true);
+    assert.ok(Math.abs(afterEnable.lockAt - Date.now() - 30 * 86400000) < 60000);
+    localSql('AUTH_DB', `UPDATE sessions SET activity_at='2001-01-01T00:00:00.000Z'
+      WHERE id IN ('${change.id}','${second.payload.device.id}')`);
+    assert.equal((await request('/sync/status', {cookie:other.cookie})).response.status, 423);
+    const stillActive = await request('/auth/activity', {method:'POST',cookie:userCookie,body:{}});
+    assert.equal(stillActive.payload.device.locked, false);
+    assert.equal(stillActive.payload.device.expiresAt, afterEnable.expiresAt);
+    assert.equal((await updateDevice({ ...change, remember:false })).response.status, 200);
+    assert.equal((await request('/auth/session',{cookie:userCookie})).payload.device.idleMinutes, 15);
+    const personal = await request('/auth/login', {
+      method:'POST', body:{username:'testteacher',password:'Teacher2026',remember:'on'},
+    });
+    const privateSession=(await request('/auth/session',{cookie:personal.cookie})).payload.device;
+    assert.equal(privateSession.remember,true);
+    assert.equal(privateSession.trusted,false);
+    localSql('AUTH_DB', `UPDATE sessions SET expires_at='2001-01-01T00:00:00.000Z' WHERE id='${privateSession.id}'`);
+    assert.equal((await request('/auth/session',{cookie:personal.cookie})).payload.authenticated,false);
     const revoke = { action: 'revoke', id: second.payload.device.id };
     await request('/auth/devices', { method: 'POST', cookie: adminCookie, body: revoke });
     assert.equal((await request('/auth/session', { cookie: other.cookie })).payload.authenticated, true);

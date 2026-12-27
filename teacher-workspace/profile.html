@@ -48,10 +48,11 @@
         </section>
 
         <section class="profile-card sync-card" id="deviceCard">
-          <div class="card-heading"><h2>登录设备</h2><span>信任的私人设备可离线记录，闲置 15 分钟自动锁定。其他设备 5 分钟锁定，解锁需要联网。</span></div>
+          <div class="card-heading"><h2>登录设备</h2><span>仅在私人设备开启免登录，期间不会自动锁屏。关闭后，可信设备闲置 15 分钟锁屏，其他设备 5 分钟锁屏。</span></div>
           <form id="deviceForm">
             <input aria-label="本机名称" maxlength="36" id="deviceName" placeholder="本机名称">
-            <label><input type="checkbox" id="trustedDevice"> 信任这台私人设备</label>
+            <label><input type="checkbox" id="rememberLogin"> 在此浏览器 30 天免登录</label>
+            <label><input type="checkbox" id="trustedDevice"> 信任本机并允许离线记录</label>
             <input aria-label="验证登录密码" id="devicePassword" type="password" autocomplete="current-password" placeholder="验证登录密码" hidden>
             <button type="submit" class="profile-button secondary">保存设备设置</button>
           </form>

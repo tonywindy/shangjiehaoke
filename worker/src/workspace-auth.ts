@@ -52,6 +52,7 @@ type SessionUser = UserRow & {
   session_expires_at: string;
   device_name: string;
   trusted: number;
+  remember_login: number;
   activity_at: string;
 };
 
@@ -371,13 +372,13 @@ function deviceLabel(request: Request) {
   return [platform || '浏览器', browser === 'Edg' ? 'Edge' : browser].filter(Boolean).join(' · ');
 }
 
-async function createSession(env: WorkspaceAuthEnv, userId: string, passwordHash: string, request: Request, trusted = false) {
+async function createSession(env: WorkspaceAuthEnv, userId: string, passwordHash: string, request: Request, trusted = false, remember = false) {
   const token = randomToken();
   const timestamp = nowIso();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
   const created = await env.AUTH_DB.prepare(`
-    INSERT INTO sessions (id, token_hash, user_id, created_at, last_seen_at, expires_at, device_name, trusted, activity_at)
-    SELECT ?, ?, id, ?, ?, ?, ?, ?, ? FROM users WHERE id = ? AND password_hash = ? AND status = 'active'
+    INSERT INTO sessions (id, token_hash, user_id, created_at, last_seen_at, expires_at, device_name, trusted, remember_login, activity_at)
+    SELECT ?, ?, id, ?, ?, ?, ?, ?, ?, ? FROM users WHERE id = ? AND password_hash = ? AND status = 'active'
   `).bind(
     crypto.randomUUID(),
     await hmac(token, env.WORKSPACE_SESSION_SECRET || ''),
@@ -386,6 +387,7 @@ async function createSession(env: WorkspaceAuthEnv, userId: string, passwordHash
     expiresAt,
     deviceLabel(request),
     trusted ? 1 : 0,
+    remember ? 1 : 0,
     timestamp,
     userId,
     passwordHash,
@@ -401,7 +403,7 @@ async function resolveSession(request: Request, env: WorkspaceAuthEnv): Promise<
     SELECT
       users.*,
       sessions.id AS session_id,
-      sessions.device_name, sessions.trusted, sessions.activity_at,
+      sessions.device_name, sessions.trusted, sessions.remember_login, sessions.activity_at,
       sessions.expires_at AS session_expires_at
     FROM sessions
     JOIN users ON users.id = sessions.user_id
@@ -417,11 +419,13 @@ async function resolveSession(request: Request, env: WorkspaceAuthEnv): Promise<
 }
 
 function deviceState(user: SessionUser) {
-  const idleMinutes = user.trusted ? 15 : 5;
-  const lockAt = Date.parse(user.activity_at) + idleMinutes * 60000;
+  const remember = Boolean(user.remember_login) && !user.must_change_password;
+  const idleMinutes = remember ? null : user.trusted ? 15 : 5;
+  const expires = Date.parse(user.session_expires_at);
+  const lockAt = idleMinutes == null ? expires : Math.min(expires, Date.parse(user.activity_at) + idleMinutes * 60000);
   return {
     id: user.session_id, name: user.device_name, trusted: Boolean(user.trusted),
-    idleMinutes, lockAt, locked: Date.now() >= lockAt, expiresAt: user.session_expires_at,
+    remember, idleMinutes, lockAt, locked: Date.now() >= lockAt, expiresAt: user.session_expires_at,
   };
 }
 
@@ -593,7 +597,7 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   if (!(await checkRateLimit(request, env, 'login', 12, 15 * 60_000))) {
     return failure(request, 429, '登录尝试过于频繁，请15分钟后再试。', 'RATE_LIMITED');
   }
-  let input: { username?: string; password?: string; trusted?: string; setupKey?: string };
+  let input: { username?: string; password?: string; trusted?: string; remember?: string; setupKey?: string };
   try {
     input = await bodyJson(request);
   } catch {
@@ -624,7 +628,7 @@ async function handleLogin(request: Request, env: WorkspaceAuthEnv): Promise<Res
   }
   await env.AUTH_DB.batch(statements);
   const loggedIn = { ...user, password_hash: passwordHash, last_login_at: timestamp };
-  const token = await createSession(env, user.id, passwordHash, request, input.trusted === 'on');
+  const token = await createSession(env, user.id, passwordHash, request, input.trusted === 'on', input.remember === 'on');
   if (!token) return failure(request, 409, '账号状态已变化，请重新登录。', 'SESSION_CHANGED');
   return json(request, await sessionPayload(env, loggedIn), 200, {
     'Set-Cookie': sessionCookie(request, token),
@@ -714,22 +718,26 @@ async function handleDevices(request: Request, env: WorkspaceAuthEnv, path: stri
   }
   if (path === '/auth/devices' && request.method === 'GET') {
     const devices = await env.AUTH_DB.prepare(`
-      SELECT id, device_name AS name, trusted, last_seen_at AS lastSeen, expires_at AS expiresAt
+      SELECT id, device_name AS name, trusted, remember_login AS remember, last_seen_at AS lastSeen, expires_at AS expiresAt
       FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC
     `).bind(user.id, nowIso()).all();
     return json(request, { ok: true, current: user.session_id, devices: devices.results });
   }
   if (path !== '/auth/devices' || request.method !== 'POST') return failure(request, 404, '接口不存在。', 'NOT_FOUND');
-  const data = await bodyJson<{ action: string; id: string; name?: string; trusted?: boolean; password?: string }>(request).catch(() => null);
+  const data = await bodyJson<{ action: string; id: string; name?: string; trusted?: boolean; remember?: boolean; password?: string }>(request).catch(() => null);
   if (!data?.id) return failure(request, 400, '请选择设备。', 'INVALID_DEVICE');
   if (data.action === 'revoke' && data.id !== user.session_id) {
     await env.AUTH_DB.prepare('DELETE FROM sessions WHERE id = ? AND user_id = ?').bind(data.id, user.id).run();
     return json(request, { ok: true });
   }
-  if (data.action !== 'update' || data.id !== user.session_id || typeof data.trusted !== 'boolean') {
+  if (data.action !== 'update' || data.id !== user.session_id || typeof data.trusted !== 'boolean'
+    || (data.remember !== undefined && typeof data.remember !== 'boolean')) {
     return failure(request, 400, '仅可修改本机设置。', 'INVALID_DEVICE');
   }
-  if (data.trusted && !user.trusted) {
+  const remember = data.remember ?? Boolean(user.remember_login);
+  const enableRemember = remember && !user.remember_login;
+  if (enableRemember && user.must_change_password) return failure(request, 403, '请先修改初始密码。', 'CHANGE_REQUIRED');
+  if (enableRemember || (data.trusted && !user.trusted)) {
     if (!await checkRateLimit(request, env, 'verify:' + user.id, 8, 15 * 60_000)) {
       return failure(request, 429, '请在15分钟后重试。', 'RATE_LIMITED');
     }
@@ -738,9 +746,18 @@ async function handleDevices(request: Request, env: WorkspaceAuthEnv, path: stri
     }
   }
   const name = String(data.name || '').trim().slice(0, 36) || deviceLabel(request);
-  await env.AUTH_DB.prepare('UPDATE sessions SET trusted = ?, device_name = ?, activity_at = ? WHERE id = ?')
-    .bind(data.trusted ? 1 : 0, name, nowIso(), user.session_id).run();
-  return json(request, { ok: true });
+  // Start a new fixed window only after explicit opt-in with password verification.
+  const expires = enableRemember ? new Date(Date.now() + SESSION_DAYS * 86400000).toISOString() : user.session_expires_at;
+  const timestamp = nowIso();
+  const updated = await env.AUTH_DB.prepare(`
+    UPDATE sessions SET trusted = ?, remember_login = ?, device_name = ?, activity_at = ?, expires_at = ?
+    WHERE id = ? AND expires_at > ? AND remember_login = ? AND trusted = ?
+      AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ? AND status = 'active')
+  `).bind(data.trusted ? 1 : 0, remember ? 1 : 0, name, timestamp, expires, user.session_id, timestamp,
+    user.remember_login, user.trusted, user.id, user.password_hash).run();
+  if (!updated.meta.changes) return failure(request, 409, '登录状态已变化，请刷新后重试。', 'SESSION_CHANGED');
+  return json(request, { ok: true }, 200, enableRemember
+    ? { 'Set-Cookie': sessionCookie(request, readCookie(request, SESSION_COOKIE)!) } : {});
 }
 
 async function recoverAccount(request: Request, env: WorkspaceAuthEnv) {

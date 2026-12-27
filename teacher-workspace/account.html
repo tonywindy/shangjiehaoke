@@ -42,7 +42,8 @@
         <form class="auth-form" id="loginForm">
           <label class="field"><span>用户名</span><input name="username" autocomplete="username" maxlength="24" required placeholder="请输入用户名"></label>
           <label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password" maxlength="72" required placeholder="请输入密码"></label>
-          <label class="agreement-field"><input name="trusted" type="checkbox"><span>信任此私人设备，允许离线记录，闲置 15 分钟自动锁定。其他设备 5 分钟自动锁定。</span></label>
+          <label class="agreement-field"><input name="remember" type="checkbox"><span><strong>在此浏览器 30 天免登录</strong>，期间不自动锁屏。仅限私人设备。</span></label>
+          <label class="agreement-field"><input name="trusted" type="checkbox"><span>允许本机离线记录（最长 24 小时）。未开启免登录时，离线可信设备闲置 15 分钟锁屏，其他设备 5 分钟锁屏。</span></label>
           <button class="button button-primary" type="submit">登录并进入工作台</button>
           <button type="button" id="forgotPassword" class="button button-secondary">忘记密码</button>
         </form>

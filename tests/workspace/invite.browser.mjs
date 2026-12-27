@@ -2,6 +2,9 @@
 // All accounts are isolated in the temporary local D1 instance used by that test.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -76,6 +79,13 @@ export async function checkInvitation(worker, owner, password, resetOwner) {
     await teacher.goto(assistant);
     await teacher.getByText('当前账号未开通数学助手').waitFor();
     await admin.goto(root+'profile.html');
+    await admin.waitForSelector('#rememberLogin');
+    await admin.check('#rememberLogin');
+    await admin.fill('#devicePassword',password);
+    await admin.click('#deviceForm [type=submit]');
+    await admin.locator('#deviceInfo').filter({hasText:'免登录至'}).waitFor();
+    assert.ok(await admin.isChecked('#rememberLogin'));
+    assert.equal(await admin.isChecked('#trustedDevice'),false);
     await admin.click('#mathAssistant');
     await admin.waitForSelector('.ai-math-app');
     assert.equal((await admin.request.get(base+'api/workspace/math/auth/me')).status(),200);
@@ -89,6 +99,40 @@ export async function checkInvitation(worker, owner, password, resetOwner) {
     await admin.fill('#loginForm [name=password]',password);
     await admin.click('#loginForm [type=submit]');
     await admin.waitForSelector('.ai-math-app');
+    const directory = await mkdtemp(join(tmpdir(),'workspace-browser-'));
+    const launch = () => chromium.launchPersistentContext(directory, {
+      ...(process.platform==='win32' && !existsSync(chromium.executablePath()) ? {channel:'msedge'} : {}),
+      headless:true, serviceWorkers:'block', timeout:10000,
+    });
+    let context;
+    try {
+      context=await launch();
+      const login=await context.newPage();
+      await login.goto(root+'account.html?to=math');
+      await login.fill('#loginForm [name=username]',owner);
+      await login.fill('#loginForm [name=password]',password);
+      await login.check('#loginForm [name=remember]');
+      await login.click('#loginForm [type=submit]');
+      await login.waitForSelector('.ai-math-app');
+      await context.close();
+      context=await launch();
+      const reopened=await context.newPage();
+      await reopened.goto(assistant);
+      await reopened.waitForSelector('.ai-math-app',{timeout:6000});
+      const session=await (await context.request.get(base+'api/workspace/auth/session')).json();
+      assert.equal(session.device.remember,true);
+      assert.equal(session.device.trusted,false);
+      await reopened.goto(root+'profile.html');
+      await reopened.locator('#deviceInfo').filter({hasText:'免登录至'}).waitFor({timeout:6000});
+      await reopened.uncheck('#rememberLogin');
+      await reopened.click('#deviceForm [type=submit]');
+      await reopened.locator('#deviceInfo').filter({hasText:/^本机仅限联网使用/}).waitFor({timeout:6000});
+      assert.equal((await (await context.request.get(base+'api/workspace/auth/session')).json()).device.idleMinutes,5);
+      console.log('PASS opt-in, persistent browser restart, AI, device settings and opt-out');
+    } finally {
+      await context?.close();
+      await rm(directory,{force:true,recursive:true,maxRetries:4});
+    }
     const {setupKey,temporary}=resetOwner();
     const first=await page(390);
     await first.goto(root+'account.html#setup='+setupKey);

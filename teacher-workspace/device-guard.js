@@ -59,7 +59,8 @@
     clearTimeout(idleTimer);
     const deadline = Math.min(device.lockAt, Date.parse(device.expiresAt), session.offlineUntil || Infinity);
     if (deadline <= Date.now() || device.locked) return lock();
-    idleTimer = setTimeout(scheduleLock, deadline - Date.now());
+    // Browser timers cannot represent 30 days in a single delay.
+    idleTimer = setTimeout(scheduleLock, Math.min(deadline - Date.now(), 86400000));
   }
 
   function lock() {
@@ -138,7 +139,7 @@
     lastTouch = now;
     if (session.offline) {
       if (session.checking || offlineSession()?.device.id !== device.id) return;
-      device.lockAt = now + device.idleMinutes * 60000;
+      if (!device.remember) device.lockAt = Math.min(now + device.idleMinutes * 60000, Date.parse(device.expiresAt));
       remember();
     } else {
       if (now - lastPing < 30000) return;
