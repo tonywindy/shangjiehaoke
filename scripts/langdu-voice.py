@@ -3,6 +3,7 @@
 依赖 f5-tts==1.2.0、praat-parselmouth==0.4.7、Node、lame。
 python scripts/langdu-voice.py [chang2 zhang3 ...]       单字
 python scripts/langdu-voice.py --reading [乐器 ...]      标题、正文和词语
+python scripts/langdu-voice.py --guide                  从头学的语音提示
 --out 可指定试听目录。两个参考音来自原版《天和地》的合成语音，独立保存以免迭代失真。
 """
 import argparse
@@ -22,6 +23,12 @@ import torch
 HERE = Path(__file__).resolve().parent
 RATE = 24000
 HOP = 256
+GUIDE = {
+    "我读一个字，你跟着读。不会的字，点一下再听。":
+        "wo3 du2 yi1 ge4 zi4 ni3 gen1 zhe5 du2 bu4 hui4 de5 zi4 dian3 yi1 xia4 zai4 ting1",
+    "现在，连起来读一读。": "xian4 zai4 lian2 qi3 lai2 du2 yi1 du2",
+    "学完啦！试着自己读一读吧。": "xue2 wan2 la1 shi4 zhe5 zi4 ji3 du2 yi1 du2 ba5",
+}
 # 模型词表没有部分轻声音节，先使用本调，在单字输出时单独调整轻声。
 NEUTRAL = {
     "bao5": "bao3", "mao5": "mao2", "qi5": "qi4", "jing5": "jing1",
@@ -101,6 +108,9 @@ def reference(model, alt):
 
 # 试听后选定的参考句、随机种子、时长倍率、采样步数。
 TAKES = {
+    "我读一个字，你跟着读。不会的字，点一下再听。": (True, 42, 1.08, 20),
+    "现在，连起来读一读。": (False, 2026, 1.09, 20),
+    "学完啦！试着自己读一读吧。": (False, 2026, 1.09, 20),
     "hai2": (True, 1234, 1., 16),
     "zhang3": (True, 1234, 1., 14),
     "只有鸭子的羽毛像雨衣一样不怕水，真神奇啊！": (False, 2026, 1.1, 20),
@@ -186,20 +196,22 @@ def render(samples, output, key, syllables):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reading", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--reading", action="store_true")
+    group.add_argument("--guide", action="store_true")
     parser.add_argument("--out", type=Path, default=HERE.parent / "public/langdu/audio")
     parser.add_argument("keys", nargs="*")
     args = parser.parse_args()
     command = ["node", HERE / "langdu-syllables.mjs"]
     if args.reading:
         command.append("--reading")
-    source = json.loads(subprocess.check_output(command))
-    if not args.reading:
+    source = GUIDE if args.guide else json.loads(subprocess.check_output(command))
+    if not args.reading and not args.guide:
         source = dict.fromkeys(source)
     keys = args.keys or list(source)
     if set(keys) - source.keys():
         parser.error(f"课文中未找到 {set(keys) - source.keys()}")
-    output = args.out / ("reading" if args.reading else "syllables")
+    output = args.out / ("guide" if args.guide else "reading" if args.reading else "syllables")
     output.mkdir(parents=True, exist_ok=True)
     model = load_model()
     refs = {}

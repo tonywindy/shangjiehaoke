@@ -216,3 +216,95 @@ test('旧乐器首次只加载当前画面和下一幅，分镜切换后按需�
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/03.webp')));
   assert.deepEqual(await images(), ['01.webp', '02.webp', '03.webp']);
 });
+
+test('从头学不用开麦，自动逐字留白、连读整句，不改朗读进度', { timeout: 33000 }, async t => {
+  const page = await reader(t, 'tian-he-di');
+  await mockSpeech(page);
+  await page.click('#btn-py');
+  await page.click('#btn-learn');
+  await page.waitForSelector('.learn[open]');
+  assert.equal(await page.locator('.learn-focus b').innerText(), '天');
+  assert.equal(await page.locator('.learn-focus span').innerText(), 'tiān');
+  await page.waitForSelector('.learn[data-mode="turn"]', { timeout: 8500 });
+  assert.deepEqual(await page.evaluate(() => window.completedClips), [
+    '我读一个字，你跟着读。不会的字，点一下再听。.mp3', 'tian1.mp3',
+  ]);
+  await page.waitForFunction(() => window.completedClips.includes('天和地.mp3'), null, { timeout: 14500 });
+  assert.deepEqual(await page.evaluate(() => window.clips.slice(1, 6)),
+    ['tian1.mp3', 'he2.mp3', 'di4.mp3', '现在，连起来读一读。.mp3', '天和地.mp3']);
+  await page.waitForFunction(() => document.querySelector('.learn-count').textContent.includes('第 1'));
+  await page.click('.learn-exit');
+  assert.equal(await page.locator('.learn').count(), 0);
+  assert.equal(await page.getAttribute('.reader', 'data-phase'), 'idle');
+  assert.equal(await page.locator('.ch.read').count(), 0);
+  assert.equal(await progress(page), null);
+  assert.deepEqual(await page.evaluate(() => window.spoken), []);
+});
+
+test('从头学可以打断示范，暂停后点字重听并退出，不会重复续播', async t => {
+  const page = await reader(t, 'shei-de-shou-ming-chang');
+  await mockSpeech(page);
+  await read(page, '谁的');
+  const before = await page.locator('.ch.read').count();
+  await page.tap('#btn-learn');
+  await page.tap('.learn [data-action="next"]');
+  await page.tap('.learn [data-action="toggle"]');
+  await page.tap('.learn-line [aria-label="重听谁"]');
+  await page.waitForFunction(() => window.completedClips.includes('shei2.mp3'));
+  assert.equal(await page.locator('.learn-focus span').innerText(), 'shéi');
+  await page.waitForSelector('.learn[data-mode="paused"]');
+  await page.tap('.learn [data-action="whole"]');
+  await page.waitForFunction(() => window.clips.includes('大家猜，谁的寿命长？.mp3'));
+  await page.tap('.learn [data-action="prev"]');
+  await page.waitForSelector('.learn[data-mode="turn"]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.learn', { state: 'detached' });
+  const count = await page.evaluate(() => window.clips.length);
+  await page.waitForTimeout(1850);
+  assert.equal(await page.evaluate(() => window.clips.length), count);
+  assert.equal(await page.locator('.ch.read').count(), before);
+  assert.equal(await progress(page), null);
+});
+
+test('从头学学到末句后可以自己读，小屏横竖屏都能操作', async t => {
+  const page = await reader(t, 'tian-he-di');
+  await mockSpeech(page);
+  await page.tap('#btn-learn');
+  await page.tap('.learn [data-action="next"]');
+  await page.tap('.learn [data-action="next"]');
+  assert.equal(await page.locator('.learn-art img').getAttribute('src'), 'images/tian-he-di/02.webp');
+  await page.tap('.learn [aria-label="重听长"]');
+  await page.waitForFunction(() => window.clips.includes('zhang3.mp3'));
+  for (const [width, height] of [[320,568], [568,320], [390,844], [1024,768]]) {
+    await page.setViewportSize({ width, height });
+    const clipped = await page.locator('.learn-head, .learn-controls button, .learn-focus, .learn-line [aria-current]').evaluateAll(els =>
+      els.filter(el => {
+        const box = el.getBoundingClientRect();
+        return box.x < 0 || box.y < 0 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1;
+      }).map(el => el.outerHTML.slice(0, 100)));
+    assert.deepEqual(clipped, [], JSON.stringify({ width, height }));
+  }
+  await page.tap('.learn [data-action="whole"]');
+  await page.waitForSelector('.learn-ready', { timeout: 13500 });
+  await page.tap('.learn-ready');
+  assert.equal(await progress(page), null);
+  assert.equal(await page.locator('.learn, .result, .ch.read').count(), 0);
+});
+
+test('带读途中打开从头学会停止收音和带读，返回后由孩子继续', async t => {
+  const page = await reader(t, 'yue-dui');
+  await mockSpeech(page);
+  await page.tap('#btn-lead');
+  await page.tap('#mic');
+  await page.waitForFunction(() => window.clips.includes('乐队.mp3'));
+  // DemoASR 启动时会立即模拟第一个字，学习期间应保留进入前的进度。
+  const covered = await page.locator('.ch.read').count();
+  await page.tap('#btn-learn');
+  assert.equal(await page.getAttribute('.reader', 'data-phase'), 'paused');
+  await page.tap('.learn-focus');
+  await page.waitForFunction(() => window.completedClips.includes('yue4.mp3'));
+  await page.tap('.learn-exit');
+  assert.equal(await page.getAttribute('.reader', 'data-phase'), 'paused');
+  assert.equal(await page.locator('.ch.read').count(), covered);
+  assert.equal(await page.getAttribute('#btn-lead', 'aria-pressed'), 'true');
+});

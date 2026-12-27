@@ -11,6 +11,7 @@ import { settings, progress, recordings } from '../store.js';
 import { icon, esc, h, toast, modal, sfx, confetti, speak, stopSpeak, readingClip, preloadReading, parentGate, STICKERS, STARS_PER_STICKER } from '../ui.js';
 import { openSettings } from './settings.js';
 import { coverHTML } from './home.js';
+import { openLearning } from './learn.js';
 
 const PY_PUNCT_OPEN = new Set([...'“‘（《【「『']);
 
@@ -96,6 +97,16 @@ function build(root, lesson) {
         <div class="art-col">
           <div class="art-frame">
             <figure class="art" id="art"></figure>
+            <button type="button" id="btn-learn" aria-haspopup="dialog">
+              <svg viewBox="0 0 36 32" width="33" height="30" aria-hidden="true">
+                <path fill="#fffdf3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M18 8Q12 3 2 5v21q10-2 16 2 6-4 16-2V5Q24 3 18 8Z"/>
+                <path fill="none" stroke="#efbb72" stroke-width="1.6" d="M18 8v19"/>
+                <g fill="currentColor"><circle cx="11" cy="14" r="1.8"/><circle cx="25" cy="14" r="1.8"/></g>
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 18q4 5 8 0"/>
+                <path stroke="#ff917f" stroke-width="2.7" stroke-linecap="round" d="M7 18h2m18 0h2"/>
+              </svg>
+              从头学
+            </button>
             ${scenes.length > 1 ? `<span class="scene-badge" id="scene-badge">1 / ${scenes.length}</span>` : ''}
             <button type="button" class="cinema-btn" id="btn-cinema" aria-label="全屏绘本">
               ${icon('expand', 'i-exp')}${icon('compress', 'i-cmp')}<span class="cb-lbl">全屏</span>
@@ -298,6 +309,7 @@ function build(root, lesson) {
   let heardTimer = 0;
   let scrollRaf = 0;
   let activePrompt = null;
+  let learning = null;
   let lastLedSent = -1;
   let silenceTimer = 0;
   const SILENCE_PCM = new ArrayBuffer(1280);
@@ -309,6 +321,7 @@ function build(root, lesson) {
 
   function setPhase(p, msg) {
     phase = p;
+    $('#btn-learn').disabled = p === 'connecting' || p === 'done';
     readerEl.dataset.phase = p;
     micBtn.setAttribute('aria-label', p === 'listening' ? '暂停' : '开始朗读');
     if (msg != null) setStatus(msg);
@@ -464,12 +477,13 @@ function build(root, lesson) {
 
   const handlers = {
     onPartial: (text) => {
-      if (activePrompt) return;
+      if (activePrompt || learning) return;
       reconnectingHint = false;
       setHeard(text);
       apply(matcher.feed(text, false));
     },
     onFinal: (text) => {
+      if (learning) return;
       // 示范期间的静音可能让识别服务结束上一句。只更新起点，不计分。
       if (activePrompt) return matcher.commit();
       reconnectingHint = false;
@@ -683,8 +697,8 @@ function build(root, lesson) {
     activeSince = 0;
     const a = asr;
     asr = null;
-    if (a) await a.stop().catch(() => {});
     mic && mic.pause();
+    if (a) await a.stop().catch(() => {});
     micWrap.style.setProperty('--lv', 0);
     releaseWakeLock();
     render(matcher.state(false), { silent: true });
@@ -891,6 +905,15 @@ function build(root, lesson) {
   }
 
   /* ---------------- 交互 ---------------- */
+  $('#btn-learn').addEventListener('click', () => {
+    if (learning || phase === 'connecting' || phase === 'done') return;
+    stopPrompt();
+    if (phase === 'listening') pause();
+    learning = openLearning(root, lesson, sentences, tokens, () => {
+      learning = null;
+    });
+  });
+
   async function restartDemo() {
     if (S.asr !== 'demo' || phase !== 'listening' || !asr) return;
     await asr.stop();
@@ -1033,7 +1056,7 @@ function build(root, lesson) {
   cinemaBtn.addEventListener('click', () => setCinema(!readerEl.classList.contains('cinema')));
 
   const onKey = (e) => {
-    if (e.key === 'Escape' && readerEl.classList.contains('cinema')) setCinema(false);
+    if (e.key === 'Escape' && !learning && readerEl.classList.contains('cinema')) setCinema(false);
   };
   document.addEventListener('keydown', onKey);
 
@@ -1097,6 +1120,7 @@ function build(root, lesson) {
   if (S.asr === 'demo') setStatus('点话筒看朗读演示');
 
   return () => {
+    learning?.close();
     document.removeEventListener('visibilitychange', onVis);
     document.removeEventListener('keydown', onKey);
     audio.pause();
