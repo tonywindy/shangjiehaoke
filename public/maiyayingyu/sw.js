@@ -1,9 +1,12 @@
-// Generated per static release. Only these three URLs are needed to mount a page.
+// Generated per static release. Keep the shell and book art available offline.
 const scope = self.registration.scope
 const prefix = 'maiya-shell:' + scope + ':'
-const cacheName = prefix + 'my4jf17j'
-const script = scope + 'app.js?v=my4jf17j'
+const cacheName = prefix + 'my59t27j'
+const script = scope + 'app.js?v=my59t27j'
 const pages = [scope, scope + 'mobile/']
+const art = ['3a','3b','4a','4b','5a','6a','trail','desk','spots'].map(file => 'trail-art/' + file + '.webp')
+const resources = [...art, 'trail-art/fox.png', 'images/trail/logo.svg', 'images/trail/owlet.webp', 'fonts/fredoka-latin.woff2',
+  'fonts/yidu-round-zh-bold.woff2','fonts/yidu-round-zh-reg.woff2'].map(file => scope + file)
 
 async function installShell() {
   const cache = await caches.open(cacheName)
@@ -11,12 +14,13 @@ async function installShell() {
   // Keep the previous worker active unless the entire new release matches.
   const responses = await Promise.all(pages.map(url => fetch(url, {cache:'no-cache'})))
   for (const response of responses) {
-    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my4jf17j"')) {
+    if (!response.ok || !(await response.clone().text()).includes('app.js?v=my59t27j"')) {
       throw new Error('Incomplete app release')
     }
   }
-  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-z8HG1vReSEy3QU1UsKvw+Bt/UeF1sQnAkDIRAVC6uvE='}))
+  await cache.add(new Request(script, {cache:'force-cache', integrity:'sha256-ie/ZZtcZzJe2KKXThB5ALd6bZXr3FgedLdJ1W76kCGY='}))
   await Promise.all(pages.map((url, i) => cache.put(url, responses[i])))
+  await cache.addAll(resources.map(url => new Request(url, {cache:'no-cache'})))
   await self.skipWaiting()
 }
 
@@ -32,6 +36,11 @@ self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET') return
   const url = request.url.replace(/#.*$/, '')
+  const clean = url.split('?')[0]
+  if (resources.includes(clean)) {
+    event.respondWith(caches.match(clean, {cacheName}).then(hit => hit || fetch(request)))
+    return
+  }
   const key = request.mode === 'navigate' ? url.replace(/\/index\.html$/, '/') : url
   if (key !== script && !pages.includes(key)) return
   event.respondWith(caches.match(key, {cacheName}).then(hit => hit || fetch(request)))

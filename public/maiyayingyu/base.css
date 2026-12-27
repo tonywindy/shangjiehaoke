@@ -314,3 +314,4 @@ button::after {
 .sound-bars div { width: 3px; height: 8px; border-radius: 3px; background: var(--brand-amber); }
 .sound-bars div:nth-child(even) { height: 17px; }
 .sound-bars div:nth-child(3) { height: 24px; }
+

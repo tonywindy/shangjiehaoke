@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 53" fill="none">
+    <g transform="translate(3 3)">
+        <g transform="translate(1 8) rotate(-7 17 17)">
+            <path stroke="#FFF7DC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M18 2V29Q18 35 11 31M7.5 12q-1 6-6 12M27 12q5 7 6 12"/>
+        </g>
+        <g transform="translate(40 6) rotate(3 17 17)">
+            <path stroke="#FFF7DC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M10 2Q8 6 2 9M11 12q-3 5-9 9M8 17v15M16 4h14q-5 8-15 11M22 11l10 5M15 21h16M23 21v10M13 32h20"/>
+        </g>
+        <g transform="translate(81 9) rotate(-4 17 17)">
+            <path stroke="#FFF7DC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M3 7l30-1M11 2v9M25 1v9M7 22v-7h22v8M2 23h32M18 12q1 16-14 21M19 23q5 7 14 10"/>
+        </g>
+        <g transform="translate(120 6) rotate(4 17 17)">
+            <path stroke="#FFF7DC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M3 3l5 4M2 13h6v16l5-4M14 4h17M22 4l-3 13M15 10h13l-1 7M13 17h20M16 23h14v9H16Z"/>
+        </g>
+        <g transform="translate(1 8) rotate(-7 17 17)">
+            <path stroke="#124B3A" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round" d="M18 2V29Q18 35 11 31M7.5 12q-1 6-6 12M27 12q5 7 6 12"/>
+        </g>
+        <g transform="translate(40 6) rotate(3 17 17)">
+            <path stroke="#124B3A" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round" d="M10 2Q8 6 2 9M11 12q-3 5-9 9M8 17v15M16 4h14q-5 8-15 11M22 11l10 5M15 21h16M23 21v10M13 32h20"/>
+        </g>
+        <g transform="translate(81 9) rotate(-4 17 17)">
+            <path stroke="#124B3A" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round" d="M3 7l30-1M11 2v9M25 1v9M7 22v-7h22v8M2 23h32M18 12q1 16-14 21M19 23q5 7 14 10"/>
+        </g>
+        <g transform="translate(120 6) rotate(4 17 17)">
+            <path stroke="#124B3A" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round" d="M3 3l5 4M2 13h6v16l5-4M14 4h17M22 4l-3 13M15 10h13l-1 7M13 17h20M16 23h14v9H16Z"/>
+        </g>
+        <path stroke="#FFF7DC" stroke-width="3" stroke-linejoin="round" d="M77 11Q68 9 67 2Q75 0 77 11M78 11Q78 1 88 0Q87 9 78 11"/>
+        <path fill="#D94F23" d="M77 11Q68 9 67 2Q75 0 77 11"/>
+        <path fill="#5B8A27" d="M78 11Q78 1 88 0Q87 9 78 11"/>
+    </g>
+</svg>
