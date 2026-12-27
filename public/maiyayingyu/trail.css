@@ -124,9 +124,9 @@ body.mobile.immersive.is-dictation main[data-route]:not(.editing) {padding-botto
 }
 
 /* A chapter is one square of the Android 3 × 3 sheet. Crop centrally without stretching. */
-.trail-land,.reader-picture,.thumb,.stamp-image,.lens {background:var(--painting) var(--tile)/306% 306%}
+.trail-land,.reader-picture,.thumb,.stamp-image,.lens {background:var(--painting) var(--tile)/306% var(--painting-height,306%)}
 .trail-land,.reader-picture,.trail-cover {container-type:size}
-.trail-land::before,.reader-picture::before {content:"";position:absolute;top:50%;left:50%;width:max(100cqw,100cqh);aspect-ratio:1;transform:translate(-50%,-50%);background:var(--painting) var(--tile)/306% 306%}
+.trail-land::before,.reader-picture::before {content:"";position:absolute;top:50%;left:50%;width:max(100cqw,100cqh);aspect-ratio:1;transform:translate(-50%,-50%);background:var(--painting) var(--tile)/306% var(--painting-height,306%)}
 .trail-home .trail-cover button.abc-sign,.trail-reader button.abc-sign {position:absolute;z-index:1;left:calc(50% + max(100cqw,100cqh)*.325);top:calc(52% - max(100cqw,100cqh)*.038);transform:translate(-50%,-50%) rotate(-6deg);color:#6d351b;font:800 max(4.9cqw,4.9cqh)/1 var(--story);background:transparent;padding:0;min-height:0}
 .trail-reader button.abc-sign {top:calc(56% - max(100cqw,100cqh)*.078)}
 
