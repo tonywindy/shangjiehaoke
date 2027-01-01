@@ -45,7 +45,8 @@ function copyStaticGameScripts() {
       );
       const pages = ['today', 'class', 'tasks', 'review-export', 'profile', 'learning', 'v07/index'];
       const folder = resolve(projectRoot, 'dist/teacher-workspace');
-      const resources = new Set([basePath + 'favicon.svg', ...[...lazyAssets].map(file => basePath + file)]);
+      const favicon = basePath + 'favicon.svg?v=bamboo';
+      const resources = new Set([favicon, ...[...lazyAssets].map(file => basePath + file)]);
       const scripts = new Map();
       const assetDir = resolve(projectRoot, 'dist/assets/teacher-runtime');
       mkdirSync(assetDir, { recursive: true });
@@ -58,7 +59,7 @@ function copyStaticGameScripts() {
       for (const page of pages) {
         const path = resolve(folder, page + '.html');
         let html = readFileSync(path, 'utf8').replace('<head>',
-          '<head>\n  <link rel="icon" type="image/svg+xml" href="' + basePath + 'favicon.svg">').replace(
+          '<head>\n  <link rel="icon" type="image/svg+xml" href="' + favicon + '">').replace(
           /src="(?:\.\.?\/)?(device-guard|access-control)\.js(?:\?[^"]*)?"/g,
           (_, name) => 'src="' + scripts.get(name) + '"');
         if (basePath === '/') {
